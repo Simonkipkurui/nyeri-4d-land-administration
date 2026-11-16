@@ -1,0 +1,39 @@
+# OPTIONAL, NOT CONNECTED TO THE LOCAL API. Not live-tested in this environment.
+# Explicit version/digest and credentials are required; no fallback passwords.
+name: local-research-spatial
+services:
+  postgis:
+    image: ${POSTGIS_IMAGE:?Set a reviewed version or digest, e.g. postgis/postgis:16-3.4}
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: research_spatial
+      POSTGRES_USER: ${POSTGIS_ADMIN_USER:?Set an operator-chosen importing administrator name}
+      POSTGRES_PASSWORD: ${POSTGIS_ADMIN_PASSWORD:?Set a strong unique password outside distributed files}
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./postgis_schema.sql:/docker-entrypoint-initdb.d/01-research.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: "no"
+  geoserver:
+    image: ${GEOSERVER_IMAGE:?Set a reviewed official version or digest, e.g. docker.osgeo.org/geoserver:2.27.1}
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER:?Set an operator-chosen administrator name}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:?Set a strong unique password outside distributed files}
+      CORS_ENABLED: "false"
+      INSTALL_EXTENSIONS: "false"
+    volumes:
+      - geoserver_data:/opt/geoserver_data
+    depends_on:
+      postgis:
+        condition: service_healthy
+    restart: "no"
+volumes:
+  postgis_data:
+  geoserver_data:

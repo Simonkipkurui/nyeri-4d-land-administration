@@ -1,0 +1,873 @@
+{
+  "release": "Nyeri PostGIS Render-ready source after verified Neon setup",
+  "built_at": "2026-11-16T14:01:12.348244+00:00",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 219,
+      "sha256": "3f5609e65dfc9e394f81aa4bad3009c6cb7dc7c96dbc4da637d8077388a8ebed"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 164,
+      "sha256": "f3610e7dea11cf7535dd4a92398cce339d5ca0cd319cbdb41180005c729a6aab"
+    },
+    {
+      "path": "Create reviewer account.cmd",
+      "bytes": 239,
+      "sha256": "5d2286893f23a5228f92ffc77377b496e5f377496dd6f345e81b54e68dcd0663"
+    },
+    {
+      "path": "DATA_ATTRIBUTION.md",
+      "bytes": 1644,
+      "sha256": "723d7d97e7553f66c4a558a88c833c7de6b077f045f7001ae7909dbb51eda355"
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 630,
+      "sha256": "71a9c3df7ef5c4645e222f11ee0c3702cb83894e11c760ba2ab798e9a4c8db7d"
+    },
+    {
+      "path": "NEON_SETUP_STATUS.json",
+      "bytes": 1573,
+      "sha256": "f4c213e9e2b73fdb7cd9df4ba73a3fbdfe70241a3db4d78056dde802e4dd3320"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4513,
+      "sha256": "058fc5bd85a757cefc79267d6be87e0058bd6d317025e44b45c45261344909ea"
+    },
+    {
+      "path": "RELEASE_VERIFICATION.json",
+      "bytes": 3727,
+      "sha256": "f1cfaed557502155a38c912a2c5c9a81a619c9bf527c3f7eea7072f42b824014"
+    },
+    {
+      "path": "START_HERE.md",
+      "bytes": 1174,
+      "sha256": "7f6ff883c06ee5235b5e0054b32d6d18967acfb13dfea728b160191f34e273f4"
+    },
+    {
+      "path": "Start PostGIS app.cmd",
+      "bytes": 591,
+      "sha256": "47618f49d85fdc6bd237f8d8911d7c1efeb38d662dd63c54a26614d2ab9fc500"
+    },
+    {
+      "path": "Start local system.cmd",
+      "bytes": 253,
+      "sha256": "f7f7d49b5c269dc7ea3996ec049b18b5f7fafc652588e1d46bc2a73fb296eab3"
+    },
+    {
+      "path": "app/__init__.py",
+      "bytes": 55,
+      "sha256": "bdfe42adacafff624829ec754b41a315575612548d74608f90bceb8509cb239b"
+    },
+    {
+      "path": "app/config.py",
+      "bytes": 3429,
+      "sha256": "12ecaae0427d0b7fe712c70a2eb69c4c83b19e3bb732300efd99f9141431e782"
+    },
+    {
+      "path": "app/data.py",
+      "bytes": 12779,
+      "sha256": "f61c3b2c2320be5673d9985955792293ed4d9ea2925d2baa81ced5afc384e6be"
+    },
+    {
+      "path": "app/main.py",
+      "bytes": 18844,
+      "sha256": "5474bb35d9036586d393b1acf5dff95cd13a0b6d392c2d73e9e9d888b37c2794"
+    },
+    {
+      "path": "app/manage.py",
+      "bytes": 3343,
+      "sha256": "4a5a17e953d25fd5f6f290ce48cd4938cd69f40264e3ede49d2fa9d17d959985"
+    },
+    {
+      "path": "app/pg_runtime.py",
+      "bytes": 18502,
+      "sha256": "d3bf6604027aed66118b897b23a7a4de8f32f5c5165821ead6726b132c307400"
+    },
+    {
+      "path": "app/pg_store.py",
+      "bytes": 8716,
+      "sha256": "954e5318c7f088f1f3adfc02abb5678a98bda33d7b15119bc428c093a2e68b72"
+    },
+    {
+      "path": "app/runtime.py",
+      "bytes": 12373,
+      "sha256": "c41084434633101e1a338fb16a6dc0d26f76f825b7a36cef81371a5403ece03d"
+    },
+    {
+      "path": "app/schema.sql",
+      "bytes": 4513,
+      "sha256": "83945a61e7619d8ce35250f25b5e9ae8cd613008f8090228b5d2f065fb94258d"
+    },
+    {
+      "path": "app/security.py",
+      "bytes": 1553,
+      "sha256": "f2f2acaa2b16b084b651e47e8c3a16b688a3995d01a2aa4563eec2443602a829"
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 1353,
+      "sha256": "7dd5ffe411e182d77206dfb504fc4342031f71f329363e16321387b755d6f82e"
+    },
+    {
+      "path": "data/analysis_aoi.geojson",
+      "bytes": 439,
+      "sha256": "6765f4edff901f058f4a05f8c699890e714405deed31e2b6c90a2cefaff1cc62"
+    },
+    {
+      "path": "data/data_checks.json",
+      "bytes": 1203,
+      "sha256": "4aebdfb3181371659e4ad44111ebbb45ecb00fb3d7769dc228be82d34d7a89fc"
+    },
+    {
+      "path": "data/eo/change.npz",
+      "bytes": 1425073,
+      "sha256": "3c0811ec3ae5fa2b65f6c010c3dde8e7ac2f6c3229921d1dc84e89c4b583e3f1"
+    },
+    {
+      "path": "data/eo/change_metrics.json",
+      "bytes": 560,
+      "sha256": "5587682f572ccfbd0943581499ea4f8229f96d68d373a94fd4887660bc4cfe6e"
+    },
+    {
+      "path": "data/eo/composite_2020.npz",
+      "bytes": 4054880,
+      "sha256": "4742e17aca2c34f6d0189e9d8846104bd25c0b2df7fd23d8eeb9f06669519868"
+    },
+    {
+      "path": "data/eo/composite_2020.tif",
+      "bytes": 3092565,
+      "sha256": "45c7c89678ae8487fef9e8ba15e68a8faac2291b7dc2ff9dd620e4bebff0f1ff"
+    },
+    {
+      "path": "data/eo/composite_2025.npz",
+      "bytes": 4191994,
+      "sha256": "55f95313299144b015a58e6bd4737ebcbe2c03b0b37eb4f9f80940c9365ff0cd"
+    },
+    {
+      "path": "data/eo/composite_2025.tif",
+      "bytes": 3234379,
+      "sha256": "48948fa8a1fa3c6044938711f290c31e4bf79013e5c3a98f2c556d881582d3ab"
+    },
+    {
+      "path": "data/eo/coverage_2020.png",
+      "bytes": 7650,
+      "sha256": "a7fe1fd3fdd5b95c4a22901469a5c64282e05a54ed953107f01fced5ff9a6b80"
+    },
+    {
+      "path": "data/eo/coverage_2020.tif",
+      "bytes": 6255,
+      "sha256": "b106673f1e389e215ccef7f98cb08e446e49aae4ae6b40fe70425442a659b08f"
+    },
+    {
+      "path": "data/eo/coverage_2025.png",
+      "bytes": 3820,
+      "sha256": "6cb908ffdf889219ded6508dfdafeac797ac3e02550b11aa1c9cb8d6c06650cf"
+    },
+    {
+      "path": "data/eo/coverage_2025.tif",
+      "bytes": 3537,
+      "sha256": "755f0f9f75380b126913971730f6982ca0e015b2a8bc6d6c7fc298c268692b7b"
+    },
+    {
+      "path": "data/eo/eo_tests.xml",
+      "bytes": 5035,
+      "sha256": "1ff43252faf8acd963362e35805160fa305ea1437f3bad08f565903b7919ad0e"
+    },
+    {
+      "path": "data/eo/epoch_2020.json",
+      "bytes": 919,
+      "sha256": "c691f1d8a8e5a837aa60ee543f006497379d0ab4dc1bde0a1e191373a4cde355"
+    },
+    {
+      "path": "data/eo/epoch_2025.json",
+      "bytes": 917,
+      "sha256": "f65d7f1288287bc35fdc5a2cb60c605355e0e5c7f78f3896258bd19aa35f503c"
+    },
+    {
+      "path": "data/eo/grid.json",
+      "bytes": 937,
+      "sha256": "93411ac66d551f85d1d5d222098eab3bf1b13bb47b98637e206bd2d90150a0e7"
+    },
+    {
+      "path": "data/eo/layers.json",
+      "bytes": 8572,
+      "sha256": "0e8cc89f3b31d6f3507b8aadd9b9527e85a4b1899158e65eff0ba4adbfc25e88"
+    },
+    {
+      "path": "data/eo/model_metrics.json",
+      "bytes": 9710,
+      "sha256": "f681d6f06fac415e0c6891b44844dc8f3b7195a884f09137b36355887acad786"
+    },
+    {
+      "path": "data/eo/ndvi_2020.png",
+      "bytes": 619423,
+      "sha256": "f54a68364e33ad13c8623e1cdb37c60c905eb260754d147423e71631e051fdd6"
+    },
+    {
+      "path": "data/eo/ndvi_2020.tif",
+      "bytes": 1321372,
+      "sha256": "3ba9eba4da166f973b0400e0fbf79fe7f8fe2eade45892e0ee460a36a55752e1"
+    },
+    {
+      "path": "data/eo/ndvi_2025.png",
+      "bytes": 642669,
+      "sha256": "f7f9ded9176a4ed1f77198caef674a50ea97525ebc391ac0226f4c2b9d5c6c0a"
+    },
+    {
+      "path": "data/eo/ndvi_2025.tif",
+      "bytes": 1361582,
+      "sha256": "d4e94f10d8649d4fa671e78b1fc188766f90f2b91013cd105c44dda6db353f20"
+    },
+    {
+      "path": "data/eo/ndvi_change.png",
+      "bytes": 66644,
+      "sha256": "8cf57f82e3db7b906232a7466ac17e187570bf57c9eeffab25fea8f7929c4355"
+    },
+    {
+      "path": "data/eo/ndvi_change.tif",
+      "bytes": 1380636,
+      "sha256": "5d5eef96be1eba8a7a7435b34bbf16ad52a21a94ac45869eb464378003fa849a"
+    },
+    {
+      "path": "data/eo/ndvi_change_candidates.tif",
+      "bytes": 42451,
+      "sha256": "76946da532f97d5bc98662acdbbd5fe3e2637945b2bfed6165fd0a1e16fc5127"
+    },
+    {
+      "path": "data/eo/parcel_signals.json",
+      "bytes": 1139961,
+      "sha256": "5dc56004a172f94c46a927acf73fd80d3734cf9ce1f7742a9ef317c236de9330"
+    },
+    {
+      "path": "data/eo/rf_confidence_2020.tif",
+      "bytes": 1300532,
+      "sha256": "b579296234a7968ebaaa11610f063147014e8652e8389574ec1069d9dad34d0e"
+    },
+    {
+      "path": "data/eo/rf_confidence_2025.tif",
+      "bytes": 1344188,
+      "sha256": "432dc56533e83b539d8b6175edb96266a0e78b4f09312c398d0a84bc786cae33"
+    },
+    {
+      "path": "data/eo/rf_lulc_2020.png",
+      "bytes": 178239,
+      "sha256": "fcb67ea312b9b659505385742b5ed6e46c514103d352b0520e7aab70909a7db2"
+    },
+    {
+      "path": "data/eo/rf_lulc_2020.tif",
+      "bytes": 93258,
+      "sha256": "40566148554d3d895dbf0a1c1513b9863dbefe539609fc70998a03e148845158"
+    },
+    {
+      "path": "data/eo/rf_lulc_2025.png",
+      "bytes": 162746,
+      "sha256": "f8b19de4ae1aecf6803ed28b49417e79b23c69731481db00985f954009329f96"
+    },
+    {
+      "path": "data/eo/rf_lulc_2025.tif",
+      "bytes": 87386,
+      "sha256": "cf9cb2be20f6ac75ed82623ee63824128eaf6c5169e7ff07900c590aacf6311d"
+    },
+    {
+      "path": "data/eo/rf_lulc_change.png",
+      "bytes": 123861,
+      "sha256": "5b510ce5fc936e723ddca3e761e52a11ed8e0f8ea6f1c4a3b21203082cc3f2c0"
+    },
+    {
+      "path": "data/eo/rf_lulc_change.tif",
+      "bytes": 68984,
+      "sha256": "b87aa71b9174489c642fe05940c72b3287ca24ae213a2354096e7f130649776c"
+    },
+    {
+      "path": "data/eo/rf_samples.npz",
+      "bytes": 25126,
+      "sha256": "b9c7d42c8195d360bcf4c0f438e3e6d362fdc4fb126cc0238cf9fd803373b7e8"
+    },
+    {
+      "path": "data/eo/rf_spatial_split.tif",
+      "bytes": 4284,
+      "sha256": "c17689c957a0b542d69971ded2fa234a1ceb8a5aca3dba5f6628d0b51c836ac2"
+    },
+    {
+      "path": "data/eo/rf_split.json",
+      "bytes": 1977,
+      "sha256": "889db683b9696cef46a7c92890b0735fa62fd049f768a1e124c32ad860e3d332"
+    },
+    {
+      "path": "data/eo/rf_worldcover_proxy.joblib",
+      "bytes": 6241694,
+      "sha256": "6228b77ea35af720e52f75c2c5abf65769149a08d0ede61639357e324fa9a8e4"
+    },
+    {
+      "path": "data/eo/rgb_2020.png",
+      "bytes": 813652,
+      "sha256": "c38850f36bcda8fc6aa66a8cb28bb57d8a230961ccca14775552c1b3c4e7ed5a"
+    },
+    {
+      "path": "data/eo/rgb_2025.png",
+      "bytes": 843024,
+      "sha256": "5b4c2c4511e3d4d4753098eb3c3c7c6b9a5740d21b6a75c5906e870e8584d8c3"
+    },
+    {
+      "path": "data/eo/run_provenance.json",
+      "bytes": 9893,
+      "sha256": "caf18d080de866aeec187d1cb74eef20d51f9b07fb7634ecb10ee70b69974766"
+    },
+    {
+      "path": "data/eo/scene_2020_00.npz",
+      "bytes": 2710338,
+      "sha256": "6fbda2c08e2820ae209a19927f548b0ef3cbbbc6887da9c30592feaddd477175"
+    },
+    {
+      "path": "data/eo/scene_2020_00_item.json",
+      "bytes": 21294,
+      "sha256": "3044e819700db7733a6fa24161a01e54fa7ecd74470b741d1c628ee2100e2d7c"
+    },
+    {
+      "path": "data/eo/scene_2020_00_product.xml",
+      "bytes": 50968,
+      "sha256": "48022be5c94e0cb31d2ea0dfce0694557cc2baabf192f45e908fb8763286ceb8"
+    },
+    {
+      "path": "data/eo/scene_2020_00_quality.json",
+      "bytes": 4842,
+      "sha256": "e145e065ea781657a153097e9dee7629f117a23da142f19ecbb1ba4f0db91dbf"
+    },
+    {
+      "path": "data/eo/scene_2020_01.npz",
+      "bytes": 2729874,
+      "sha256": "b0c1c2509b5b58e19d257b211d17fe5b29312360f86c1e1d2dae0405c2ae71bf"
+    },
+    {
+      "path": "data/eo/scene_2020_01_item.json",
+      "bytes": 21299,
+      "sha256": "4f3a4760603d8d11121efc010e3f8bccde001a26dc0310325eadb12271d657f1"
+    },
+    {
+      "path": "data/eo/scene_2020_01_product.xml",
+      "bytes": 51136,
+      "sha256": "7f71392006e38c0210be3a330c420d4e487a4c77f8e9ff5f50b96474f3db4466"
+    },
+    {
+      "path": "data/eo/scene_2020_01_quality.json",
+      "bytes": 4856,
+      "sha256": "75a2c0f0a6dfa14f08bff4847970cf7d657d67aea9ac25a8f8b831af7396c911"
+    },
+    {
+      "path": "data/eo/scene_2020_02.npz",
+      "bytes": 2729516,
+      "sha256": "f0f67c0585f1ad37fc20cc153da033d1a6dba356f8727034afe6edcec49bfa0e"
+    },
+    {
+      "path": "data/eo/scene_2020_02_item.json",
+      "bytes": 21299,
+      "sha256": "620521131086ddb9cb53d86c7ad776feefad39f9ef46e5bb6727934ceddc7d36"
+    },
+    {
+      "path": "data/eo/scene_2020_02_product.xml",
+      "bytes": 50970,
+      "sha256": "04e88a2e237dce88dec2b5c4f0413f1a0992e8bfecb8ac5d3d2a80efb05e8829"
+    },
+    {
+      "path": "data/eo/scene_2020_02_quality.json",
+      "bytes": 4832,
+      "sha256": "878f5ecb20bafe8ffc7dc07744736243344b093f99fc059926329b2c04d94371"
+    },
+    {
+      "path": "data/eo/scene_2025_00.npz",
+      "bytes": 2850233,
+      "sha256": "7f983057f71b41ba56fdef6818d8f7f3996d3e8d120a7a563d8079dc0590183e"
+    },
+    {
+      "path": "data/eo/scene_2025_00_item.json",
+      "bytes": 20816,
+      "sha256": "f9da1abad226c3189926ce6f82a5dee23c71714beb0e32bcb9412c23eb064f0c"
+    },
+    {
+      "path": "data/eo/scene_2025_00_product.xml",
+      "bytes": 54794,
+      "sha256": "853b0391b83b54b4bc6cfe940b76c1d3c85f20be3f7d9374e2206f0b5632fe42"
+    },
+    {
+      "path": "data/eo/scene_2025_00_quality.json",
+      "bytes": 4816,
+      "sha256": "a2fabcde2aa814839e657ec64173d0add3219f1548654d9f14389d77b9276f09"
+    },
+    {
+      "path": "data/eo/scene_2025_01.npz",
+      "bytes": 2841615,
+      "sha256": "79c6b4e88acacef5eeb8e9bb8126c19fafd0aef2e00fcf28a9c32dcd67197ade"
+    },
+    {
+      "path": "data/eo/scene_2025_01_item.json",
+      "bytes": 20811,
+      "sha256": "0f488b040a6ec932169e4f57efa9181f7c4d1d58cd4b0ee58bcbb7ec60d264ff"
+    },
+    {
+      "path": "data/eo/scene_2025_01_product.xml",
+      "bytes": 55035,
+      "sha256": "7f1c602bebfd8642e5cb14d4824ca600803249887a4f311d8e2c396a0b92043f"
+    },
+    {
+      "path": "data/eo/scene_2025_01_quality.json",
+      "bytes": 4844,
+      "sha256": "2d2f38b8b47d0d3174a922398a970d93cdaf500e4cc4a20c0e73134e403e6637"
+    },
+    {
+      "path": "data/eo/scene_2025_02.npz",
+      "bytes": 2852714,
+      "sha256": "d089149b3f0b115d5ebdd370d743e019b9612bb61782dc05686fca374e7ebe9f"
+    },
+    {
+      "path": "data/eo/scene_2025_02_item.json",
+      "bytes": 20817,
+      "sha256": "231eb9527f818d1d89a77cd13abe4a5e61f188d8e72517c1ac35dc10fd1bb642"
+    },
+    {
+      "path": "data/eo/scene_2025_02_product.xml",
+      "bytes": 54893,
+      "sha256": "5dc730301d06c951a86692a6b64ca3bc39a0617265a50e6c0292e72f75cf717b"
+    },
+    {
+      "path": "data/eo/scene_2025_02_quality.json",
+      "bytes": 4837,
+      "sha256": "853ba82b8250422c089a4bcd51b27cf2e2468139f63060b6b9ca3b17161b02c2"
+    },
+    {
+      "path": "data/eo/selection.json",
+      "bytes": 2686,
+      "sha256": "d094a1e3eedd8dd26872a45db1a88cda4c026e23ed6accc63a6211497316bfc1"
+    },
+    {
+      "path": "data/eo/status.json",
+      "bytes": 18041,
+      "sha256": "91c25b8859356adb9b4bb5efc8f98001eb0833a90d9f946858538a55f7d633b8"
+    },
+    {
+      "path": "data/eo/worldcover_2020.png",
+      "bytes": 90431,
+      "sha256": "567db9eb36232931210602655420e73cdd69d8478bc6375dd5e7057ef1036032"
+    },
+    {
+      "path": "data/eo/worldcover_2020.tif",
+      "bytes": 51376,
+      "sha256": "95e07668f570a8c11182169657d886dd748079063f225bb3d825a845e0a09ece"
+    },
+    {
+      "path": "data/eo/worldcover_ESA_WorldCover_10m_2020_v100_S03E036_item.json",
+      "bytes": 6846,
+      "sha256": "2acf05770e2049658b5d8b332e47564d03c13af20b18e81d002aaaaeb795f1bf"
+    },
+    {
+      "path": "data/eo/worldcover_source.json",
+      "bytes": 2224,
+      "sha256": "6e1fc93d4a8f04ae0235cd8b5e1703b045de397e5d9cd1a2f3c08efe6b9ffd68"
+    },
+    {
+      "path": "data/evidence/source_eo_adequacy.csv",
+      "bytes": 1976,
+      "sha256": "369262c6bb69837283b5d66858af4e2ff95a9ff8f1be93005d703120ac33bddf"
+    },
+    {
+      "path": "data/evidence/summary.json",
+      "bytes": 11761,
+      "sha256": "f66e45c64821dceab967c9bf1d42b84f7ff98eb21f27eeaeddd23fdad8eba6a7"
+    },
+    {
+      "path": "data/gazetteer.json",
+      "bytes": 59347,
+      "sha256": "a46c93291eb7d5c05bebed0c5b9b743e31a30d033704cff23f7cf3ebc04d0469"
+    },
+    {
+      "path": "data/lineage.json",
+      "bytes": 1358394,
+      "sha256": "b1b791c4723ff4ce41a22c09eb74e5e53596167ff94070443b3e0afbf444abac"
+    },
+    {
+      "path": "data/manifest.json",
+      "bytes": 5664,
+      "sha256": "8a592c24df85471093d88d323a34d9d32fcd3297230bd266ac56c870dc471da0"
+    },
+    {
+      "path": "data/methodology.json",
+      "bytes": 5204,
+      "sha256": "412e6f0164e6124c74ed7417862d6c0f9b911f594e70a5d196eeb066e5a146d9"
+    },
+    {
+      "path": "data/methodology_baseline.json",
+      "bytes": 3997,
+      "sha256": "b6f13825d75678b6585256b16ea276ed34a0135d30e223248dd159636955823f"
+    },
+    {
+      "path": "data/observations.geojson",
+      "bytes": 394897,
+      "sha256": "0b304ba7d651e4227281c7eea30ffcbac2639b08215304ce40d79dd72b47086f"
+    },
+    {
+      "path": "data/parcels.geojson",
+      "bytes": 4726097,
+      "sha256": "673aa0d0f951a554dafad6838c35b3b12d729014e7c741cc4db745ada9224908"
+    },
+    {
+      "path": "data/reference_validation/reference_review_template.csv",
+      "bytes": 36849,
+      "sha256": "8a336bb344ef873519a85210a49f707c634b33b1d963c70ce055b304c86373c4"
+    },
+    {
+      "path": "data/reference_validation/validation_result.json",
+      "bytes": 69672,
+      "sha256": "1e72e71d87abfb80edbf6f86a5cd162f5b94947edc0783a1c581852abedd232f"
+    },
+    {
+      "path": "data/references.geojson",
+      "bytes": 1429977,
+      "sha256": "107f9795444e50526563e41acb67be00e72719593a8661214ed48768b8c4a0b2"
+    },
+    {
+      "path": "deploy/compose.yml",
+      "bytes": 1540,
+      "sha256": "5daedd960751cffb8b603ab1f1f745953b82079b305ab240d48bb59755f18419"
+    },
+    {
+      "path": "deploy/import_postgis.py",
+      "bytes": 3764,
+      "sha256": "585dc482e96c60ea3521c4ba981d517fc4aaff215bcfcddab272fe4c374db2d3"
+    },
+    {
+      "path": "deploy/pg_auth.sql",
+      "bytes": 14588,
+      "sha256": "456d20111ad244c45a009b30eafdef6c0fceff0f24a48a5d20ad2b7ab66b7fe4"
+    },
+    {
+      "path": "deploy/pg_spatial.sql",
+      "bytes": 2396,
+      "sha256": "c325a53b694ec5c7211a746f686d65bfb2cb7fc2f0456dc6c0007273a1dc0406"
+    },
+    {
+      "path": "deploy/postgis_schema.sql",
+      "bytes": 3173,
+      "sha256": "6b7c0056216b152e4db82c759c8a76c2b476db2e2d981999b5d36d864ed7d703"
+    },
+    {
+      "path": "docs/API_IMPLEMENTATION.md",
+      "bytes": 15266,
+      "sha256": "8d9eba54c8882c5a7031e55b826a1c9d34aa3b6419406570923a97d3c7c56ee7"
+    },
+    {
+      "path": "docs/EO_METHODS.md",
+      "bytes": 18216,
+      "sha256": "398da8650e7a63db5bd635808a2408b4026fbce568a8ee668a78d0dcbf128cd1"
+    },
+    {
+      "path": "docs/HOSTING.md",
+      "bytes": 8196,
+      "sha256": "018d8d43bc0ad851ba5943108f64a8865e6df567026ae26d6cc966106a4c697c"
+    },
+    {
+      "path": "docs/LOCAL_POSTGIS.md",
+      "bytes": 3623,
+      "sha256": "24c29c35458514a04cf67b70558312dc24894a07c62ed1e01547be125d569aa0"
+    },
+    {
+      "path": "docs/UI_IMPLEMENTATION.md",
+      "bytes": 8424,
+      "sha256": "2d0c9db46e0dd302c0df17c1713f21c70aa59f2862156901501d234c70dd736b"
+    },
+    {
+      "path": "docs/browser_tests/browser_test_results.json",
+      "bytes": 1194,
+      "sha256": "f0545b608f05ef394292c9c263d59a4454cecd99e0e2a853f92d9885ce1b1928"
+    },
+    {
+      "path": "docs/browser_tests/nyeri_desktop.png",
+      "bytes": 327153,
+      "sha256": "88af95e6fafa982f2c6f25c8f996e70b96778148f18402c8f9cab5ba786cc570"
+    },
+    {
+      "path": "docs/browser_tests/nyeri_eo.png",
+      "bytes": 799946,
+      "sha256": "c18d36b81d4ff5505f8c4dd3f534f6efdc350ad3ae7a7959bd60e931912c8199"
+    },
+    {
+      "path": "docs/browser_tests/nyeri_mobile.png",
+      "bytes": 153903,
+      "sha256": "edc1a6a9c16aee4752a2efc07caa7dc9eac32c90924107dd6b5b8d5907060310"
+    },
+    {
+      "path": "docs/browser_tests/nyeri_preview_opaque.png",
+      "bytes": 330726,
+      "sha256": "e833ec2900a6736836fb2c1cdd7c33e4c68c73b18a8f82f4c7cc5edcd79a0649"
+    },
+    {
+      "path": "docs/browser_tests/snapshot_test_results.json",
+      "bytes": 214,
+      "sha256": "40c99ae16471d2c567b935dad90b8c975064ad0cebfe514d03aaf70ecf92ed50"
+    },
+    {
+      "path": "docs/fullstack_tests/browser/private_eo.png",
+      "bytes": 541219,
+      "sha256": "8611107246c304a5c553e05325a899b098d835f2ec54b1f1a8b77efaa0a59ddc"
+    },
+    {
+      "path": "docs/fullstack_tests/browser/private_map.png",
+      "bytes": 294504,
+      "sha256": "23c442b8d32873b571b233d8f03646706ffcf7b11aef30ef21a9ea28222341e6"
+    },
+    {
+      "path": "docs/fullstack_tests/browser/private_mobile.png",
+      "bytes": 97226,
+      "sha256": "48124977f680f90e440e655722b9082bf8eee58d7d1f0468db1e0905c58526d4"
+    },
+    {
+      "path": "docs/fullstack_tests/browser/results.json",
+      "bytes": 857,
+      "sha256": "62fbbe2067a2832c01910fcf2485dfe414160b6389ec9384776a1ea63e815eec"
+    },
+    {
+      "path": "docs/fullstack_tests/browser/time_validation.png",
+      "bytes": 170433,
+      "sha256": "4cf2d1d398880955a63050b5b257088c17741768661177061fec1200be0a4f8c"
+    },
+    {
+      "path": "docs/fullstack_tests/local_regression.xml",
+      "bytes": 8309,
+      "sha256": "9a1758cc574753e6c220164f9d39d14aaa9f4c89b3259b57e289d93e3b182bf1"
+    },
+    {
+      "path": "docs/fullstack_tests/postgis_junit.xml",
+      "bytes": 5271,
+      "sha256": "c3d832b6585fbd3c1fbdc2ebb8f7e924e897e9e8b7d935b4f37a662f7b68f4da"
+    },
+    {
+      "path": "docs/fullstack_tests/verification.json",
+      "bytes": 476,
+      "sha256": "42f978e5fabfeb5727997d1c7222a6e2d099f3573d0d567ac1f5b64798ddb669"
+    },
+    {
+      "path": "gis/Export_Validation.json",
+      "bytes": 330,
+      "sha256": "046a6e17631fbdc2500a08330b1a467f61884e29b08a673b3de4ea8baf082374"
+    },
+    {
+      "path": "gis/Layer_Notes.txt",
+      "bytes": 718,
+      "sha256": "d85621ed65eec0a67e0f7ac3fce2ecc5b5ec6d84db4f94aaa971ffb1b85cfade"
+    },
+    {
+      "path": "gis/Nyeri_Prepared.cpg",
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "gis/Nyeri_Prepared.dbf",
+      "bytes": 1348422,
+      "sha256": "c9d1f79ce7b9ec515c2e56e55f60a32c80072b192a39e7cc4a195d1bb693fc88"
+    },
+    {
+      "path": "gis/Nyeri_Prepared.prj",
+      "bytes": 408,
+      "sha256": "c3651c1d7ce1b4ede351a15849a6a402d66c756eb827e2778e5058758ddcb091"
+    },
+    {
+      "path": "gis/Nyeri_Prepared.shp",
+      "bytes": 180636,
+      "sha256": "2d73f7a6d8eb7700c942cb5fdb8ca8c591fc75dd7625a1f95e7facff6f853d63"
+    },
+    {
+      "path": "gis/Nyeri_Prepared.shx",
+      "bytes": 8636,
+      "sha256": "719c255eab9522089606e8deab06c256aa96b249caf20895a03cfa88c692aa13"
+    },
+    {
+      "path": "gis/Nyeri_Reference.cpg",
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "gis/Nyeri_Reference.dbf",
+      "bytes": 1126134,
+      "sha256": "8407f38d27e5d433fe41421e2b3a82458b45a8e4852930edbd0388589972dc54"
+    },
+    {
+      "path": "gis/Nyeri_Reference.prj",
+      "bytes": 408,
+      "sha256": "c3651c1d7ce1b4ede351a15849a6a402d66c756eb827e2778e5058758ddcb091"
+    },
+    {
+      "path": "gis/Nyeri_Reference.shp",
+      "bytes": 135148,
+      "sha256": "487ea7558c122fa034d84bb613b80486901af74dfc45a103ec702aa5ede44264"
+    },
+    {
+      "path": "gis/Nyeri_Reference.shx",
+      "bytes": 7228,
+      "sha256": "bcba90f60e2b1175dca71380531c2f07c0c3c000a499a094d5b5826d931d0ccd"
+    },
+    {
+      "path": "gis/Nyeri_Review.cpg",
+      "bytes": 5,
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "gis/Nyeri_Review.dbf",
+      "bytes": 2553324,
+      "sha256": "39ed7199bbda44cfcfebb4aea35e5a3364b303103ac736aadee7c363eef9e85c"
+    },
+    {
+      "path": "gis/Nyeri_Review.prj",
+      "bytes": 408,
+      "sha256": "c3651c1d7ce1b4ede351a15849a6a402d66c756eb827e2778e5058758ddcb091"
+    },
+    {
+      "path": "gis/Nyeri_Review.shp",
+      "bytes": 340740,
+      "sha256": "06723851c1d2359990f31fcdd16e07e83eb9ce5783d70345ba706951e962b5be"
+    },
+    {
+      "path": "gis/Nyeri_Review.shx",
+      "bytes": 16268,
+      "sha256": "d1292405e7d8f721f2ef49adb6f2c0bf164d5172589e96ad74a84908eda7492e"
+    },
+    {
+      "path": "pipeline/eo_pipeline.py",
+      "bytes": 33398,
+      "sha256": "c356db567e6ea73e3bc3a4ca36f5f4796bdb5191223b380334e4262cea39d6e1"
+    },
+    {
+      "path": "pipeline/export_nyeri_shapefiles.py",
+      "bytes": 3568,
+      "sha256": "a50d2767f3ae9e101620a87fe8b4a14d96fb851593ea59dee00e8e9df0f73afd"
+    },
+    {
+      "path": "pipeline/model_rf.py",
+      "bytes": 15347,
+      "sha256": "697e007b8fcbfe2ddc674add376e423e0fe1081628a654db93379534809c54fc"
+    },
+    {
+      "path": "pipeline/prepare_nyeri.py",
+      "bytes": 14385,
+      "sha256": "b458f5f3d239960cb419611164573ecc5432bdf05a47c62f69badb1b33fb6060"
+    },
+    {
+      "path": "pipeline/summarize_evidence.py",
+      "bytes": 5788,
+      "sha256": "583c7eeda75f1b886fd9a0ceb7bfd932098c3ba8a1ed5032dfb235da44db6a24"
+    },
+    {
+      "path": "pipeline/validate_references.py",
+      "bytes": 8599,
+      "sha256": "24cd79e04f9bfd5927bc24643cc2425007d2f4cbd86d2e90d483033011cc8fcb"
+    },
+    {
+      "path": "render.yaml",
+      "bytes": 802,
+      "sha256": "1c59a6de668d1b95f963ce2c9746101ff36e75a0521b6273e131ff37e23230d9"
+    },
+    {
+      "path": "requirements-api.txt",
+      "bytes": 194,
+      "sha256": "0561a9a1746db84e96a6bbb981cc992c8bc4270485a3a0acbfd94767a923ec0b"
+    },
+    {
+      "path": "requirements-core.txt",
+      "bytes": 184,
+      "sha256": "7509c4ec14a3804c71b7fffafd414650ec5024e2e3d36f318d448b8e3dea7103"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "bytes": 78,
+      "sha256": "3385b493d3ac439e3df1f5ca7cd692c4b72380f965f427f7fd0ba41ccef27d4a"
+    },
+    {
+      "path": "requirements-eo.txt",
+      "bytes": 337,
+      "sha256": "9c88bffd5618a9211f3a366c4132e3cb12d2e597e35133a72f74ab4de92b2beb"
+    },
+    {
+      "path": "requirements-hosted.txt",
+      "bytes": 197,
+      "sha256": "402b6998295830a87ee2caa9615a6f87e63f113c85786ca12dbea68a75f0f145"
+    },
+    {
+      "path": "requirements-processing.txt",
+      "bytes": 79,
+      "sha256": "adc370ff7b94cf82f5502d877aeffa8492413ce44c69925071e6487a1cf3f5c6"
+    },
+    {
+      "path": "scripts/build_offline.py",
+      "bytes": 7062,
+      "sha256": "6eeaa7f25d5e3cf959aa92e7c641ee48de9d99759feffc167729098fe6023a40"
+    },
+    {
+      "path": "scripts/launch.py",
+      "bytes": 4755,
+      "sha256": "5cbb080c491f2525b8f12fead58a7a8577f74503667985da1d1ece9af9586969"
+    },
+    {
+      "path": "scripts/postgres_admin.py",
+      "bytes": 7576,
+      "sha256": "e7fecb5db88e538c06909156c62373c4e1418eb21863b58c9af4065074819e18"
+    },
+    {
+      "path": "scripts/serve_postgis.py",
+      "bytes": 834,
+      "sha256": "ec9e9a37e16769b18d9f572dcb21df290c7c1e717f3334719b65e4c877c3ed28"
+    },
+    {
+      "path": "scripts/verify_postgis_local.py",
+      "bytes": 4495,
+      "sha256": "67b1d1129f3ec3378324b7e85f6d6e0a93e129992e14e9248106a5004ba58dc0"
+    },
+    {
+      "path": "tests/browser_integration.py",
+      "bytes": 9369,
+      "sha256": "c41ba5022b4f1da23defc520f822d8b6ec167606bb7b76129f9bdfecfcaf2096"
+    },
+    {
+      "path": "tests/browser_postgis.py",
+      "bytes": 6452,
+      "sha256": "5f87f6efa41881c4e6ed1f91d952bda5fe8cc6bf884822edef2014fca4f76e5e"
+    },
+    {
+      "path": "tests/frontend_smoke.js",
+      "bytes": 18658,
+      "sha256": "c356bc29215dba80af6ec2385c193cc40b24bbd1b652361510392cc479cbb4b4"
+    },
+    {
+      "path": "tests/test_api.py",
+      "bytes": 27992,
+      "sha256": "482479e0b019989bb60230ee7a69dea24b547d4a45c8f4ff8a9409c7dca93ad5"
+    },
+    {
+      "path": "tests/test_continuation.py",
+      "bytes": 5299,
+      "sha256": "5593101645838f72ba5bd3d1c9b465debcd9b85764cfcfbd38a1a4ecf3a0caec"
+    },
+    {
+      "path": "tests/test_eo_pipeline.py",
+      "bytes": 10541,
+      "sha256": "b6aa0d25826b6e7fe7fbbb63532d6c636caf97af470c8d3c6ed82636340c53b9"
+    },
+    {
+      "path": "tests/test_pg_runtime.py",
+      "bytes": 10090,
+      "sha256": "fd6be383dbd2f1bcf8eeb51e51a36a93af0a03a00da5210e32a943d41c964f15"
+    },
+    {
+      "path": "tests/test_postgis_app.py",
+      "bytes": 9063,
+      "sha256": "1606b1c71cb65dc25a425de2cd07eb70b91c8c3f6275ac2af15dd34f1c179276"
+    },
+    {
+      "path": "web/index.html",
+      "bytes": 101240,
+      "sha256": "28bd0aeb9a16345695bbd7736dbb7f76142a4e38823262272e70c92a8fbc617f"
+    }
+  ],
+  "private_credential_values_excluded_and_checked": true,
+  "frontend_deployed": false
+}

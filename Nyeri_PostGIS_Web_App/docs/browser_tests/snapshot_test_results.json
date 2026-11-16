@@ -1,0 +1,11 @@
+{
+  "state": "passed",
+  "checks": [
+    "Native map rendering",
+    "Search and source detail",
+    "Real EO PNG overlay",
+    "Gazetteer selection",
+    "Methodology and integrations",
+    "Read-only guard"
+  ]
+}

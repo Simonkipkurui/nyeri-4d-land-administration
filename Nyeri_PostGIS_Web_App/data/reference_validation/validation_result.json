@@ -1,0 +1,3609 @@
+{
+  "state": "blocked",
+  "eligible_count": 0,
+  "excluded_count": 598,
+  "metrics": null,
+  "residuals": [],
+  "exclusions": [
+    {
+      "observation_uid": "NY_RTK_1_0225",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0052",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0075",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0275",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0093",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0189",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0280",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0460",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0079",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0118",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0282",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0363",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0058",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0046",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0326",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0062",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0085",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0163",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0165",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0203",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0162",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0205",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0463",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0369",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0130",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0398",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0202",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0454",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0112",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0084",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0441",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0019",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0285",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0412",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0117",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0107",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0389",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0453",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0063",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0422",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0117",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0128",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0061",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0260",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0276",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0218",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0315",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0083",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0283",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0377",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0085",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0192",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0047",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0427",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0147",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0414",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0060",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0245",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0382",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0031",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0224",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0077",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0115",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0179",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0433",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0081",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0081",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0025",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0383",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0410",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0088",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0374",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0395",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0066",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0044",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0211",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0284",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0115",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0029",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0311",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0119",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0355",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0350",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0349",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0229",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0113",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0121",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0152",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0139",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0048",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0373",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0049",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0004",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0274",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0254",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0307",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0421",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0420",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0424",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0390",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0178",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0184",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0432",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0058",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0343",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0037",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0060",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0068",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0126",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0418",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0183",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0089",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0122",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0121",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0444",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0110",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0221",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0437",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0056",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0270",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0235",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0206",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0090",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0294",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0009",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0138",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0171",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0074",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0016",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0308",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0170",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0405",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0068",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0004",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0129",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0352",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0011",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0397",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0135",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0413",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0198",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0400",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0116",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0057",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0111",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0041",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0243",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0340",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0306",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0126",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0329",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0092",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0094",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0001",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0380",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0177",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0388",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0003",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0209",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0078",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0161",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0075",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0042",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0078",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0029",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0057",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0252",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0248",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0135",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0195",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0133",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0173",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0257",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0365",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0052",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0132",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0031",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0106",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0141",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0022",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0366",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0429",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0129",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0309",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0028",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0053",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0415",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0375",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0012",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0130",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0200",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0293",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0003",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0008",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0461",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0215",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0054",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0176",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0136",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0010",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0035",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0431",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0319",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0106",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0007",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0030",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0331",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0158",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0222",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0434",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0080",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0249",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0063",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0089",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0045",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0091",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0337",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0079",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0112",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0074",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0109",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0123",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0166",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0066",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0038",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0342",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0028",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0401",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0457",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0279",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0016",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0034",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0045",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0136",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0199",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0096",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0263",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0027",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0160",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0277",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0030",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0462",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0072",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0289",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0333",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0076",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0314",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0187",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0108",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0356",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0048",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0050",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0182",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0032",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0320",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0204",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0072",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0047",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0193",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0344",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0385",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0042",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0005",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0436",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0076",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0065",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0018",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0226",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0442",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0044",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0272",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0070",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0417",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0290",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0370",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0083",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0411",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0035",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0354",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0172",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0287",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0236",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0296",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0455",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0220",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0062",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0448",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0336",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0392",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0105",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0318",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0040",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0011",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0019",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0322",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0268",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0305",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0361",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0219",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0247",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0064",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0093",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0335",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0396",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0033",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0014",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0027",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0046",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0459",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0002",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0064",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0002",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0303",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0262",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0094",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0393",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0419",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0043",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0357",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0167",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0134",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0430",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0269",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0102",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0104",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0055",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0022",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0443",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0406",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0073",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0261",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0148",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0233",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0082",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0452",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0098",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0324",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0445",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0347",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0025",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0014",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0102",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0278",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0111",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0174",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0384",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0067",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0313",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0037",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0097",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0156",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0241",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0435",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0070",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0378",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0051",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0059",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0298",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0381",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0391",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0447",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0114",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0144",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0450",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0088",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0015",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0364",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0039",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0239",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0054",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0399",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0069",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0194",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0238",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0446",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0059",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0242",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0020",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0231",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0099",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0091",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0321",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0328",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0065",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0213",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0251",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0024",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0021",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0250",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0108",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0097",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0168",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0095",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0043",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0100",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0007",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0137",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0214",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0291",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0403",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0009",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0100",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0402",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0297",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0310",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0124",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0051",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0086",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0196",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0084",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0017",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0232",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0018",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0146",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0264",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0180",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0273",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0071",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0358",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0348",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0267",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0013",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0256",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0255",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0227",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0015",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0008",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0451",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0125",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0185",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0292",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0259",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0101",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0034",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0223",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0133",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0006",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0023",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0155",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0234",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0438",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0109",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0351",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0053",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0428",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0181",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0061",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0271",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0197",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0216",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0005",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0295",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0098",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0104",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0327",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0032",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0368",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0228",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0041",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0049",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0164",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0201",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0090",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0353",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0244",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0071",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0345",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0119",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0039",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0301",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0056",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0132",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0036",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0317",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0207",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0114",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0069",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0230",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0124",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0316",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0323",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0127",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0110",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0082",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0080",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0026",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0169",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0017",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0118",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0339",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0116",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0376",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0050",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0013",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0036",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0123",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0302",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0040",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0101",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0237",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0103",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0425",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0175",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0087",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0067",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0416",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0304",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0099",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0449",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0010",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0334",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0346",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0266",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0426",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0439",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0038",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0131",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0423",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0208",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0159",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0188",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0217",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0371",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0286",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0341",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0107",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0299",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0150",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0033",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0360",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0103",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0125",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0281",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0409",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0186",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0379",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0128",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0407",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0026",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0372",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0131",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0120",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0006",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0120",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0191",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0086",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0394",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0143",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0149",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0288",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0105",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0024",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0055",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0408",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0154",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0073",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0012",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0258",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0332",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0153",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0122",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0456",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0440",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0157",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0312",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0386",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0458",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0265",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0190",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0404",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0330",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0096",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0240",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0087",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0338",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0362",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0023",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0092",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0253",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0145",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0140",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0210",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0212",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0142",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0134",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0367",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0387",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0127",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0021",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0246",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0325",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0077",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_2_0113",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0359",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0151",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0020",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0300",
+      "reasons": [
+        "No review row supplied"
+      ]
+    },
+    {
+      "observation_uid": "NY_RTK_1_0095",
+      "reasons": [
+        "No review row supplied"
+      ]
+    }
+  ],
+  "tolerance_m": null,
+  "pass_fail": null,
+  "limitations": [
+    "Review declarations and evidence references are user-supplied, not authenticated by this program.",
+    "Residuals are observation minus independently matched reference; never nearest-boundary distances.",
+    "No certification, 95% confidence accuracy, automatic outlier removal or legal boundary adjustment.",
+    "Statistics apply only to accepted correspondences. Sample representativeness requires independent review.",
+    "No vertical accuracy calculation: observation height reference remains unconfirmed."
+  ],
+  "input_observations_sha256": "0b304ba7d651e4227281c7eea30ffcbac2639b08215304ce40d79dd72b47086f",
+  "review_csv_sha256": null,
+  "generated_at": "2026-11-16T08:34:22.152868+00:00"
+}

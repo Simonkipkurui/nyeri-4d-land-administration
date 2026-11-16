@@ -1,0 +1,47 @@
+{
+  "state": "neon_ready",
+  "neon_database_connected": true,
+  "client_certificate_verified_tls": true,
+  "postgis_version": "3.6 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+  "database_bytes": 29949952,
+  "dataset_id": "158f6c3c981bb76a7ae73219f9d3931560300a5f7404c8521b81017c33796df6",
+  "counts": {
+    "review": 2021,
+    "prepared": 1067,
+    "references": 891,
+    "observations": 598,
+    "active_parcels": 3088,
+    "gazetteer_entities": 16
+  },
+  "spatial_queries_verified": true,
+  "restricted_role_prohibited_permissions": {
+    "source_update": false,
+    "source_delete": false,
+    "account_insert": false,
+    "review_delete": false
+  },
+  "runtime_integrity": {
+    "integrity": "ok",
+    "audit_entries": 5,
+    "users": 1,
+    "requests": 0
+  },
+  "real_api_with_neon_verified": true,
+  "anonymous_data_access_denied": true,
+  "private_login_and_logout_verified": true,
+  "source_snapshot_matches_database": true,
+  "credentials_printed": false,
+  "credential_files": [
+    ".env.local",
+    ".env.render",
+    ".env.research-account"
+  ],
+  "render_frontend_deployed": false,
+  "public_app_url": null,
+  "notes": [
+    "Private credentials are stored only in local Git-ignored configuration files. Do not upload or share them.",
+    "Database connectivity was tested against the real Neon service. The API was exercised as a controlled local process using that database.",
+    "No research review requests or legal events were fabricated during verification.",
+    "The public application still requires the Render web service and its exact HTTPS origin."
+  ]
+}

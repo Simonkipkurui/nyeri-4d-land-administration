@@ -1,0 +1,70 @@
+{
+  "release": "Nyeri PostgreSQL/PostGIS private research web application",
+  "release_date": "2026-11-16",
+  "implemented_mode": "Dynamic FastAPI application with PostgreSQL/PostGIS spatial reads and PostgreSQL authentication/review persistence",
+  "case_study": "Nyeri",
+  "dataset_id": "158f6c3c981bb76a7ae73219f9d3931560300a5f7404c8521b81017c33796df6",
+  "real_database_tests": {
+    "engine": "PostgreSQL 14.24 / PostGIS 3.2.0",
+    "python_tests_passed": 43,
+    "additional_subtests_passed": 2,
+    "scope": "PostGIS import and searches, private data endpoints, roles, PostgreSQL sessions/reviews, concurrent transitions/login throttling, restricted web role, artifact identity and reference evidence gates",
+    "includes_30_evidence_tests_also_in_regression_suite": true,
+    "database_bytes_before_test_review_growth": 30933507,
+    "source_files_unchanged": true
+  },
+  "regression_tests": {
+    "python_tests_passed": 78,
+    "scope": "48 existing API tests and 30 evidence/continuation tests",
+    "unique_python_tests_across_both_suites": 91,
+    "frontend_mock_assertions_passed": 86,
+    "frontend_mock_limit": "Isolated DOM/Canvas/API harness, not a substitute for real browser checks"
+  },
+  "browser_tests": {
+    "real_workflow_checks_passed": 11,
+    "browser": "Chromium 153 / Playwright 1.65.2",
+    "actual_postgis_backend": true,
+    "uncaught_javascript_errors": 0,
+    "screenshots_inspected": ["private_map.png", "time_validation.png", "private_mobile.png"],
+    "test_accounts_and_reviews": "Disposable local database fixtures; no accounts or credentials are distributed"
+  },
+  "security_review": {
+    "independent_review_performed": true,
+    "findings_addressed": [
+      "Analytical artifacts now participate in immutable dataset identity and startup/import checks",
+      "Shared PostgreSQL login budget covers rotating usernames before password hashing",
+      "Web startup rejects elevated/owner roles and prohibited source/provisioning permissions"
+    ],
+    "not_a_production_penetration_test_or_certification": true
+  },
+  "deployment_validation": {
+    "python_syntax_checked": true,
+    "deployment_yaml_parsed": true,
+    "https_origin_and_secure_cookie_tests": "Simulated HTTPS requests against real PostGIS; not remote cloud TLS verification",
+    "docker_build_and_compose_runtime_executed": false,
+    "windows_launcher_executed": false,
+    "neon_account_provisioned": false,
+    "render_service_deployed": false,
+    "live_cloud_url": null
+  },
+  "hosting_sources_checked": [
+    "https://render.com/docs/free",
+    "https://neon.com/pricing",
+    "https://neon.com/docs/extensions/postgis"
+  ],
+  "research_limits": [
+    "All 598 RTK reference matches remain ineligible without independently supported evidence; no positional RMSE is fabricated",
+    "Legal parcel validity dates, dated legal change events and RTK vertical reference are not supplied",
+    "Dated EO observations and a land-cover Random Forest are not a validated 4D legal cadastral model",
+    "WorldCover agreement is proxy agreement, not independent cadastral or 2025 ground-truth accuracy",
+    "Kisii/Kitale comparative implementation remains separate and is not claimed completed from Nyeri data",
+    "GeoNames, eCitizen, GeoServer and government actions are not connected",
+    "Historical EO provenance is retained unchanged; a prior methods-document hash discrepancy is documented rather than rewriting the original execution record"
+  ],
+  "packaging": {
+    "source_data_and_original_project_overwritten": false,
+    "offline_html_snapshots_excluded": true,
+    "runtime_databases_caches_secrets_and_test_server_logs_excluded": true,
+    "current_release_manifest": "RELEASE_MANIFEST.json"
+  }
+}

@@ -1,0 +1,15 @@
+# Tested Python 3.10; deliberately avoid GDAL source builds and unbounded major upgrades.
+numpy>=1.24,<2
+rasterio==1.4.3
+pystac-client==0.9.0
+planetary-computer==1.0.0
+scipy==1.15.3
+scikit-learn==1.6.1
+joblib>=1.2,<2
+cloudpickle>=3.1,<4
+threadpoolctl>=3.1,<4
+requests>=2.31,<3
+shapely>=2.0,<3
+pyproj>=3.6,<4
+Pillow>=10,<13
+pytest>=8,<10

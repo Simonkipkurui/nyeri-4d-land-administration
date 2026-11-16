@@ -1,0 +1,26 @@
+# A dynamic Docker WEB SERVICE, not a static HTML site.
+services:
+  - type: web
+    name: nyeri-land-research
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_MODE
+        value: hosted
+      - key: DATA_BACKEND
+        value: postgis
+      - key: REQUIRE_LOGIN
+        value: "true"
+      - key: NYERI_SECURE_COOKIE
+        value: "true"
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATASET_ID
+        sync: false
+# DATABASE_URL is the least-privilege Neon research_app URL, never the owner URL.
+# Use sslmode=verify-full&sslrootcert=system. Provision/migrate from your own computer.
+# Free Render has no shell, persistent disk, one-off jobs or uptime SLA.

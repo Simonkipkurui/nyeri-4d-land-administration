@@ -1,0 +1,7 @@
+# Exact top-level runtime versions used in the recorded local tests (Python 3.10-3.12).
+fastapi==0.162.5
+uvicorn==0.54.0
+pydantic==2.14.3
+starlette==1.7.0
+shapely==2.1.2
+numpy==1.26.4

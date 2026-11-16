@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "Nyeri_Prepared": 1067,
+    "Nyeri_Review": 2021,
+    "Nyeri_Reference": 891
+  },
+  "all_output_geometry_coordinates_equal_selected_sources": true,
+  "all_attributes_equal_except_explicit_superseded_reference_status": true,
+  "crs": "EPSG:32737",
+  "does_not_certify_legal_parcels_or_gap_free_topology": true
+}

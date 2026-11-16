@@ -1,0 +1,22 @@
+{
+  "state": "passed",
+  "checks": [
+    "Anonymous browser receives no cadastral or RTK data",
+    "Real cookie login unlocks the PostGIS parcel/RTK map",
+    "Source UID search and database parcel detail",
+    "Time/height gaps, 16 source strata and no fabricated RMSE",
+    "Source-stratified evidence navigates to the actual parcel map",
+    "Authenticated EO asset and geographic raster overlay",
+    "PostGIS source gazetteer linkage",
+    "Authenticated browser writes persist in the PostgreSQL ledger",
+    "390px layout without horizontal overflow",
+    "Logout clears browser data and denies private API access",
+    "No uncaught browser JavaScript errors"
+  ],
+  "check_count": 11,
+  "javascript_errors": [],
+  "browser": "Chromium153 / Playwright1.65.2",
+  "real_postgis": true,
+  "cloud_https_tested": false,
+  "temporary_fixtures_only": true
+}

@@ -1,0 +1,30 @@
+{
+  "case_study": "Nyeri",
+  "state": "passed",
+  "checks": [
+    "Real HTTP API boot and native Canvas map",
+    "UID search and actual parcel-detail endpoint",
+    "Native zoom and fit controls",
+    "Real EO status, asset download and geographic overlay rendering",
+    "Gazetteer endpoint and linked source-unit selection",
+    "Browser cookie login and CSRF-token handling",
+    "Authenticated request creation with safe literal text rendering",
+    "Actual state transitions, evidence-required closure and retained event history",
+    "Logout invalidates the browser session",
+    "Native viewer UI restrictions and server-side mutation rejection",
+    "Methodology stages and truthful unconfigured-service indicators",
+    "390px responsive layout without horizontal overflow",
+    "No uncaught browser JavaScript errors",
+    "Source snapshot files unchanged after real browser review workflow"
+  ],
+  "check_count": 14,
+  "browser": "Chrome Headless Shell159 / Playwright1.65.2",
+  "screenshots": [
+    "nyeri_desktop.png",
+    "nyeri_eo.png",
+    "nyeri_mobile.png"
+  ],
+  "temporary_review_fixtures_only": true,
+  "private_credentials_distributed": false,
+  "javascript_errors": []
+}
