@@ -1,0 +1,14 @@
+# Versions actually used for the recorded Kisii scientific run.
+numpy==2.2.6
+shapely==2.1.2
+pyproj==3.7.1
+pyshp==3.1.9
+rasterio==1.4.4
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.6.0
+planetary-computer==1.0.0
+pystac-client==0.9.1
+pystac==1.16.0
+Pillow==12.3.0
+requests==2.34.2

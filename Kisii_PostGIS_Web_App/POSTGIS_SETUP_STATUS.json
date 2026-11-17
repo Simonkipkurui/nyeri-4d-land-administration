@@ -1,0 +1,24 @@
+{
+  "state": "kisii_database_verified",
+  "database": "kisii_research",
+  "restricted_role": "kisii_app",
+  "dataset_id": "631c9fc60070822944818b21f01b1aa9ad4894f18c7ec4dbd31c0e7207fcdfee",
+  "counts": {
+    "review": 838,
+    "prepared": 622,
+    "references": 0,
+    "observations": 333,
+    "active_parcels": 1460,
+    "gazetteer_entities": 8
+  },
+  "runtime_integrity": {
+    "integrity": "ok",
+    "audit_entries": 1,
+    "users": 1,
+    "requests": 0
+  },
+  "source_data_modified": false,
+  "nyeri_database_altered": false,
+  "credentials_printed": false,
+  "hosted_application_deployed": false
+}

@@ -1,0 +1,21 @@
+{
+  "recorded_utc": "2026-11-14T13:29:37.255541+00:00",
+  "case_study": "Kisii",
+  "project_root_confirmed": true,
+  "scope": "Selected Kisii folder only; exclude Nyeri and Kitale from this run",
+  "missing_inputs_choice": "RTK CSV supplied; user requested RTK-first processing and will provide WorldView later",
+  "boundary_type": "general",
+  "boundary_type_source": "Explicit user confirmation in Stage 0 question response; not independently verified from registry documentation",
+  "general_tolerance_m": null,
+  "fixed_tolerance_m": null,
+  "threshold_policy": "User explicitly chose to leave thresholds unset; no threshold-based classes/actions/training targets",
+  "parcel_id_mapping": "Still unconfirmed; retain original candidates and source-row lineage; do not invent missing legal parcel numbers",
+  "new_source_files_since_inventory": [],
+  "status": "RTK-first geometry screening completed; formal correspondence/accuracy unresolved; WorldView-dependent stages pending",
+  "rtk_filename": "KISII RAW DATA WGS 84.csv",
+  "rtk_crs_assumed_epsg": 32736,
+  "rtk_crs_confirmed": false,
+  "survey_date_confirmed": false,
+  "rtk_horizontal_accuracy_supplied": false,
+  "verified_point_to_boundary_matches": 0
+}

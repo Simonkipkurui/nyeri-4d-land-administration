@@ -1,0 +1,2 @@
+# Preserve registered evidence/observation templates byte-for-byte across Git transport.
+data/**/*.csv -text

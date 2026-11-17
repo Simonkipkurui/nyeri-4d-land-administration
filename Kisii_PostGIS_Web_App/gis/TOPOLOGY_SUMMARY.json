@@ -1,0 +1,18 @@
+{
+  "individual_geometries_valid": 1460,
+  "invalid_geometries": 0,
+  "overlap_pairs": 158,
+  "within_sheet_overlap_pairs": 78,
+  "cross_sheet_overlap_pairs": 80,
+  "overlap_pair_area_sum_m2": 5812.449454754031,
+  "enclosed_void_candidates": 29,
+  "enclosed_void_area_sum_m2": 154.1799942436152,
+  "exact_shared_boundary_pairs": 1405,
+  "cross_sheet_shared_boundary_pairs": 0,
+  "shared_boundary_graph_components": 329,
+  "geometry_repairs_applied": 0,
+  "numerical_area_floor_m2": 1e-06,
+  "discrepancy_tolerance_m": null,
+  "note": "Area floor removes floating-point artefacts, not a cadastral discrepancy tolerance. Overlaps/voids require review; voids can be legitimate roads/open areas. No snapping, clipping, filling or parcel merging was applied.",
+  "measurement_crs": "EPSG:21036"
+}

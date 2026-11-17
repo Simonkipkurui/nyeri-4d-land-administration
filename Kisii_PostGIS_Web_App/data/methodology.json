@@ -1,0 +1,160 @@
+{
+  "stages": [
+    {
+      "id": "source",
+      "objective": "2",
+      "title": "Source and sheet-join preparation",
+      "state": "partial",
+      "description": "Original attributes and valid individual geometries preserved; ambiguous overlaps/voids are not forced into a repaired fabric.",
+      "next_action": "Review topology candidates against original RIM/field evidence.",
+      "evidence_needed": [
+        "RIM join evidence",
+        "Authoritative IDs"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "boundary_type",
+      "objective": "2",
+      "title": "Boundary working classification",
+      "state": "partial",
+      "description": "All general from explicit user confirmation; legal type not independently verified.",
+      "next_action": "Retain classification provenance and obtain registry evidence.",
+      "evidence_needed": [
+        "Registry/RIM evidence"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "rtk",
+      "objective": "2",
+      "title": "RTK reference preparation",
+      "state": "partial",
+      "description": "333 raw observations preserved; coordinates/roles/matches remain provisional.",
+      "next_action": "Confirm datum, date, controls, roles and independent correspondence.",
+      "evidence_needed": [
+        "Receiver/export settings",
+        "Field dictionary",
+        "Control and quality records"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "eo",
+      "objective": "2",
+      "title": "EO preprocessing and change screening",
+      "state": "implemented",
+      "description": "Six actual Sentinel-2 scenes support two harmonised, masked Kisii composites, NDVI screening and eleven geographic overlays.",
+      "next_action": "Review acquisition-date/seasonal limitations and the strong small-parcel spatial-support limitation.",
+      "evidence_needed": [
+        "Dated imagery",
+        "Radiometric/cloud provenance"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "model",
+      "objective": "2",
+      "title": "Land-cover RF proxy assessment",
+      "state": "partial",
+      "description": "RF fitted with 9,000 training and 3,000 spatial holdout samples against WorldCover2020 proxy labels; independent/2025 cadastral validation unavailable.",
+      "next_action": "Seek independent and temporally appropriate labels; do not equate overall proxy agreement with survey accuracy.",
+      "evidence_needed": [
+        "Independent reference labels"
+      ],
+      "limitations": [
+        "Tree cover dominates holdout support. Macro-F1 is low, with zero cropland/bare-class recall. RF probabilities are not calibrated."
+      ]
+    },
+    {
+      "id": "boundary_review",
+      "objective": "2",
+      "title": "General-boundary evidence review",
+      "state": "partial",
+      "description": "Software review routes are research-only, not authority decisions.",
+      "next_action": "Review flagged source joins with appropriate evidence.",
+      "evidence_needed": [
+        "Survey/registrar input"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "accuracy",
+      "objective": "2",
+      "title": "Independent positional validation",
+      "state": "blocked",
+      "description": "No validated point-to-reference correspondence or confirmed RTK reference.",
+      "next_action": "Complete the evidence-gated reference template; no RMSE before eligibility.",
+      "evidence_needed": [
+        "Confirmed datum and independent references"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "database",
+      "objective": "2",
+      "title": "Spatiotemporal and 4D evidence",
+      "state": "partial",
+      "description": "Separate snapshot prepared; 2D geometries and unqualified heights do not constitute validated 4D legal rights.",
+      "next_action": "Keep recording time and unsupported legal dates separate.",
+      "evidence_needed": [
+        "Legal temporal evidence",
+        "Vertical datum/height type"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "gazetteer",
+      "objective": "3",
+      "title": "Source gazetteer",
+      "state": "partial",
+      "description": "Eight actual source units; no invented official names or aliases.",
+      "next_action": "Validate names using authoritative/historical evidence.",
+      "evidence_needed": [
+        "Name and historical sources"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "platform",
+      "objective": "3",
+      "title": "Private PostGIS web platform",
+      "state": "partial",
+      "description": "Private map/API/review core adapted to the independent Kisii dataset; hosted verification still pending.",
+      "next_action": "Test and deploy without changing Nyeri.",
+      "evidence_needed": [
+        "PostGIS import",
+        "Private account and browser checks"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "integrations",
+      "objective": "3",
+      "title": "External institutional services",
+      "state": "blocked",
+      "description": "No government, GeoNames or GeoServer connection is configured.",
+      "next_action": "Use only authorised real integrations when available.",
+      "evidence_needed": [
+        "Authorised service access"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "institutional",
+      "objective": "1",
+      "title": "Institutional/policy research",
+      "state": "not_assessed",
+      "description": "No interview, questionnaire or policy results were invented.",
+      "next_action": "Integrate independently documented findings.",
+      "evidence_needed": [
+        "Institutional research evidence"
+      ],
+      "limitations": []
+    }
+  ],
+  "notes": [
+    "Software completion and independent scientific/administrative validation remain separate.",
+    "EO/RF execution is genuine, but the source fabric, RTK reference, vertical and legal-temporal evidence remain unvalidated."
+  ]
+}

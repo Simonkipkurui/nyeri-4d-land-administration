@@ -1,0 +1,82 @@
+{
+  "signature": "054f0d9e0aa57aa91eadc9e2fc577e84c8bf75fc2e9fe4d83dd65c749880934f",
+  "source": "https://planetarycomputer.microsoft.com/api/stac/v1",
+  "retrieved_at": "2026-11-17T06:01:50.330988+00:00",
+  "expansion_reason": null,
+  "requested_windows": {
+    "2020": [
+      "2020-01-01T00:00:00Z",
+      "2020-03-31T23:59:59Z"
+    ],
+    "2025": [
+      "2025-01-01T00:00:00Z",
+      "2025-03-31T23:59:59Z"
+    ]
+  },
+  "selection": "Lowest tile cloud cover; one encoding family per epoch; unique acquisitions.",
+  "initial_scene_limit": 3,
+  "epochs": {
+    "2020": {
+      "requested_range": [
+        "2020-01-01T00:00:00Z",
+        "2020-03-31T23:59:59Z"
+      ],
+      "catalogue_count": 18,
+      "encoding_family": "legacy",
+      "selected": [
+        {
+          "item_id": "S2B_MSIL2A_20200211T074959_R135_T36MXE_20201001T175426",
+          "item_file": "scene_2020_00_item.json",
+          "date": "2020-02-11T07:49:59.024000Z",
+          "tile_cloud_cover_percent": 0.28131,
+          "processing_baseline": "02.12"
+        },
+        {
+          "item_id": "S2A_MSIL2A_20200216T075011_R135_T36MXE_20200929T093213",
+          "item_file": "scene_2020_01_item.json",
+          "date": "2020-02-16T07:50:11.024000Z",
+          "tile_cloud_cover_percent": 0.824135,
+          "processing_baseline": "02.12"
+        },
+        {
+          "item_id": "S2A_MSIL2A_20200107T075311_R135_T36MXE_20201029T110019",
+          "item_file": "scene_2020_02_item.json",
+          "date": "2020-01-07T07:53:11.024000Z",
+          "tile_cloud_cover_percent": 3.542195,
+          "processing_baseline": "02.12"
+        }
+      ]
+    },
+    "2025": {
+      "requested_range": [
+        "2025-01-01T00:00:00Z",
+        "2025-03-31T23:59:59Z"
+      ],
+      "catalogue_count": 19,
+      "encoding_family": "offset",
+      "selected": [
+        {
+          "item_id": "S2C_MSIL2A_20250301T074901_R135_T36MXE_20250301T112614",
+          "item_file": "scene_2025_00_item.json",
+          "date": "2025-03-01T07:49:01.025000Z",
+          "tile_cloud_cover_percent": 0.001672,
+          "processing_baseline": "05.11"
+        },
+        {
+          "item_id": "S2C_MSIL2A_20250219T075011_R135_T36MXE_20250219T114112",
+          "item_file": "scene_2025_01_item.json",
+          "date": "2025-02-19T07:50:11.025000Z",
+          "tile_cloud_cover_percent": 0.484823,
+          "processing_baseline": "05.11"
+        },
+        {
+          "item_id": "S2B_MSIL2A_20250105T075229_R135_T36MXE_20250105T095149",
+          "item_file": "scene_2025_02_item.json",
+          "date": "2025-01-05T07:52:29.024000Z",
+          "tile_cloud_cover_percent": 0.762463,
+          "processing_baseline": "05.11"
+        }
+      ]
+    }
+  }
+}

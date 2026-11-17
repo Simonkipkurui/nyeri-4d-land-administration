@@ -1,0 +1,60 @@
+{
+  "state": "passed",
+  "counts": {
+    "active_parcels": 1460,
+    "prepared": 622,
+    "review": 838,
+    "observations": 333,
+    "references": 0,
+    "gazetteer_entities": 8
+  },
+  "original_sources_unchanged": true,
+  "source_attribute_union_preserved_in_properties": true,
+  "source_z_zero_values_preserved": true,
+  "geometry_adjustments_applied": 0,
+  "individual_geometries_valid": true,
+  "source_unit_counts": {
+    "Kisii_2": 15,
+    "kisii_5": 161,
+    "kisii_6": 851,
+    "kisii_7": 34,
+    "kisii_10": 270,
+    "kisii_11": 115,
+    "kisii_12": 10,
+    "kisii_15": 4
+  },
+  "topology": {
+    "individual_geometries_valid": 1460,
+    "invalid_geometries": 0,
+    "overlap_pairs": 158,
+    "within_sheet_overlap_pairs": 78,
+    "cross_sheet_overlap_pairs": 80,
+    "overlap_pair_area_sum_m2": 5812.449454754031,
+    "enclosed_void_candidates": 29,
+    "enclosed_void_area_sum_m2": 154.1799942436152,
+    "exact_shared_boundary_pairs": 1405,
+    "cross_sheet_shared_boundary_pairs": 0,
+    "shared_boundary_graph_components": 329,
+    "geometry_repairs_applied": 0,
+    "numerical_area_floor_m2": 1e-06,
+    "discrepancy_tolerance_m": null,
+    "note": "Area floor removes floating-point artefacts, not a cadastral discrepancy tolerance. Overlaps/voids require review; voids can be legitimate roads/open areas. No snapping, clipping, filling or parcel merging was applied.",
+    "measurement_crs": "EPSG:21036"
+  },
+  "outputs_sha256": {
+    "manifest.json": "831fd1836b26957c852c534f3e31f536af2c149e759866920a0b57bae6926d94",
+    "parcels.geojson": "c6ec5606a449f3d3dbb194a0fff28e69ad7c99cc57d91fac816e0303bc6a7319",
+    "observations.geojson": "31a9e6d02b7f430a7ea248880992cb0fae5a62f4e377ba851ce61b762ed712fe",
+    "references.geojson": "9ecdafe2ce4c617b6be7420a06e6918223f34a6f429bfe957ee733c49d03be4d",
+    "gazetteer.json": "44935e343f60d9b1a3c8f89c4506590f41d5cbc160167c644d359d0cb329ae27",
+    "lineage.json": "d00ef0a7243efcdccffffb59898772d01fcd01094518f96cab4975ffb7871175",
+    "methodology.json": "10dc125252ff8e8afb65eca6abed5ffc2f5bf9ab7b216c07ef8fe5d65807e929",
+    "analysis_aoi.geojson": "777de0cc1f33294dc5f6516ef7f73e009cdbbc86972a9d1ea2e31eade730fa64"
+  },
+  "limitations": [
+    "Valid individual geometries and preserved exports do not certify a continuous shared-boundary cadastral fabric.",
+    "GeoPackage properties retain full source attributes; shapefile metadata measurements are original values in the source CRS."
+  ],
+  "eo_completed": true,
+  "independent_accuracy_validated": false
+}

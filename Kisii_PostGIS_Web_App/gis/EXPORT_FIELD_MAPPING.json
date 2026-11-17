@@ -1,0 +1,13 @@
+{
+  "original_fields": [
+    "Shape_Leng",
+    "Shape_Area",
+    "Parcel_ID"
+  ],
+  "original_candidate_ids_retained_including_zero": true,
+  "source_measurement_crs": "EPSG:21036",
+  "output_geometry_crs": "EPSG:32736",
+  "full_original_attributes": "GeoPackage properties/source_attributes and source_copies",
+  "legal_ids_verified": false,
+  "geometry_adjustments_applied": 0
+}
