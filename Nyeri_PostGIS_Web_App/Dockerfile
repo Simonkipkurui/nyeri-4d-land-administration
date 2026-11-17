@@ -13,4 +13,4 @@ RUN chmod -R a-w /app && chmod -R a+rX /app
 USER 10001
 ENV DATA_BACKEND=postgis REQUIRE_LOGIN=true PORT=8000
 EXPOSE 8000
-CMD ["python", "-I", "/app/scripts/serve_postgis.py"]
+CMD ["python", "-I", "/app/scripts/render_startup_guard.py"]

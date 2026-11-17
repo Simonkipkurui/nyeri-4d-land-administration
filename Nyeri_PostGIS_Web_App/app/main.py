@@ -73,7 +73,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pool=make_pool(settings.database_url);pool.open()
             try:
                 store=PgStore(pool,identity,settings.data_dir);db=PgRuntime(pool,identity);db.initialize()
-            except BaseException:pool.close();raise
+            except Exception as exc:
+                pool.close()
+                logger.error('PostGIS startup verification failed (%s)',type(exc).__name__)
+                raise RuntimeError('PostGIS startup verification failed. Check the verified private settings and imported snapshot; credential details are suppressed.') from None
+            except BaseException:
+                pool.close();raise
         else:
             store = DataStore(settings.data_dir)
             db = RuntimeDB(settings.runtime_for(store.identity), store.identity)

@@ -1,0 +1,4 @@
+@echo off
+setlocal
+set "NYERI_LOCAL_DIR=%~dp0"
+powershell -NoProfile -Command "$file=Join-Path $env:NYERI_LOCAL_DIR '.env.research-account'; Start-Process 'https://nyeri-4d-land-administration.onrender.com'; if (Test-Path -LiteralPath $file) { $line=Get-Content -LiteralPath $file |Where-Object { $_.StartsWith('APP_PASSWORD=') } |Select-Object -First 1; if ($line) { $password=$line.Substring('APP_PASSWORD='.Length); Set-Clipboard -Value $password; Write-Host 'Your private password is copied. On the website choose Sign in, enter researcher, and paste the password.'; Read-Host 'After signing in, press Enter here to clear the password from the clipboard'; if ((Get-Clipboard -Raw) -ceq $password) { Set-Clipboard -Value '' }; Remove-Variable password } } else { Write-Host 'Private sign-in file not found. Sign in with your existing research account.'; Read-Host 'Press Enter to close' }"

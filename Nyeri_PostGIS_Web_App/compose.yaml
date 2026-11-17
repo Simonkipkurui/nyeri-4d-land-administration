@@ -27,6 +27,8 @@ services:
         condition: service_healthy
   app:
     build: .
+    # Local loopback deployment uses the private local server; hosted Docker uses the TLS guard.
+    command: ["python", "-I", "/app/scripts/serve_postgis.py"]
     ports:
       - "127.0.0.1:8000:8000"
     environment:
