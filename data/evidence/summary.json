@@ -1,0 +1,343 @@
+{
+  "schema_version": "1.0",
+  "case_study": "Nyeri",
+  "generated_at": "2026-11-16T08:34:21.633331+00:00",
+  "source_strata": [
+    {
+      "registration_area": "MUN_BLOCK1",
+      "map_sheet": "BLOCK1/INSET1",
+      "source": "Nyeri_Block1/Nyeri_Block1/Nyeri_Block1.gdb::Plot_Parcel",
+      "dataset_version": "retained_source_candidate",
+      "representations": 104,
+      "eo_change_candidate": 0,
+      "no_threshold_exceedance": 0,
+      "insufficient_data": 104,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 1.0
+    },
+    {
+      "registration_area": "MUN_BLOCK11",
+      "map_sheet": "BLOCK11/S1",
+      "source": "Nyeri_11_1/Parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 46,
+      "eo_change_candidate": 29,
+      "no_threshold_exceedance": 11,
+      "insufficient_data": 6,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.13043478260869565
+    },
+    {
+      "registration_area": "MUN_BLOCK11",
+      "map_sheet": "BLOCK11/S2",
+      "source": "Nyeri_Block11/Nyeri_Block11/Nyeri_Block11.gdb::Plot_Parcel",
+      "dataset_version": "retained_source_candidate",
+      "representations": 13,
+      "eo_change_candidate": 13,
+      "no_threshold_exceedance": 0,
+      "insufficient_data": 0,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.0
+    },
+    {
+      "registration_area": "MUN_BLOCK12",
+      "map_sheet": "BLOCK12/S1",
+      "source": "Nyeri_Block12/Nyeri_Block12/Nyeri_Block12.gdb::Plot_Parcel",
+      "dataset_version": "retained_source_candidate",
+      "representations": 106,
+      "eo_change_candidate": 38,
+      "no_threshold_exceedance": 44,
+      "insufficient_data": 24,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.22641509433962265
+    },
+    {
+      "registration_area": "MUN_BLOCK4",
+      "map_sheet": "BLOCK4/S1",
+      "source": "Nyeri_Block_4/Parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 208,
+      "eo_change_candidate": 73,
+      "no_threshold_exceedance": 108,
+      "insufficient_data": 27,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.12980769230769232
+    },
+    {
+      "registration_area": "MUN_BLOCK4",
+      "map_sheet": "BLOCK4/S2",
+      "source": "Nyeri_4_2/Parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 46,
+      "eo_change_candidate": 0,
+      "no_threshold_exceedance": 0,
+      "insufficient_data": 46,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 1.0
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/19/12",
+      "source": "Nyeri_12/Polygons.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 354,
+      "eo_change_candidate": 16,
+      "no_threshold_exceedance": 113,
+      "insufficient_data": 225,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.635593220338983
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/19/4",
+      "source": "Nyeri_4/parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 93,
+      "eo_change_candidate": 20,
+      "no_threshold_exceedance": 53,
+      "insufficient_data": 20,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.21505376344086022
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/19/7",
+      "source": "Nyeri_7/Parcel_7.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 221,
+      "eo_change_candidate": 29,
+      "no_threshold_exceedance": 110,
+      "insufficient_data": 82,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.37104072398190047
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/20/1",
+      "source": "Nyeri_1/parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 232,
+      "eo_change_candidate": 11,
+      "no_threshold_exceedance": 23,
+      "insufficient_data": 198,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.853448275862069
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/20/10",
+      "source": "Nyeri_10/parcel.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 6,
+      "eo_change_candidate": 2,
+      "no_threshold_exceedance": 1,
+      "insufficient_data": 3,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.5
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "120/4/20/9",
+      "source": "Nyeri_9/Polygons.shp",
+      "dataset_version": "retained_source_candidate",
+      "representations": 221,
+      "eo_change_candidate": 16,
+      "no_threshold_exceedance": 93,
+      "insufficient_data": 112,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.5067873303167421
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "SHEET11/UNCONF",
+      "source": "KML Files/Nyeri_120_11.kmz",
+      "dataset_version": "retained_source_candidate",
+      "representations": 96,
+      "eo_change_candidate": 23,
+      "no_threshold_exceedance": 59,
+      "insufficient_data": 14,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.14583333333333334
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "SHEET5",
+      "source": "Nyeri_Municipal_Shapefile/Nyeri_Municipal.shp",
+      "dataset_version": "user_selected_sheet5",
+      "representations": 849,
+      "eo_change_candidate": 18,
+      "no_threshold_exceedance": 69,
+      "insufficient_data": 762,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.8975265017667845
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "SHEET6/UNCONF",
+      "source": "KML Files/Nyeri_120_6.kmz",
+      "dataset_version": "retained_source_candidate",
+      "representations": 3,
+      "eo_change_candidate": 0,
+      "no_threshold_exceedance": 2,
+      "insufficient_data": 1,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.3333333333333333
+    },
+    {
+      "registration_area": "OLD_NYERI",
+      "map_sheet": "SHEET8/UNCONF",
+      "source": "KML Files/Nyeri_120_8.kmz",
+      "dataset_version": "retained_source_candidate",
+      "representations": 490,
+      "eo_change_candidate": 32,
+      "no_threshold_exceedance": 155,
+      "insufficient_data": 303,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.6183673469387755
+    }
+  ],
+  "signal_counts": {
+    "eo_change_candidate": 320,
+    "no_threshold_exceedance": 841,
+    "insufficient_data": 1927
+  },
+  "time_and_height": {
+    "active_representations": 3088,
+    "with_legal_start_date": 0,
+    "with_legal_end_date": 0,
+    "processing_events": 3979,
+    "documented_legal_events": 0,
+    "observations": 598,
+    "with_original_height": 598,
+    "with_observation_date": 0,
+    "with_vertical_datum": 0,
+    "with_height_type": 0,
+    "eo_epochs": [
+      {
+        "epoch": "2020",
+        "requested_range": [
+          "2020-01-01T00:00:00Z",
+          "2020-03-31T23:59:59Z"
+        ],
+        "actual_dates": [
+          "2020-02-08T07:40:09.024000Z",
+          "2020-02-03T07:41:21.024000Z",
+          "2020-02-28T07:38:39.024000Z"
+        ],
+        "scene_count": 3,
+        "scene_clear_fractions": [
+          0.9941840089881154,
+          0.9857189977014338,
+          0.9937201727532288
+        ],
+        "processing_baselines": [
+          "02.12",
+          "02.12",
+          "02.12"
+        ],
+        "aoi_pixels": 388068,
+        "minimum_clear_observations": 2,
+        "valid_pixels": 385956,
+        "coverage_fraction": 0.9945576548439964,
+        "at_least_one_clear_fraction": 0.9964155766515147,
+        "clear_count_histogram": {
+          "0": 1391,
+          "1": 721,
+          "2": 4621,
+          "3": 381335
+        },
+        "composite_method": "Per-band median of common valid clear observations; >=2 clear dates required.",
+        "expansion_needed": false,
+        "signature": "34766de7e5cb46c202c57074e248ac48c3101abae96f3789b53036ad7db8c0e0"
+      },
+      {
+        "epoch": "2025",
+        "requested_range": [
+          "2025-01-01T00:00:00Z",
+          "2025-03-31T23:59:59Z"
+        ],
+        "actual_dates": [
+          "2025-03-03T07:37:29.024000Z",
+          "2025-01-07T07:43:11.024000Z",
+          "2025-02-21T07:38:39.024000Z"
+        ],
+        "scene_count": 3,
+        "scene_clear_fractions": [
+          0.9981549625323397,
+          0.9976730882216519,
+          0.9981884618159704
+        ],
+        "processing_baselines": [
+          "05.11",
+          "05.11",
+          "05.11"
+        ],
+        "aoi_pixels": 388068,
+        "minimum_clear_observations": 2,
+        "valid_pixels": 387401,
+        "coverage_fraction": 0.9982812290629477,
+        "at_least_one_clear_fraction": 0.9987192966181184,
+        "clear_count_histogram": {
+          "0": 497,
+          "1": 170,
+          "2": 491,
+          "3": 386910
+        },
+        "composite_method": "Per-band median of common valid clear observations; >=2 clear dates required.",
+        "expansion_needed": false,
+        "signature": "34766de7e5cb46c202c57074e248ac48c3101abae96f3789b53036ad7db8c0e0"
+      }
+    ],
+    "model_status": "partial_research_infrastructure_not_validated_4d_cadastre"
+  },
+  "boundary_evidence": {
+    "types": {
+      "unconfirmed": 3088
+    },
+    "map_notes": {
+      "UNCONFIRMED": 2565,
+      "FIXED_MAP": 523
+    },
+    "confirmed_rtk_matches": 0,
+    "confirmed_rtk_quality": 0,
+    "source_transform_operations": {
+      "EPSG:1122": 854,
+      "PROJECTION_ONLY": 2234
+    },
+    "source_only_prepared_ids": 990
+  },
+  "interpretation": [
+    "Dated EO layers are observation epochs, not dated changes to legal parcel rights or boundaries.",
+    "The retained parcel geometries are 2D. Original RTK heights are not verified parcel elevations or a 3D rights model.",
+    "Processing events and review events use recording time; legal validity must remain null without evidence.",
+    "RTK coordinates were treated as WGS84/UTM 37S at the user direction recorded in the source review; survey/export datum verification remains outstanding.",
+    "Arc1960 transformations retain source operation identifiers. Transformation metadata is not an observed residual or survey tolerance.",
+    "Source-stratified counts are representations, not certified unique legal parcels. Alternatives and inset provenance remain distinct.",
+    "Insufficient EO coverage is not no change. The retained screening thresholds are exploratory EO parameters, not cadastral discrepancy tolerances.",
+    "WorldCover proxy agreement is not independent cadastral or 2025 accuracy. No new imagery or model training was run for this readiness summary."
+  ],
+  "source_hashes": {
+    "manifest.json": "8a592c24df85471093d88d323a34d9d32fcd3297230bd266ac56c870dc471da0",
+    "parcels.geojson": "673aa0d0f951a554dafad6838c35b3b12d729014e7c741cc4db745ada9224908",
+    "observations.geojson": "0b304ba7d651e4227281c7eea30ffcbac2639b08215304ce40d79dd72b47086f",
+    "lineage.json": "b1b791c4723ff4ce41a22c09eb74e5e53596167ff94070443b3e0afbf444abac",
+    "eo/parcel_signals.json": "5dc56004a172f94c46a927acf73fd80d3734cf9ce1f7742a9ef317c236de9330",
+    "eo/status.json": "91c25b8859356adb9b4bb5efc8f98001eb0833a90d9f946858538a55f7d633b8"
+  }
+}

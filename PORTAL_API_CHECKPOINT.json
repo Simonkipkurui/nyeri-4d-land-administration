@@ -1,0 +1,66 @@
+{
+  "phases": {
+    "auth": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Anonymous data denied",
+        "Existing canonical sign-in and secure cookie",
+        "One account reaches both authorised studies",
+        "Repeated IDs retain study, dataset and sheet context"
+      ]
+    },
+    "search-history": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Deterministic nonoverlapping federated pagination",
+        "Processing history stays distinct from legal chronology",
+        "Invalid date interval rejected"
+      ]
+    },
+    "map-nyeri": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Real PostGIS bounded parcel map",
+        "Full source attributes retained in detail",
+        "Cross-study UID does not resolve",
+        "Private EO and evidence gates preserved",
+        "Original study review ledger accessible"
+      ]
+    },
+    "map-kisii": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Real PostGIS bounded parcel map",
+        "Full source attributes retained in detail",
+        "Cross-study UID does not resolve",
+        "Private EO and evidence gates preserved",
+        "Original study review ledger accessible"
+      ]
+    },
+    "hierarchy-security": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Two-study hierarchy has all 24 source units",
+        "Missing CSRF and cross-origin writes rejected",
+        "Canonical host enforced",
+        "Malformed map bounds rejected",
+        "No unsupported external integration claim"
+      ]
+    },
+    "limited-access": {
+      "state": "passed",
+      "checks": [
+        "Both study snapshots, artifacts, permissions, ledgers and portal guards verified at startup",
+        "Logout revokes access",
+        "Kisii-only user cannot read Nyeri"
+      ]
+    }
+  },
+  "credentials_printed": false,
+  "test_feedback_or_reviews_persisted": false
+}

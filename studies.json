@@ -1,0 +1,14 @@
+{
+  "nyeri": {
+    "case_study": "Nyeri",
+    "data_dir": "data",
+    "database_env": "DATABASE_URL",
+    "dataset_id": "158f6c3c981bb76a7ae73219f9d3931560300a5f7404c8521b81017c33796df6"
+  },
+  "kisii": {
+    "case_study": "Kisii",
+    "data_dir": "studies/kisii/data",
+    "database_env": "KISII_DATABASE_URL",
+    "dataset_id": "631c9fc60070822944818b21f01b1aa9ad4894f18c7ec4dbd31c0e7207fcdfee"
+  }
+}

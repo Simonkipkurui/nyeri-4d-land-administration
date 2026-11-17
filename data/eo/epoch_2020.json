@@ -1,0 +1,37 @@
+{
+  "epoch": "2020",
+  "requested_range": [
+    "2020-01-01T00:00:00Z",
+    "2020-03-31T23:59:59Z"
+  ],
+  "actual_dates": [
+    "2020-02-08T07:40:09.024000Z",
+    "2020-02-03T07:41:21.024000Z",
+    "2020-02-28T07:38:39.024000Z"
+  ],
+  "scene_count": 3,
+  "scene_clear_fractions": [
+    0.9941840089881154,
+    0.9857189977014338,
+    0.9937201727532288
+  ],
+  "processing_baselines": [
+    "02.12",
+    "02.12",
+    "02.12"
+  ],
+  "aoi_pixels": 388068,
+  "minimum_clear_observations": 2,
+  "valid_pixels": 385956,
+  "coverage_fraction": 0.9945576548439964,
+  "at_least_one_clear_fraction": 0.9964155766515147,
+  "clear_count_histogram": {
+    "0": 1391,
+    "1": 721,
+    "2": 4621,
+    "3": 381335
+  },
+  "composite_method": "Per-band median of common valid clear observations; >=2 clear dates required.",
+  "expansion_needed": false,
+  "signature": "34766de7e5cb46c202c57074e248ac48c3101abae96f3789b53036ad7db8c0e0"
+}

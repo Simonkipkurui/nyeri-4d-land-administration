@@ -1,0 +1,242 @@
+{
+  "schema_version": "1.0",
+  "case_study": "Kisii",
+  "generated_at": "2026-11-17T06:44:02.413697+00:00",
+  "source_strata": [
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "Kisii_2",
+      "source": "kisii shapefile 1/Kisii_2/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 15,
+      "eo_change_candidate": 3,
+      "no_threshold_exceedance": 8,
+      "insufficient_data": 4,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.26666666666666666
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_10",
+      "source": "kisii shapefile 1/kisii_10/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 270,
+      "eo_change_candidate": 25,
+      "no_threshold_exceedance": 70,
+      "insufficient_data": 175,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.6481481481481481
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_11",
+      "source": "kisii shapefile 1/kisii_11/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 115,
+      "eo_change_candidate": 5,
+      "no_threshold_exceedance": 32,
+      "insufficient_data": 78,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.6782608695652174
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_12",
+      "source": "kisii shapefile 1/kisii_12/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 10,
+      "eo_change_candidate": 2,
+      "no_threshold_exceedance": 6,
+      "insufficient_data": 2,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.2
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_15",
+      "source": "kisii shapefile 1/kisii_15/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 4,
+      "eo_change_candidate": 0,
+      "no_threshold_exceedance": 4,
+      "insufficient_data": 0,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.0
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_5",
+      "source": "kisii shapefile 1/kisii_5/Parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 161,
+      "eo_change_candidate": 2,
+      "no_threshold_exceedance": 8,
+      "insufficient_data": 151,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.937888198757764
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_6",
+      "source": "kisii shapefile 1/kisii_6/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 851,
+      "eo_change_candidate": 43,
+      "no_threshold_exceedance": 137,
+      "insufficient_data": 671,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.7884841363102233
+    },
+    {
+      "registration_area": "KISII_CASE_STUDY",
+      "map_sheet": "kisii_7",
+      "source": "kisii shapefile 1/kisii_7/parcel.shp",
+      "dataset_version": "original_source_sheet_snapshot",
+      "representations": 34,
+      "eo_change_candidate": 0,
+      "no_threshold_exceedance": 2,
+      "insufficient_data": 32,
+      "missing_signal": 0,
+      "other_flags": "{}",
+      "insufficient_fraction": 0.9411764705882353
+    }
+  ],
+  "signal_counts": {
+    "no_threshold_exceedance": 267,
+    "eo_change_candidate": 80,
+    "insufficient_data": 1113
+  },
+  "time_and_height": {
+    "active_representations": 1460,
+    "with_legal_start_date": 0,
+    "with_legal_end_date": 0,
+    "processing_events": 1461,
+    "documented_legal_events": 0,
+    "observations": 333,
+    "with_original_height": 333,
+    "with_observation_date": 0,
+    "with_vertical_datum": 0,
+    "with_height_type": 0,
+    "eo_epochs": [
+      {
+        "epoch": "2020",
+        "requested_range": [
+          "2020-01-01T00:00:00Z",
+          "2020-03-31T23:59:59Z"
+        ],
+        "actual_dates": [
+          "2020-02-11T07:49:59.024000Z",
+          "2020-02-16T07:50:11.024000Z",
+          "2020-01-07T07:53:11.024000Z"
+        ],
+        "scene_count": 3,
+        "scene_clear_fractions": [
+          0.8717147473979373,
+          0.9831935269236253,
+          0.9883263628154555
+        ],
+        "processing_baselines": [
+          "02.12",
+          "02.12",
+          "02.12"
+        ],
+        "aoi_pixels": 168328,
+        "minimum_clear_observations": 2,
+        "valid_pixels": 166560,
+        "coverage_fraction": 0.989496696925051,
+        "at_least_one_clear_fraction": 0.9963523596787225,
+        "clear_count_histogram": {
+          "0": 614,
+          "1": 1154,
+          "2": 22238,
+          "3": 144322
+        },
+        "composite_method": "Per-band median of common valid clear observations; >=2 clear dates required.",
+        "expansion_needed": false,
+        "signature": "054f0d9e0aa57aa91eadc9e2fc577e84c8bf75fc2e9fe4d83dd65c749880934f"
+      },
+      {
+        "epoch": "2025",
+        "requested_range": [
+          "2025-01-01T00:00:00Z",
+          "2025-03-31T23:59:59Z"
+        ],
+        "actual_dates": [
+          "2025-03-01T07:49:01.025000Z",
+          "2025-02-19T07:50:11.025000Z",
+          "2025-01-05T07:52:29.024000Z"
+        ],
+        "scene_count": 3,
+        "scene_clear_fractions": [
+          0.9991445273513616,
+          0.9988118435435578,
+          0.997492989876907
+        ],
+        "processing_baselines": [
+          "05.11",
+          "05.11",
+          "05.11"
+        ],
+        "aoi_pixels": 168328,
+        "minimum_clear_observations": 2,
+        "valid_pixels": 168119,
+        "coverage_fraction": 0.9987583765030179,
+        "at_least_one_clear_fraction": 0.9994178033363433,
+        "clear_count_histogram": {
+          "0": 98,
+          "1": 111,
+          "2": 250,
+          "3": 167869
+        },
+        "composite_method": "Per-band median of common valid clear observations; >=2 clear dates required.",
+        "expansion_needed": false,
+        "signature": "054f0d9e0aa57aa91eadc9e2fc577e84c8bf75fc2e9fe4d83dd65c749880934f"
+      }
+    ],
+    "model_status": "partial_research_infrastructure_not_validated_4d_cadastre"
+  },
+  "boundary_evidence": {
+    "types": {
+      "general": 1460
+    },
+    "map_notes": {
+      "GENERAL_USER_CONFIRMED": 1460
+    },
+    "confirmed_rtk_matches": 0,
+    "confirmed_rtk_quality": 0,
+    "source_transform_operations": {
+      "EPSG:1284": 1460
+    },
+    "source_only_prepared_ids": 622
+  },
+  "interpretation": [
+    "Dated EO layers are observation epochs, not dated changes to legal parcel rights or boundaries.",
+    "The retained parcel geometries are 2D. Original RTK heights are not verified parcel elevations or a 3D rights model.",
+    "Processing events and review events use recording time; legal validity must remain null without evidence.",
+    "RTK coordinates are provisionally interpreted as WGS84/UTM 36S using the preserved source record; receiver/export datum and projection evidence remain unconfirmed.",
+    "Arc1960 transformations retain source operation identifiers. Transformation metadata is not an observed residual or survey tolerance.",
+    "Source-stratified counts are representations, not certified unique legal parcels. Alternatives and inset provenance remain distinct.",
+    "Insufficient EO coverage is not no change. The retained screening thresholds are exploratory EO parameters, not cadastral discrepancy tolerances.",
+    "WorldCover proxy agreement is not independent cadastral or 2025 accuracy. No new imagery or model training was run for this readiness summary.",
+    "General boundary classification is explicit user confirmation, not independently authenticated registry evidence.",
+    "Topology metrics are in native EPSG:21036; area/perimeter for EO analysis are in EPSG:32736. Both are retained.",
+    "Of 1,460 representations, 1,113 have insufficient parcel-scale EO support; most are too small for nine valid 10m pixels. This is not simply cloud coverage.",
+    "Overall RF proxy agreement is dominated by tree-cover samples; macro-F1 and minority-class recall must be considered.",
+    "NDVI threshold-exceedance and probability-screened RF differences use different pixel populations and are not verified conversions."
+  ],
+  "source_hashes": {
+    "manifest.json": "831fd1836b26957c852c534f3e31f536af2c149e759866920a0b57bae6926d94",
+    "parcels.geojson": "c6ec5606a449f3d3dbb194a0fff28e69ad7c99cc57d91fac816e0303bc6a7319",
+    "observations.geojson": "31a9e6d02b7f430a7ea248880992cb0fae5a62f4e377ba851ce61b762ed712fe",
+    "lineage.json": "d00ef0a7243efcdccffffb59898772d01fcd01094518f96cab4975ffb7871175",
+    "eo/parcel_signals.json": "70d3bd6b648fa690c5b0b0223b434d489cca1b2649d4a673ee62b7586e2fa49b",
+    "eo/status.json": "6d94a813c56ddac80475c680f4b3c410bff1a4cea58d924b1b63de3e31cf9e74"
+  }
+}

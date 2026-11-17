@@ -1,0 +1,25 @@
+{
+  "state": "passed",
+  "source_attributes_match_workbook": true,
+  "all_geometry_valid": true,
+  "duplicates_excluded": true,
+  "counts": {
+    "active_parcels": 3088,
+    "prepared": 1067,
+    "review": 2021,
+    "observations": 598,
+    "references": 891,
+    "gazetteer_entities": 16
+  },
+  "outputs_sha256": {
+    "manifest.json": "8a592c24df85471093d88d323a34d9d32fcd3297230bd266ac56c870dc471da0",
+    "parcels.geojson": "673aa0d0f951a554dafad6838c35b3b12d729014e7c741cc4db745ada9224908",
+    "observations.geojson": "0b304ba7d651e4227281c7eea30ffcbac2639b08215304ce40d79dd72b47086f",
+    "references.geojson": "107f9795444e50526563e41acb67be00e72719593a8661214ed48768b8c4a0b2",
+    "gazetteer.json": "a46c93291eb7d5c05bebed0c5b9b743e31a30d033704cff23f7cf3ebc04d0469",
+    "lineage.json": "b1b791c4723ff4ce41a22c09eb74e5e53596167ff94070443b3e0afbf444abac",
+    "methodology.json": "104cd7af510910d53e5e57587161a34a23b67f1f0235f34a128f641e9227dce4",
+    "analysis_aoi.geojson": "6765f4edff901f058f4a05f8c699890e714405deed31e2b6c90a2cefaff1cc62"
+  },
+  "metadata_note": "Methodology status updated from recorded execution; original baseline retained separately. No spatial or RTK fields changed."
+}

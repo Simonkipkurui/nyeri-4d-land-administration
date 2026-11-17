@@ -1,0 +1,14 @@
+{
+  "interpretation": "Exploratory EO candidates, not legal boundary changes, cadastral accuracy, or independent validation. Sentinel 10m pixels cannot determine legal boundaries.",
+  "joint_valid_pixels": 166491,
+  "joint_coverage_fraction": 0.9890867829475786,
+  "ndvi_absolute_threshold": 0.2,
+  "changed_pixel_fraction": 0.16436323885375184,
+  "mean_ndvi_change": -0.07245143502950668,
+  "parcel_signal_counts": {
+    "no_threshold_exceedance": 267,
+    "eo_change_candidate": 80,
+    "insufficient_data": 1113
+  },
+  "parcel_representation_count": 1460
+}
