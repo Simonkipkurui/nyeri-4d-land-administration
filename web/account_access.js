@@ -1,7 +1,7 @@
 // Auth0 owns new-account passwords and verification; the portal never collects them.
 export function setupAccountAccess(api){
   const $=id=>document.getElementById(id),tabs=[$('signInTab'),$('signUpTab')];
-  function activate(index,focus=false){tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;tab.classList.toggle('active',i===index);});$('signInPane').hidden=index!==0;$('signUpPane').hidden=index!==1;if(focus)tabs[index].focus();}
+  function activate(index,focus=false){tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;tab.classList.toggle('active',i===index);});$('signInPane').hidden=index!==0;$('signUpPane').hidden=index!==1;const skip=document.querySelector('.skip');skip.href=index===0?'#username':'#signUpPane';skip.textContent=index===0?'Skip to sign in':'Skip to sign up';if(focus)tabs[index].focus();}
   tabs.forEach((tab,index)=>{tab.onclick=()=>activate(index);tab.onkeydown=e=>{let next;if(e.key==='ArrowRight'||e.key==='ArrowLeft')next=1-index;else if(e.key==='Home')next=0;else if(e.key==='End')next=1;else return;e.preventDefault();activate(next,true);};});
   $('togglePassword').onclick=()=>{const visible=$('password').type==='password';$('password').type=visible?'text':'password';$('togglePassword').textContent=visible?'Hide':'Show';$('togglePassword').setAttribute('aria-pressed',String(visible));$('togglePassword').setAttribute('aria-label',visible?'Hide password':'Show password');};
   $('managedSignIn').onclick=()=>location.assign('/auth/login');$('managedSignUp').onclick=()=>location.assign('/auth/signup');

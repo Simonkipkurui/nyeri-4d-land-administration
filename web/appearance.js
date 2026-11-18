@@ -18,10 +18,10 @@ function apply(){
 function status(text){document.getElementById('preferencesState').textContent=text;}
 async function save(){
   if(!isSignedIn()){status('This choice applies to this visit. Sign in to save account preferences.');return;}
-  const sequence=++saving,snapshot={...prefs};status('Saving your appearance choices…');
+  const sequence=++saving,snapshot={...prefs},owner=isSignedIn();status('Saving your appearance choices…');
   saveQueue=saveQueue.catch(()=>{}).then(async()=>{
-    if(sequence!==saving||!isSignedIn())return;
-    try{await api('/api/preferences',{method:'PUT',body:snapshot});if(sequence===saving){dirty=false;status('Appearance choices saved to your account.');}}
+    if(sequence!==saving||isSignedIn()!==owner)return;
+    try{await api('/api/preferences',{method:'PUT',body:snapshot});if(sequence===saving&&isSignedIn()===owner){dirty=false;status('Appearance choices saved to your account.');}}
     catch{if(sequence===saving)status('Choice applied for this visit. Account saving is unavailable; try again later.');}
   });
   await saveQueue;
@@ -32,10 +32,11 @@ export function setupAppearance(request,signedIn,onChange){
   document.getElementById('mapPaletteSelect').onchange=()=>{const v=document.getElementById('mapPaletteSelect').value;if(!palettes.has(v))return;prefs.map_palette=v;dirty=true;apply();save();};
   media.addEventListener('change',()=>{if(prefs.theme==='system')apply();});apply();
 }
+export function clearAccountAppearanceState(){dirty=false;saving++;status('This appearance applies to this visit. Sign in to load your account choices.');}
 export async function syncAccountPreferences(){
   if(!isSignedIn())return;
   if(dirty){await save();return;}
-  const generation=saving;
-  try{const result=await api('/api/preferences');if(dirty||generation!==saving)return;if(!themes.has(result.theme)||!palettes.has(result.map_palette))throw new Error('Invalid preference shape');prefs={theme:result.theme,map_palette:result.map_palette};apply();status('Appearance choices saved to your account.');}
+  const generation=saving,owner=isSignedIn();
+  try{const result=await api('/api/preferences');if(dirty||generation!==saving||isSignedIn()!==owner)return;if(!themes.has(result.theme)||!palettes.has(result.map_palette))throw new Error('Invalid preference shape');prefs={theme:result.theme,map_palette:result.map_palette};apply();status('Appearance choices saved to your account.');}
   catch{status('This choice applies for this visit. Account saving is not available yet.');}
 }
