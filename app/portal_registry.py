@@ -208,6 +208,12 @@ class PortalRegistry:
                 AND tgenabled IN ('O','A')""").fetchall()
             if not row["access_read"] or row["access_write"] or not row["feedback_read"] or not row["feedback_insert"] or row["feedback_mutable"] or not {"portal_feedback_immutable", "portal_feedback_truncate", "portal_feedback_validate"} <= {r["tgname"] for r in guards}:
                 raise DataError("Portal schema guards or least-privilege grants are missing")
+            preferences = conn.execute("""SELECT has_table_privilege(current_user,'research_auth.portal_preferences','SELECT') AS read,
+                has_table_privilege(current_user,'research_auth.portal_preferences','INSERT') AS insert,
+                has_table_privilege(current_user,'research_auth.portal_preferences','UPDATE') AS update,
+                has_table_privilege(current_user,'research_auth.portal_preferences','DELETE,TRUNCATE,TRIGGER') AS elevated""").fetchone()
+            if not preferences or not all(preferences[k] for k in ('read','insert','update')) or preferences['elevated']:
+                raise DataError('Display preferences migration or least-privilege grants are missing')
 
     def authorize(self, token, key, canonical=None, grant=None):
         if key not in self.studies:

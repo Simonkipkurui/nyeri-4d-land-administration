@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 import psycopg
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.gzip import GZipMiddleware
 
 from app.data import DataError, validate_bbox
 from app.portal_registry import EVIDENCE_FILES, PortalRegistry, PortalSettings, gazetteer_tree, safe_file
@@ -35,6 +36,12 @@ class LoginBody(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     username: str = Field(min_length=3, max_length=64)
     password: str = Field(min_length=1, max_length=256)
+
+
+class PreferencesBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    theme: Literal["system", "light", "dark", "contrast"]
+    map_palette: Literal["standard", "colour_safe", "monochrome"]
 
 
 class ResearchBody(BaseModel):
@@ -153,6 +160,7 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
 
     api = FastAPI(title="Nyeri + Kisii private research portal", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     api.state.settings = settings
+    api.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 
     @api.middleware("http")
     async def security(request, call_next):
@@ -173,7 +181,7 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
                     return denied(413, "Request body exceeds 32 KiB")
                 chunks.append(chunk)
             request._body = b"".join(chunks)
-        if request.url.path.startswith("/api/") and request.url.path not in {"/api/health", "/api/login", "/api/me"}:
+        if request.url.path.startswith("/api/") and request.url.path not in {"/api/health", "/api/login", "/api/me", "/api/auth/options"}:
             try:
                 user = await run_in_threadpool(request.app.state.registry.auth.session_user, request.cookies.get(COOKIE_NAME))
             except Exception as exc:
@@ -232,6 +240,28 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
         if name not in {"portal.js", "portal.css"}:
             raise HTTPException(404, "Unknown public asset")
         return FileResponse(safe_file(settings.root / "web", name), media_type="text/javascript" if name.endswith(".js") else "text/css")
+
+    @api.get("/api/auth/options")
+    def auth_options():
+        # Do not advertise working registration before the external identity
+        # integration and tenant/email verification have actually been configured.
+        return {"local_login": True, "provider": "auth0", "managed_login": False,
+                "signup": False, "registration_status": "configuration_required"}
+
+    @api.get("/api/preferences")
+    def preferences(user=Depends(current_user), reg=Depends(registry)):
+        with reg.auth.connection() as conn:
+            row = conn.execute("SELECT theme,map_palette FROM research_auth.portal_preferences WHERE username=%s", (user["username"],)).fetchone()
+        return row or {"theme": "system", "map_palette": "standard"}
+
+    @api.put("/api/preferences")
+    def save_preferences(body: PreferencesBody, user=Depends(csrf_user), reg=Depends(registry)):
+        with reg.auth.connection(write=True) as conn:
+            row = conn.execute("""INSERT INTO research_auth.portal_preferences(username,theme,map_palette)
+                VALUES (%s,%s,%s) ON CONFLICT(username) DO UPDATE
+                SET theme=EXCLUDED.theme,map_palette=EXCLUDED.map_palette,updated_at=now()
+                RETURNING theme,map_palette""", (user["username"], body.theme, body.map_palette)).fetchone()
+        return row
 
     @api.get("/api/health")
     def health(reg=Depends(registry)):
