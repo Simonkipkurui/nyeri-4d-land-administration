@@ -1,8 +1,10 @@
-# Shared Nyeri–Kisii land-administration research portal
+# ArdhiLens public website and private research workspace
+
+ArdhiLens has a publicly accessible homepage at `/`, with original highlands artwork, service shortcuts, About/FAQ content and light/dark/high-contrast appearance. `/signin`, `/register` and `/workspace` open the account-access/private workspace interface. Only the public homepage is search-indexable; parcel/evidence APIs remain authenticated and study-scoped. There is no government affiliation, official identity verification, title-order or land-transfer service.
 
 This is one private, parcel-search-first application over two independently verified PostGIS datasets. It is not an iframe wrapper and is not an authoritative registry. The original Nyeri and Kisii applications, source snapshots and review ledgers remain separate.
 
-The existing `researcher` account is explicitly granted both studies. Study-restricted accounts keep their restricted access. Passwords and database URLs are provisioned privately and are not included in the source repository or release archive. The new Sign in / Sign up page keeps managed registration disabled until Auth0 tenant configuration and verified-email account provisioning are implemented and tested. Do not share the provisioned research password with future users.
+The existing `researcher` account is explicitly granted both studies. Study-restricted accounts keep their restricted access. Passwords and database URLs are provisioned privately and are not included in the source repository or release archive. The Authlib-based managed-registration backend is implemented and locally tested, including a real PostgreSQL forced-rollback enrollment check. Registration remains disabled until the owner's private Auth0 tenant configuration and live email-verification/callback/logout tests are completed. Do not share the provisioned research password with future users.
 
 Appearance controls offer device/light/dark/high-contrast page themes and standard/colour-vision-aware/monochrome map palettes. Signed-in preferences are stored per account in PostgreSQL, validated with strict allowlists and protected by CSRF and exact-origin checks. Anonymous choices remain in memory. QA uses labels and line patterns in addition to colour; selection outlines do not change source geometry. Large JSON responses are compressed and superseded search requests are cancelled by the client.
 

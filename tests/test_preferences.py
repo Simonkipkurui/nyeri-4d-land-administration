@@ -63,6 +63,6 @@ class PreferencesTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/auth/options',headers={'Host':'other.invalid'}).status_code,400)
         h=self.sign_in();self.assertEqual(self.client.put('/api/preferences',content='x'*40000,headers={**h,'Content-Type':'application/json'}).status_code,413)
     def test_public_account_page_is_compressed_not_a_public_dataset(self):
-        r=self.client.get('/',headers={'Accept-Encoding':'gzip'});self.assertEqual(r.status_code,200);self.assertEqual(r.headers.get('content-encoding'),'gzip');self.assertIn('No parcel data is shown before you sign in.',r.text)
+        r=self.client.get('/workspace',headers={'Accept-Encoding':'gzip'});self.assertEqual(r.status_code,200);self.assertEqual(r.headers.get('content-encoding'),'gzip');self.assertIn('No parcel data is shown before you sign in.',r.text)
 
 if __name__=='__main__':unittest.main()

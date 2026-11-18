@@ -143,15 +143,24 @@ def methodology_items():
 
 def create_app(settings: PortalSettings | None = None) -> FastAPI:
     settings = (settings or PortalSettings.from_env()).validate()
+    from app.auth0_config import Auth0Config, IdentityDenied
+    auth0_config = Auth0Config.from_env()
 
     @asynccontextmanager
     async def lifespan(api):
         registry = PortalRegistry(settings)
         try:
             await run_in_threadpool(registry.initialize)
+            api.state.managed_auth = None
+            if auth0_config.enabled:
+                from app.auth0_manager import Auth0Manager
+                manager = Auth0Manager(registry, auth0_config, settings.public_url, settings.session_seconds)
+                await manager.initialize()
+                api.state.managed_auth = manager
         except Exception as exc:
+            await run_in_threadpool(registry.close)
             logger.error("Portal startup verification failed (%s)", type(exc).__name__)
-            raise RuntimeError("Portal startup failed; verify both imported snapshots, runtime migrations, portal grants and trusted TLS settings. Details suppressed.") from None
+            raise RuntimeError("Portal startup failed; verify both imported snapshots, runtime migrations, portal grants, Auth0 configuration and trusted TLS settings. Details suppressed.") from None
         api.state.registry = registry
         try:
             yield
@@ -192,6 +201,8 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
             request.state.portal_user=user
         response = await call_next(request)
         response.headers.update(SECURITY_HEADERS)
+        if request.url.path in {'/','/home','/robots.txt','/sitemap.xml'}:
+            response.headers['X-Robots-Tag']='index, follow'
         return response
 
     async def unavailable(request, exc):
@@ -231,22 +242,60 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
             raise HTTPException(403, "Effective study reviewer role required")
         return access
 
-    @api.get("/")
+    @api.get('/')
+    @api.get('/home')
     def index():
-        return FileResponse(safe_file(settings.root / "web", "index.html"), media_type="text/html")
+        return FileResponse(safe_file(settings.root/'web','landing.html'),media_type='text/html')
 
-    @api.get("/static/{name}")
+    @api.get('/workspace')
+    @api.get('/signin')
+    @api.get('/register')
+    def workspace():
+        return FileResponse(safe_file(settings.root/'web','index.html'),media_type='text/html')
+
+    @api.get('/robots.txt')
+    def robots():
+        return Response('User-agent: *\nAllow: /\nDisallow: /workspace\nDisallow: /signin\nDisallow: /register\nDisallow: /api/\nDisallow: /auth/\nSitemap: '+settings.public_url+'/sitemap.xml\n',media_type='text/plain')
+
+    @api.get('/sitemap.xml')
+    def sitemap():
+        return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+settings.public_url+'/</loc></url></urlset>',media_type='application/xml')
+
+    @api.get('/static/{name}')
     def static(name: str):
-        if name not in {"portal.js", "portal.css"}:
-            raise HTTPException(404, "Unknown public asset")
-        return FileResponse(safe_file(settings.root / "web", name), media_type="text/javascript" if name.endswith(".js") else "text/css")
+        media={'portal.js':'text/javascript','portal.css':'text/css','landing.js':'text/javascript','landing.css':'text/css',
+               'ardhilens-mark.svg':'image/svg+xml','ardhilens-landscape.svg':'image/svg+xml'}
+        if name not in media:raise HTTPException(404,'Unknown public asset')
+        return FileResponse(safe_file(settings.root/'web',name),media_type=media[name])
 
-    @api.get("/api/auth/options")
-    def auth_options():
-        # Do not advertise working registration before the external identity
-        # integration and tenant/email verification have actually been configured.
-        return {"local_login": True, "provider": "auth0", "managed_login": False,
-                "signup": False, "registration_status": "configuration_required"}
+    @api.get('/auth/login')
+    @api.get('/auth/signup')
+    async def managed_start(request: Request):
+        manager=getattr(request.app.state,'managed_auth',None)
+        if manager is None:raise HTTPException(503,'Managed authentication requires private Auth0 configuration')
+        try:return await manager.begin(request,signup=request.url.path=='/auth/signup')
+        except RateLimited:raise HTTPException(429,'Managed login limit reached; retry later',headers={'Retry-After':'60'}) from None
+        except Exception as exc:
+            logger.warning('Managed login start failed (%s)',type(exc).__name__)
+            return manager.failed()
+
+    @api.get('/auth/callback')
+    async def managed_callback(request: Request):
+        manager=getattr(request.app.state,'managed_auth',None)
+        if manager is None:raise HTTPException(503,'Managed authentication is not configured')
+        return await manager.callback(request)
+
+    @api.get('/auth/logged-out')
+    async def managed_logged_out(request: Request):
+        manager=getattr(request.app.state,'managed_auth',None)
+        if manager is None:raise HTTPException(503,'Managed authentication is not configured')
+        return await manager.finish_logout(request)
+
+    @api.get('/api/auth/options')
+    def auth_options(request: Request):
+        ready=bool(getattr(request.app.state,'managed_auth',None))
+        return {'local_login':True,'provider':'auth0','managed_login':ready,
+                'signup':ready,'registration_status':'verified_viewer_registration' if ready else 'configuration_required'}
 
     @api.get("/api/preferences")
     def preferences(user=Depends(current_user), reg=Depends(registry)):
@@ -284,13 +333,30 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
     def me(request: Request, reg=Depends(registry)):
         token = request.cookies.get(COOKIE_NAME)
         user = reg.auth.session_user(token)
+        manager=getattr(request.app.state,'managed_auth',None)
+        if user and manager:
+            profile=manager.store.profile(token)
+            if profile:user={**user,**profile}
         return {"user": user, "csrf_token": csrf_for(token) if user else None}
 
-    @api.post("/api/logout")
-    def logout(request: Request, response: Response, user=Depends(csrf_user), reg=Depends(registry)):
-        reg.auth.logout(request.cookies[COOKIE_NAME], user)
-        response.delete_cookie(COOKIE_NAME, path="/", httponly=True, secure=True, samesite="strict")
-        return {"ok": True}
+    @api.post('/api/logout')
+    async def logout(request: Request,response: Response,user=Depends(csrf_user),reg=Depends(registry)):
+        token=request.cookies[COOKIE_NAME];manager=getattr(request.app.state,'managed_auth',None);profile=None
+        if manager:
+            try:profile=await run_in_threadpool(manager.store.profile,token)
+            except Exception as exc:logger.warning('Logout provider lookup failed (%s)',type(exc).__name__)
+        # Revoke the application session before any provider network operation.
+        await run_in_threadpool(reg.auth.logout,token,user)
+        response.delete_cookie(COOKIE_NAME,path='/',httponly=True,secure=True,samesite='strict')
+        result={'ok':True}
+        if manager:
+            try:
+                if profile:result['logout_url']=await manager.prepare_logout(request,response)
+                else:await manager.clear_browser_flows(request,response)
+            except Exception as exc:
+                logger.warning('Remote logout preparation failed (%s)',type(exc).__name__)
+                result['managed_logout_unconfirmed']=bool(profile)
+        return result
 
     @api.get("/api/studies")
     def studies(request: Request, user=Depends(current_user), reg=Depends(registry)):

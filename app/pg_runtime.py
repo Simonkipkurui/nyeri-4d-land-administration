@@ -171,7 +171,7 @@ class PgRuntime:
             if sweep:
                 conn.execute("DELETE FROM research_auth.login_failures WHERE occurred_at<=%s", (now - 600,))
             current = conn.execute("SELECT * FROM research_auth.users WHERE username=%s", (username,)).fetchone()
-            denied = not (valid and row and current and current["enabled"] and
+            denied = not (valid and row and current and current["enabled"] and current.get("local_login_allowed", True) and
                           current["password_hash"] == row["password_hash"] and current["role"] in ROLES)
             if denied:
                 conn.execute("INSERT INTO research_auth.login_failures(subject_hash,occurred_at) VALUES (%s,%s)", (subject, now))
