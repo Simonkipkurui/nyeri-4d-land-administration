@@ -1,0 +1,166 @@
+{
+  "item_id": "S2A_MSIL2A_20200107T075311_R135_T36MXE_20201029T110019",
+  "item_file": "scene_2020_02_item.json",
+  "date": "2020-01-07T07:53:11.024000Z",
+  "tile_cloud_cover_percent": 3.542195,
+  "processing_baseline": "02.12",
+  "signature": "054f0d9e0aa57aa91eadc9e2fc577e84c8bf75fc2e9fe4d83dd65c749880934f",
+  "retrieved_at": "2026-11-17T06:08:50.224087+00:00",
+  "radiometry": {
+    "processing_baseline": "02.12",
+    "product_baseline": "02.12",
+    "quantification": 10000.0,
+    "add_offsets_dn": {
+      "B02": 0.0,
+      "B03": 0.0,
+      "B04": 0.0,
+      "B08": 0.0
+    },
+    "method": "Mask original DN nodata, max(DN + product BOA_ADD_OFFSET, 0) / BOA_QUANTIFICATION_VALUE.",
+    "negative_reflectance": "Clipped to zero to match legacy baseline convention",
+    "verified_from": "STAC baseline checked against SAFE product XML; not acquisition date"
+  },
+  "product_metadata_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/MTD_MSIL2A.xml",
+  "product_metadata_sha256": "9c618e084022a975110cf024d436bcdaaf2b63bc6608887b2d13f8b0648fecca",
+  "window_reads": {
+    "SCL": {
+      "source_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/GRANULE/L2A_T36MXE_A023727_20200107T075626/IMG_DATA/R20m/T36MXE_20200107T075311_SCL_20m.tif",
+      "source_crs": "EPSG:32736",
+      "source_resolution": [
+        20.0,
+        20.0
+      ],
+      "source_nodata": null,
+      "source_full_shape": [
+        5490,
+        5490
+      ],
+      "read_window": [
+        4778,
+        3653,
+        220,
+        205
+      ],
+      "resampling": "nearest"
+    },
+    "B02": {
+      "source_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/GRANULE/L2A_T36MXE_A023727_20200107T075626/IMG_DATA/R10m/T36MXE_20200107T075311_B02_10m.tif",
+      "source_crs": "EPSG:32736",
+      "source_resolution": [
+        10.0,
+        10.0
+      ],
+      "source_nodata": null,
+      "source_full_shape": [
+        10980,
+        10980
+      ],
+      "read_window": [
+        9560,
+        7309,
+        432,
+        404
+      ],
+      "resampling": "bilinear"
+    },
+    "B03": {
+      "source_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/GRANULE/L2A_T36MXE_A023727_20200107T075626/IMG_DATA/R10m/T36MXE_20200107T075311_B03_10m.tif",
+      "source_crs": "EPSG:32736",
+      "source_resolution": [
+        10.0,
+        10.0
+      ],
+      "source_nodata": null,
+      "source_full_shape": [
+        10980,
+        10980
+      ],
+      "read_window": [
+        9560,
+        7309,
+        432,
+        404
+      ],
+      "resampling": "bilinear"
+    },
+    "B04": {
+      "source_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/GRANULE/L2A_T36MXE_A023727_20200107T075626/IMG_DATA/R10m/T36MXE_20200107T075311_B04_10m.tif",
+      "source_crs": "EPSG:32736",
+      "source_resolution": [
+        10.0,
+        10.0
+      ],
+      "source_nodata": null,
+      "source_full_shape": [
+        10980,
+        10980
+      ],
+      "read_window": [
+        9560,
+        7309,
+        432,
+        404
+      ],
+      "resampling": "bilinear"
+    },
+    "B08": {
+      "source_url": "https://sentinel2l2a01.blob.core.windows.net/sentinel2-l2/36/M/XE/2020/01/07/S2A_MSIL2A_20200107T075311_N0212_R135_T36MXE_20201029T110019.SAFE/GRANULE/L2A_T36MXE_A023727_20200107T075626/IMG_DATA/R10m/T36MXE_20200107T075311_B08_10m.tif",
+      "source_crs": "EPSG:32736",
+      "source_resolution": [
+        10.0,
+        10.0
+      ],
+      "source_nodata": null,
+      "source_full_shape": [
+        10980,
+        10980
+      ],
+      "read_window": [
+        9560,
+        7309,
+        432,
+        404
+      ],
+      "resampling": "bilinear"
+    }
+  },
+  "aoi_pixels": 168328,
+  "clear_pixels": 166363,
+  "clear_fraction": 0.9883263628154555,
+  "scl_classes_aoi": {
+    "2": 92,
+    "4": 132036,
+    "5": 35884,
+    "7": 252,
+    "8": 40,
+    "9": 24
+  },
+  "scl_allowed": [
+    4,
+    5,
+    6
+  ],
+  "excluded_mask_buffer_m": 20,
+  "reflectance_clear_percentiles": {
+    "B02": [
+      0.008299999870359898,
+      0.030799999833106995,
+      0.16300000250339508
+    ],
+    "B03": [
+      0.021800000220537186,
+      0.06120000034570694,
+      0.19167599618435
+    ],
+    "B04": [
+      0.013000000268220901,
+      0.05400000140070915,
+      0.21480000019073486
+    ],
+    "B08": [
+      0.1363999992609024,
+      0.2720000147819519,
+      0.4251999855041504
+    ]
+  }
+}

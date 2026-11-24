@@ -1,0 +1,12 @@
+# Full-stack runtime, not EO retraining dependencies.
+fastapi==0.162.5
+starlette==1.7.0
+uvicorn==0.54.0
+pydantic==2.14.3
+shapely==2.1.2
+numpy==2.2.6
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+certifi==2026.10.23
+authlib==1.9.9
+httpx2==2.14.0

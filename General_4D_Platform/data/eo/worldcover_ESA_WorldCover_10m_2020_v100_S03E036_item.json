@@ -1,0 +1,249 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/grid/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/raster/v1.1.0/schema.json",
+    "https://stac-extensions.github.io/classification/v2.0.0/schema.json"
+  ],
+  "id": "ESA_WorldCover_10m_2020_v100_S03E036",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          36,
+          0
+        ],
+        [
+          36,
+          -3
+        ],
+        [
+          39,
+          -3
+        ],
+        [
+          39,
+          0
+        ],
+        [
+          36,
+          0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    36.0,
+    -3.0,
+    39.0,
+    0.0
+  ],
+  "properties": {
+    "created": "2023-04-06T15:20:40.438294Z",
+    "mission": "sentinel-1, sentinel-2",
+    "datetime": null,
+    "platform": "sentinel-1a, sentinel-1b, sentinel-2a, sentinel-2b",
+    "grid:code": "ESAWORLDCOVER-S03E036",
+    "description": "ESA WorldCover product at 10m resolution",
+    "instruments": [
+      "c-sar",
+      "msi"
+    ],
+    "end_datetime": "2020-12-31T23:59:59.000000Z",
+    "start_datetime": "2020-01-01T00:00:00.000000Z",
+    "esa_worldcover:product_tile": "S03E036",
+    "esa_worldcover:product_version": "1.0.0",
+    "proj:code": "EPSG:4326"
+  },
+  "links": [
+    {
+      "rel": "collection",
+      "href": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/esa-worldcover",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/esa-worldcover",
+      "type": "application/json"
+    },
+    {
+      "rel": "root",
+      "href": "https://planetarycomputer.microsoft.com/api/stac/v1",
+      "type": "application/json",
+      "title": "Microsoft Planetary Computer STAC API"
+    },
+    {
+      "rel": "self",
+      "href": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/esa-worldcover/items/ESA_WorldCover_10m_2020_v100_S03E036",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "preview",
+      "href": "https://planetarycomputer.microsoft.com/api/data/v1/item/map",
+      "type": "text/html",
+      "title": "Map of item"
+    }
+  ],
+  "assets": {
+    "map": {
+      "href": "https://ai4edataeuwest.blob.core.windows.net/esa-worldcover/v100/2020/map/ESA_WorldCover_10m_2020_v100_S03E036_Map.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land Cover Classes",
+      "description": "Discrete classification according to the Land Cover Classification System scheme developed by the United Nations Food and Agriculture Organization",
+      "created": "2021-10-12T16:51:26.705020Z",
+      "proj:shape": [
+        36000,
+        36000
+      ],
+      "proj:transform": [
+        8.333333333333333e-05,
+        0.0,
+        36.0,
+        0.0,
+        -8.333333333333333e-05,
+        0.0
+      ],
+      "raster:bands": [
+        {
+          "name": "Band1",
+          "nodata": 0,
+          "sampling": "area",
+          "data_type": "uint8",
+          "description": "Classification values",
+          "spatial_resolution": 10
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 10,
+          "description": "Tree cover",
+          "color_hint": "006400"
+        },
+        {
+          "value": 20,
+          "description": "Shrubland",
+          "color_hint": "FFBB22"
+        },
+        {
+          "value": 30,
+          "description": "Grassland",
+          "color_hint": "FFFF4C"
+        },
+        {
+          "value": 40,
+          "description": "Cropland",
+          "color_hint": "F096FF"
+        },
+        {
+          "value": 50,
+          "description": "Built-up",
+          "color_hint": "FA0000"
+        },
+        {
+          "value": 60,
+          "description": "Bare / sparse vegetation",
+          "color_hint": "B4B4B4"
+        },
+        {
+          "value": 70,
+          "description": "Snow and ice",
+          "color_hint": "F0F0F0"
+        },
+        {
+          "value": 80,
+          "description": "Permanent water bodies",
+          "color_hint": "0064C8"
+        },
+        {
+          "value": 90,
+          "description": "Herbaceous wetland",
+          "color_hint": "0096A0"
+        },
+        {
+          "value": 95,
+          "description": "Mangroves",
+          "color_hint": "00CF75"
+        },
+        {
+          "value": 100,
+          "description": "Moss and lichen",
+          "color_hint": "FAE6A0"
+        }
+      ],
+      "roles": [
+        "data"
+      ]
+    },
+    "tilejson": {
+      "href": "https://planetarycomputer.microsoft.com/api/data/v1/item/tilejson.json",
+      "type": "application/json",
+      "title": "TileJSON with default rendering",
+      "roles": [
+        "tiles"
+      ]
+    },
+    "input_quality": {
+      "href": "https://ai4edataeuwest.blob.core.windows.net/esa-worldcover/v100/2020/input_quality/ESA_WorldCover_10m_2020_v100_S03E036_InputQuality.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Classification Input Data Quality",
+      "description": "Per pixel quality indicator showing the quality of the input data.",
+      "created": "2021-10-14T21:13:32.209529Z",
+      "proj:shape": [
+        6000,
+        6000
+      ],
+      "proj:transform": [
+        0.0005,
+        0.0,
+        36.0,
+        0.0,
+        -0.0005,
+        0.0
+      ],
+      "raster:bands": [
+        {
+          "name": "Band1",
+          "nodata": -1,
+          "sampling": "area",
+          "data_type": "int16",
+          "description": "Number of Sentinel-1 GAMMA0 observations used in the classification workflow",
+          "spatial_resolution": 60
+        },
+        {
+          "name": "Band2",
+          "nodata": -1,
+          "sampling": "area",
+          "data_type": "int16",
+          "description": "Number of Sentinel-2 L2A observations used in the classification workflow",
+          "spatial_resolution": 60
+        },
+        {
+          "name": "Band3",
+          "nodata": -1,
+          "sampling": "area",
+          "data_type": "int16",
+          "description": "Percentage (0-100) of invalid S2 observations discarded in the classification workflow (after cloud and cloud shadow filtering)",
+          "spatial_resolution": 60
+        }
+      ],
+      "roles": [
+        "metadata"
+      ]
+    },
+    "rendered_preview": {
+      "href": "https://planetarycomputer.microsoft.com/api/data/v1/item/preview.png",
+      "type": "image/png",
+      "title": "Rendered preview",
+      "rel": "preview",
+      "roles": [
+        "overview"
+      ]
+    }
+  },
+  "collection": "esa-worldcover",
+  "_msft:ts": "2026-10-17T13:38:51.016723Z",
+  "_msft:etag": "105f1159-e82c-4deb-a07d-d99acd2b9fcb"
+}

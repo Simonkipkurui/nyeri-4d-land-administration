@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "KS_ANALYSIS_AOI",
+      "properties": {
+        "purpose": "Selected parcel envelope plus 250m working margin; not an authenticated municipality boundary."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              34.75798269996174,
+              -0.6971611285517478
+            ],
+            [
+              34.79612597609805,
+              -0.6971466335580896
+            ],
+            [
+              34.79611271171868,
+              -0.6612247043826652
+            ],
+            [
+              34.75796971691273,
+              -0.6612384524262628
+            ],
+            [
+              34.75798269996174,
+              -0.6971611285517478
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
