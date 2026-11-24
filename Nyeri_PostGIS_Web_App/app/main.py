@@ -90,7 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             if pool:pool.close()
 
-    api = FastAPI(title="4D land administration research API", version="2.0.0", lifespan=lifespan,
+    api = FastAPI(title="4D land administration API", version="2.0.0", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     api.state.settings = settings
 
@@ -102,7 +102,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             try:user=await run_in_threadpool(request.app.state.db.session_user,request.cookies.get(COOKIE_NAME))
             except Exception:
                 return JSONResponse({'detail':'Database temporarily unavailable; try again shortly.'},status_code=503,headers={'Cache-Control':'no-store'})
-            if not user:return JSONResponse({'detail':'Private research application: sign-in required.'},status_code=401,headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+            if not user:return JSONResponse({'detail':'Sign-in required to access the platform.'},status_code=401,headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
             request.state.auth_user=user
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             origin = request.headers.get("origin")

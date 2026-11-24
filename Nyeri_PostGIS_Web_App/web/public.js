@@ -14,8 +14,8 @@
  if($('mobileToggle'))$('mobileToggle').onclick=()=>{const opened=!$('mainNav').classList.contains('open');$('mainNav').classList.toggle('open',opened);$('mobileToggle').setAttribute('aria-expanded',String(opened));};
  if($('helpButton')){$('helpButton').onclick=()=>$('helpDialog').showModal();$('closeHelp').onclick=()=>$('helpDialog').close();}
  if(document.body.dataset.page==='register'){
-  const company=params.get('type')==='company';$('accountTitle').textContent=company?'Company research registration':'Individual research registration';document.title=(company?'Company':'Individual')+' registration status | Nyeri 4D';
-  $('companyFields').hidden=!company;$('individualFields').hidden=company;$('otherRegistration').href='/register?type='+(company?'individual':'company');$('otherRegistration').textContent=company?'Individual research access':'Company research access';
+  const company=params.get('type')==='company';$('accountTitle').textContent=company?'Create an organisation account':'Create an individual account';document.title=(company?'Organisation':'Individual')+' registration status | Nyeri 4D';
+  $('companyFields').hidden=!company;$('individualFields').hidden=company;$('otherRegistration').href='/register?type='+(company?'individual':'company');$('otherRegistration').textContent=company?'Individual account':'Organisation account';
  }
  if(document.body.dataset.page!=='signin')return;
  let submitted=false;
@@ -24,11 +24,11 @@
   try{
    const response=await fetch(path,{credentials:'same-origin',cache:'no-store',...options,signal:controller.signal});
    const payload=await response.json().catch(()=>null);
-   if(!response.ok){const error=new Error(response.status===401?'Sign-in was not accepted. Check your research username and password.':response.status===429?'Too many attempts. Wait before trying again.':'The research service is unavailable or the request was not accepted. Try again after it starts.');error.status=response.status;throw error;}
+   if(!response.ok){const error=new Error(response.status===401?'Sign-in was not accepted. Check your platform username and password.':response.status===429?'Too many attempts. Wait before trying again.':'The platform service is unavailable or the request was not accepted. Try again after it starts.');error.status=response.status;throw error;}
    if(!payload||typeof payload!=='object')throw new Error('The service returned an unexpected response.');return payload;
   }finally{clearTimeout(timer);}
  }
- const reasons={expired:'Your research session expired. Sign in again to access private records.',logout_unconfirmed:'The local workspace was closed, but server sign-out could not be confirmed. Retry sign-out before sharing this browser or device.'};
+ const reasons={expired:'Your platform session expired. Sign in again to access private records.',logout_unconfirmed:'The local workspace was closed, but server sign-out could not be confirmed. Retry sign-out before sharing this browser or device.'};
  const reason=params.get('reason');if(reasons[reason]){$('sessionNotice').hidden=false;$('sessionNotice').textContent=reasons[reason];}
  $('retrySignout').hidden=reason!=='logout_unconfirmed';
  $('showPassword').onclick=()=>{const show=$('loginPassword').type==='password';$('loginPassword').type=show?'text':'password';$('showPassword').textContent=show?'Hide':'Show';$('showPassword').setAttribute('aria-pressed',String(show));$('showPassword').setAttribute('aria-label',show?'Hide password':'Show password');};
