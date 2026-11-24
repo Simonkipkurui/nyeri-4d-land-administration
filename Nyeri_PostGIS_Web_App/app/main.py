@@ -130,7 +130,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.mode=='hosted':response.headers['Strict-Transport-Security']='max-age=31536000'
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; "
+            "img-src 'self' data: blob: https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/; font-src 'self'; connect-src 'self'; object-src 'none'; "
             "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
         return response
@@ -191,12 +191,42 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(403, "Reviewer or admin role required")
         return user
 
-    @api.get("/", include_in_schema=False)
-    def index():
-        path = settings.web_dir / "index.html"
+    def frontend(name, media_type="text/html"):
+        path = settings.web_dir / name
         if not path.is_file() or path.is_symlink():
-            raise HTTPException(503, "Local frontend has not been installed")
-        return FileResponse(path, media_type="text/html")
+            raise HTTPException(503, "Research frontend asset is unavailable")
+        return FileResponse(path, media_type=media_type)
+
+    @api.get("/", include_in_schema=False)
+    @api.get("/home", include_in_schema=False)
+    def index():
+        return frontend("home.html")
+
+    @api.get("/workspace", include_in_schema=False)
+    def workspace():
+        return frontend("index.html")
+
+    @api.get("/signin", include_in_schema=False)
+    def sign_in_page():
+        return frontend("signin.html")
+
+    @api.get("/register", include_in_schema=False)
+    def registration_page():
+        return frontend("register.html")
+
+    PUBLIC_ASSETS = {
+        "public.css": "text/css", "workspace.css": "text/css",
+        "public.js": "text/javascript", "satellite.js": "text/javascript",
+        "nyeri-mark.svg": "image/svg+xml", "landscape.jpg": "image/jpeg",
+        "roboto-400.woff2": "font/woff2", "roboto-500.woff2": "font/woff2",
+        "roboto-700.woff2": "font/woff2", "ROBOTO_LICENSE.txt": "text/plain",
+    }
+
+    @api.get("/static/{name}", include_in_schema=False)
+    def static_asset(name: str):
+        if name not in PUBLIC_ASSETS:
+            raise HTTPException(404, "Unknown public frontend asset")
+        return frontend(name, PUBLIC_ASSETS[name])
 
     @api.get("/api/health")
     def health(store=Depends(data)):
