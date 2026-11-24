@@ -52,7 +52,7 @@ export function setupBasemap(map, isSignedIn) {
     credits.hidden = false;
     source = new XYZ({
       url: WORLD_IMAGERY.url,
-      maxZoom: 19,
+      maxZoom: 17, // Reuse broader available context instead of unsupported fine-zoom tiles.
       wrapX: false,
       crossOrigin: 'anonymous', // Do not send cross-origin credentials.
       attributions: WORLD_IMAGERY.credit,
