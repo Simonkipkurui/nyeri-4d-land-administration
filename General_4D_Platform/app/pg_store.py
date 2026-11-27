@@ -51,6 +51,10 @@ class PgStore:
             row = conn.execute(f'SELECT {columns} FROM research_data.datasets WHERE dataset_id=%s', (identity,)).fetchone()
             if not row: raise DataError('Dataset not imported; use the trusted PostgreSQL setup command')
             self.manifest, self.hashes = row['manifest'], row['source_hashes']
+            # Comparison must not infer measurement units from a DB label alone.
+            # The portal registry independently pins the private source to this identity.
+            self.comparison_manifest_verified = (verified_source is not None
+                                                and verified_source.manifest == self.manifest)
             self.documents = row['documents']
             expected_artifacts=self.documents.get('artifact_hashes',{})
             if not expected_artifacts:raise DataError('Imported artifact provenance is missing')

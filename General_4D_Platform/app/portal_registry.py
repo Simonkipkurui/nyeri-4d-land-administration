@@ -269,7 +269,7 @@ def gazetteer_tree(study):
     for entity in study.store.gazetteer["entities"]:
         context = entity.get("registration_area") or "Unspecified source registration context"
         leaf = node(f"{study.key}:source:{entity['id']}", entity["name"], "source_unit", entity=entity)
-        leaf.update(source_id=entity["id"], map_sheet=entity.get("map_sheet"))
+        leaf.update(source_id=entity["id"], map_sheet=entity.get("map_sheet"), centroid_wgs84=entity.get("centroid_wgs84"))
         groups.setdefault(context, []).append(leaf)
     contexts = [node(f"{study.key}:registration:{hashlib.sha256(name.encode()).hexdigest()[:16]}", name, "registration_context", sorted(leaves, key=lambda x: x["id"])) for name, leaves in sorted(groups.items())]
     return node(study.key, study.label, "study", contexts)

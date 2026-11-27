@@ -16,7 +16,9 @@ from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 
+from app import reference_candidates
 from app.data import DataError, validate_bbox
+from app.parcel_comparison import compare_representations
 from app.portal_registry import EVIDENCE_FILES, PortalRegistry, PortalSettings, gazetteer_tree, safe_file
 from app.runtime import LoginError, RateLimited, RuntimeMismatch, TransitionError, utcnow
 from app.security import csrf_for
@@ -398,6 +400,37 @@ def create_app(settings: PortalSettings | None = None) -> FastAPI:
                 params = [s.store.identity, *bounds] if bounds is not None else [s.store.identity]
                 rows = conn.execute(f"SELECT uid,{properties} AS properties,ST_AsGeoJSON(geom,15)::jsonb AS geometry FROM research_data.{table} WHERE dataset_id=%s" + spatial + ' ORDER BY source_order', params).fetchall()
                 result[table] = {"type": "FeatureCollection", "features": [{"type": "Feature", "id": r["uid"], "properties": r["properties"], "geometry": r["geometry"]} for r in rows]}
+        return result
+
+    @api.get("/api/studies/{key}/compare")
+    def compare(request: Request, first: str = Query(..., min_length=1, max_length=200),
+                second: str = Query(..., min_length=1, max_length=200), access=Depends(scope)):
+        if (first == second or any(len(request.query_params.getlist(k)) != 1 for k in ("first", "second"))
+                or any(not u.strip() or not u.isprintable() for u in (first, second))):
+            raise HTTPException(422, "Select two distinct, nonblank representation UIDs")
+        result = compare_representations(access[0], first, second)
+        if result is None:
+            raise HTTPException(404, "Selection does not identify two unique representations in this study")
+        return result
+
+    @api.get("/api/studies/{key}/reference-options")
+    def reference_options(request: Request, response: Response, active: str = Query(..., min_length=1, max_length=200),
+                          access=Depends(scope)):
+        if len(request.query_params.getlist("active")) != 1 or "\x00" in active:
+            raise HTTPException(422, "Select one active representation UID")
+        result = reference_candidates.reference_options(access[0], active)
+        if result is None:
+            raise HTTPException(404, "Unknown active parcel UID in this study")
+        response.headers["X-Candidate-Criterion"] = reference_candidates.CANDIDATE_CRITERION
+        return result
+
+    @api.get("/api/studies/{key}/references/{uid}")
+    def archived_reference(uid: str, access=Depends(scope)):
+        if len(uid) > 200 or "\x00" in uid:
+            raise HTTPException(422, "Invalid archived representation UID")
+        result = reference_candidates.reference_feature(access[0], uid)
+        if result is None:
+            raise HTTPException(404, "Unknown archived representation UID in this study")
         return result
 
     @api.get("/api/studies/{key}/parcels/{uid}")
