@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
- const views=new Set(['map','eo','evidence','gazetteer','review','methodology']);
+ const views=new Set(['map','eo','evidence','gazetteer','review']);
  const params=new URL(location.href).searchParams,view=params.get('view');
  const study=params.get('study'),nextParams=new URLSearchParams();if(views.has(view))nextParams.set('view',view);if(['nyeri','kisii'].includes(study))nextParams.set('study',study);const workspace='/workspace'+(nextParams.size?'?'+nextParams:'');
  function closeRegister(){if($('registerMenuPanel')){$('registerMenuPanel').hidden=true;$('registerToggle').setAttribute('aria-expanded','false');}}
