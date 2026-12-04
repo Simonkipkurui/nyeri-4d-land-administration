@@ -5,7 +5,8 @@ import ImageLayer from 'ol/layer/Image.js';
 import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
 import OSM from 'ol/source/OSM.js';
-import ImageWMS from 'ol/source/ImageWMS.js';
+import TileWMS from 'ol/source/TileWMS.js';
+import { createXYZ } from 'ol/tilegrid.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import Draw from 'ol/interaction/Draw.js';
 import ScaleLine from 'ol/control/ScaleLine.js';
@@ -82,19 +83,22 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const status = (t) => { $('#status').textContent = t; };
 
 // ---------------- map ----------------
-const wms = (layers, params = {}) => new ImageWMS({ url: '/ogc/ms', params: Object.assign({ LAYERS: layers, VERSION: '1.3.0', FORMAT: 'image/png', TRANSPARENT: true }, params), ratio: 1.2, serverType: 'mapserver' });
+// fixed 512 px tiles: the same tile is asked for again and again, so the server and the browser can keep it
+const GRID = createXYZ({ tileSize: 512 });
+const wms = (layers, params = {}, format = 'image/png') => new TileWMS({ url: '/ogc/ms', params: Object.assign({ LAYERS: layers, VERSION: '1.3.0', FORMAT: format, TRANSPARENT: format === 'image/png' }, params), serverType: 'mapserver', tileGrid: GRID, hidpi: false, transition: 150 });
+const T_ = (source, opts) => new TileLayer(Object.assign({ source }, opts));
 const L = {
   osm: new TileLayer({ source: new OSM(), visible: false, properties: { title: 'OpenStreetMap (online)', group: 'base' } }),
-  s2early: new ImageLayer({ source: wms('ny_s2_2020'), visible: true, properties: { title: 'Imagery, first epoch', group: 'base' } }),
-  s2late: new ImageLayer({ source: wms('ny_s2_2025'), visible: false, properties: { title: 'Imagery, second epoch', group: 'base' } }),
-  landcover: new ImageLayer({ source: wms('ny_lulc_2025'), visible: false, opacity: 0.7, properties: { title: 'Land cover', group: 'over' } }),
-  wards: new ImageLayer({ source: wms('wards'), visible: false, properties: { title: 'Wards (IEBC 2012)', group: 'over' } }),
-  parcels: new ImageLayer({ source: wms('parcels', { town: 'Nyeri', valid: '2026-12-03', known: '2026-12-03' }), opacity: 0.85, properties: { title: 'Parcels (4D, valid / recorded)', group: 'over' } }),
-  changes: new ImageLayer({ source: wms('changes', { town: 'Nyeri', from: '2016-01-01', valid: '2026-12-03' }), visible: false, properties: { title: 'Changes since date', group: 'over' } }),
-  proposed: new ImageLayer({ source: wms('proposed'), properties: { title: 'Proposed changes', group: 'over' } }),
-  blocks: new ImageLayer({ source: wms('blocks'), properties: { title: 'Registration blocks', group: 'over' } }),
-  rtk: new ImageLayer({ source: wms('rtk'), visible: false, properties: { title: 'RTK observations', group: 'over' } }),
-  places: new ImageLayer({ source: wms('places'), properties: { title: 'Gazetteer places', group: 'over' } }),
+  s2early: T_(wms('ny_s2_2020', {}, 'image/jpeg'), { visible: true, properties: { title: 'Imagery, first epoch', group: 'base' } }),
+  s2late: T_(wms('ny_s2_2025', {}, 'image/jpeg'), { visible: false, properties: { title: 'Imagery, second epoch', group: 'base' } }),
+  landcover: T_(wms('ny_lulc_2025'), { visible: false, opacity: 0.7, properties: { title: 'Land cover', group: 'over' } }),
+  wards: T_(wms('wards'), { visible: false, properties: { title: 'Wards (IEBC 2012)', group: 'over' } }),
+  parcels: T_(wms('parcels', { town: 'Nyeri', valid: '2026-12-03', known: '2026-12-03' }), { opacity: 0.85, properties: { title: 'Parcels (4D, valid / recorded)', group: 'over' } }),
+  changes: T_(wms('changes', { town: 'Nyeri', from: '2016-01-01', valid: '2026-12-03' }), { visible: false, properties: { title: 'Changes since date', group: 'over' } }),
+  proposed: T_(wms('proposed'), { properties: { title: 'Proposed changes', group: 'over' } }),
+  blocks: T_(wms('blocks'), { properties: { title: 'Registration blocks', group: 'over' } }),
+  rtk: T_(wms('rtk'), { visible: false, properties: { title: 'RTK observations', group: 'over' } }),
+  places: T_(wms('places'), { properties: { title: 'Gazetteer places', group: 'over' } }),
 };
 // data saver: parcels as Mapbox vector tiles (a few kB per tile) instead of rendered images
 const mvtStyle = new Style({ stroke: new Stroke({ color: '#ffd54f', width: 1.2 }), fill: new Fill({ color: 'rgba(255,213,79,0.08)' }) });
@@ -106,6 +110,7 @@ const draft = new VectorSource();
 const draftLayer = new VectorLayer({ source: draft, style: new Style({ stroke: new Stroke({ color: '#d7191c', width: 2, lineDash: [6, 4] }), fill: new Fill({ color: 'rgba(215,25,28,0.1)' }) }) });
 const map = new Map({ target: 'map', layers: [...Object.values(L), mvt, hlLayer, draftLayer], view: new View({ center: fromLonLat([36.965, -0.415]), zoom: 14 }) });
 map.addControl(new ScaleLine());
+$('#layersbtn').onclick = () => { const o = $('#layers').classList.toggle('open'); $('#layersbtn').setAttribute('aria-expanded', o); };
 const gj = new GeoJSON({ featureProjection: 'EPSG:3857' });
 
 function layerPanel() {

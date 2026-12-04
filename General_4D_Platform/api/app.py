@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg_pool import ConnectionPool
 from psycopg.rows import dict_row, tuple_row
-import geocoder, geonames, ecitizen, national, hosted
+import geocoder, geonames, ecitizen, national, hosted, mapcache
 
 DSN = os.environ.get('PLATFORM_DSN', 'host=localhost dbname=cadastre user=web_app password=web_app_pw')
 import hashlib, hmac
@@ -370,7 +370,8 @@ def audit_verify(u: User = Depends(need('admin'))):
 # ---------------- OGC services ----------------
 MS_ENV = dict(os.environ, MAPSERVER_CONFIG_FILE=os.path.join(ROOT, 'ogc', 'mapserver.conf'), REQUEST_METHOD='GET')
 @app.get('/ogc/ms')
-def mapserver(request: Request): return _mapserv('map=' + MAPFILE + '&' + str(request.url.query), '')
+def mapserver(request: Request):
+    return mapcache.serve(list(request.query_params.multi_items()), lambda: _mapserv('map=' + MAPFILE + '&' + str(request.url.query), ''), _data_version)
 
 @app.get('/ogc/ms/ogcapi/{rest:path}')
 def ogcapi(rest: str, request: Request):
@@ -393,6 +394,41 @@ def _mapserv(qs, path_info):
     # proposed versions change whenever feedback is decided; other map requests are keyed by their dates
     hdr['Cache-Control'] = 'no-store' if 'proposed' in qs.lower() else 'public, max-age=300'
     return Response(body, media_type=ct, headers=hdr)
+
+_mapserv = mapcache.limited(_mapserv)
+_ver = [0.0, None]
+def _data_version():
+    """Latest map-changing audit entry (logins, reads and messages excluded); re-read at most every 5 s."""
+    if time.time() - _ver[0] > 5:
+        with pool.connection() as c:
+            _ver[1] = c.execute("""SELECT coalesce(max(seq), 0) FROM app.audit_log WHERE NOT (action LIKE ANY (ARRAY['auth.%%','account.%%',
+                'ussd.%%','sms.%%','watch.%%','dpa.%%','gazetteer.read%%','payment.%%']))""").fetchone()[0]
+        _ver[0] = time.time()
+    return _ver[1]
+
+def _warm_tiles():
+    import urllib.parse as _up
+    towns = {}
+    layers_for = {'MUN-NY': ('Nyeri', 'ny_s2_2020'), 'MUN-KS': ('Kisii', 'ks_s2_2020'), 'MUN-KT': ('Kitale', 'kt_ortho')}
+    html = open(os.path.join(ROOT, 'web', 'dist', 'index.html'), encoding='utf-8').read()
+    d = dict(re.findall(r'id="(valid|known)" type="date" value="([0-9-]+)"', html))
+    try:
+        with pool.connection() as c:
+            for fid, (town, base) in layers_for.items():
+                r = c.execute("SELECT ST_XMin(b), ST_YMin(b), ST_XMax(b), ST_YMax(b) FROM (SELECT ST_Transform(ST_Envelope(geom), 3857) b FROM gaz.feature WHERE feature_id=%s) q", [fid]).fetchone()
+                if r and r[0] is not None:
+                    w, h = r[2] - r[0], r[3] - r[1]          # the opening view reaches beyond the town boundary
+                    box = (r[0] - w, r[1] - h, r[2] + w, r[3] + h)
+                    lay = [(base, 'image/jpeg', ()), ('blocks', 'image/png', ()), ('places', 'image/png', ()), ('proposed', 'image/png', ())]
+                    if d.get('valid'):
+                        lay.append(('parcels', 'image/png', (('town', town), ('valid', d['valid']), ('known', d.get('known', d['valid'])))))
+                    towns[fid] = (box, (r[0], r[1], r[2], r[3]), lay)
+    except Exception as e:
+        print('[tiles] warm-up skipped:', e, flush=True); return
+    mapcache.warm(towns, lambda q: mapcache.serve(q, lambda: _mapserv('map=' + MAPFILE + '&' + _up.urlencode(q), ''), _data_version))
+
+if os.environ.get('O3_TILE_WARMUP', '1' if os.environ.get('O3_HOSTED') == '1' else '0') == '1':
+    _warm_tiles()
 
 import ext
 ext.install(app, pool, Tx, current_user, need, audit, User)
