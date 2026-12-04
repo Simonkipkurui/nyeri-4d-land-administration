@@ -155,3 +155,9 @@ body:not(.is-org) .org { display: none; }
   .brand b { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .opt, .tabs button { transition: background-color .15s, border-color .15s; } }
+@media (max-width: 360px) {
+  .top-in { padding: 10px 12px; gap: 8px; }
+  .brand { gap: 8px; } .brand .mark { width: 30px; height: 30px; } .brand b { font-size: .9rem; }
+  .lang button { padding: 6px 8px; font-size: .8rem; }
+  .tabs button { padding: 14px 8px; font-size: .95rem; }
+}
