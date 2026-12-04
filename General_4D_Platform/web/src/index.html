@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4D Cadastral Test Platform · Nyeri, Kisii, Kitale</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3864">
+<link rel="stylesheet" href="ol.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#q" data-i18n="skip">Skip to search</a>
+<header>
+  <div class="brand"><h1 data-i18n="title">4D Cadastral Test Platform</h1><span>Nyeri · Kisii · Kitale</span></div>
+  <div class="controls">
+    <label><span data-i18n="town">Town</span> <select id="town"><option>Nyeri</option><option>Kisii</option><option>Kitale</option></select></label>
+    <label><span data-i18n="valid">Valid on</span> <input id="valid" type="date" value="2026-12-03"></label>
+    <label><span data-i18n="known">As recorded on</span> <input id="known" type="date" value="2026-12-03"></label>
+    <label class="sr" for="year" data-i18n="year">Year</label>
+    <input id="year" type="range" min="1970" max="2026" value="2026" data-i18n-title="yeartip" title="Move through time">
+    <span id="yearlabel" aria-hidden="true">2026</span><button id="play" data-i18n-title="play" title="Play the years" aria-label="Play the years">▶</button>
+    <label data-i18n-title="cmptip" title="Show parcels created and retired between this date and the valid date"><span data-i18n="cmp">Changes since</span> <input id="cmp" type="date"></label>
+    <label class="small" data-i18n-title="savertip" title="Load parcels as compact vector tiles instead of map images"><input id="saver" type="checkbox"> <span data-i18n="saver">Data saver</span></label>
+  </div>
+  <div class="user">
+    <button id="langbtn" lang="sw" class="secondary">Kiswahili</button>
+    <a href="/lite" id="litelink" data-i18n="lite">Light version</a>
+    <button id="bell" data-i18n-title="notes" title="Notifications" style="display:none">🔔 <span id="belln">0</span></button>
+    <span id="whoami">Public visitor</span><button id="loginbtn" data-i18n="signin">Sign in</button>
+  </div>
+</header>
+<main id="main">
+  <aside>
+    <nav data-i18n-label="tabs" aria-label="Panels">
+      <button data-tab="search" class="on" data-i18n="t_search">Search</button><button data-tab="info" data-i18n="t_info">Parcel</button><button data-tab="requests" data-i18n="t_req">Requests</button>
+      <button data-tab="feedback" data-i18n="t_fb">Feedback</button><button data-tab="history" data-i18n="t_hist">History</button><button data-tab="admin" id="admintab" data-i18n="t_admin">Admin</button>
+    </nav>
+    <section id="tab-search" class="tab on">
+      <label class="sr" for="q" data-i18n="t_search">Search</label>
+      <input id="q" type="search" data-i18n-ph="qph" placeholder="Place, block, parcel or UPI, e.g. Gatua 463, Kisii Block III 242, Ruring'u" autocomplete="off">
+      <label class="small"><input id="useDate" type="checkbox" checked> <span data-i18n="usedate">Use the valid date</span></label>
+      <ul id="results" aria-live="polite"></ul>
+      <p class="hint" data-i18n="clickhint">Click the map to identify the parcel valid on the chosen date and its place in the gazetteer hierarchy.</p>
+      <p class="hint" data-i18n="phonehint">No smartphone? Dial the USSD menu or send SEARCH and a parcel number by SMS.</p>
+    </section>
+    <section id="tab-info" class="tab"><div id="info"><p class="hint" data-i18n="selhint">Select a parcel on the map or from the search results.</p></div></section>
+    <section id="tab-requests" class="tab">
+      <div id="reqform">
+        <h2 data-i18n="newreq">New service request</h2>
+        <label><span data-i18n="service">Service</span> <select id="service"><option value="official_search">Official search (KES 500)</option><option value="map_extract">RIM extract (KES 1,000)</option>
+          <option value="boundary_query">Boundary query (KES 1,000)</option><option value="amendment_check">Amendment check (no fee)</option></select></label>
+        <label><span data-i18n="parcel">Parcel</span> <input id="reqparcel" data-i18n-ph="selfirst" placeholder="Select a parcel first" readonly></label>
+        <label class="sr" for="reqdesc" data-i18n="reason">Reason for the request</label>
+        <textarea id="reqdesc" data-i18n-ph="reason" placeholder="Reason for the request"></textarea>
+        <button id="reqsend" data-i18n="submit">Submit request</button>
+      </div>
+      <h2 data-i18n="t_req">Requests</h2><div id="reqlist"></div>
+      <h2 data-i18n="notes">Notifications</h2><div id="notes"></div>
+      <h2 data-i18n="account">My account</h2>
+      <div id="account">
+        <label><span data-i18n="phone">Phone for SMS alerts</span> <input id="phone" type="tel" placeholder="07XX XXX XXX" autocomplete="tel"></label>
+        <button id="phonesave" class="secondary" data-i18n="save">Save</button>
+        <button id="mydata" class="secondary" data-i18n="mydata">Download my data</button>
+        <h3 data-i18n="pwhead">Change password</h3>
+        <label><span data-i18n="pwold">Current password</span> <input id="pwold" type="password" autocomplete="current-password"></label>
+        <label><span data-i18n="pwnew">New password</span> <input id="pwnew" type="password" autocomplete="new-password"></label>
+        <button id="pwsave" class="secondary" data-i18n="save">Save</button>
+        <p class="small"><a href="/privacy" id="privlink" data-i18n="privacy">Privacy notice</a></p>
+      </div>
+    </section>
+    <section id="tab-feedback" class="tab">
+      <h2 data-i18n="fbhead">Report a problem or a missing name</h2>
+      <label><span data-i18n="type">Type</span> <select id="fbkind"><option value="missing_name">Missing or local name</option><option value="name_correction">Name correction</option>
+        <option value="attribute_error">Attribute error</option><option value="geometry_issue">Boundary does not match the ground</option><option value="other">Other</option></select></label>
+      <label><span data-i18n="feature">Feature</span> <input id="fbfeature" data-i18n-ph="selmap" placeholder="Select a feature on the map" readonly></label>
+      <label><span data-i18n="propname">Proposed name</span> <input id="fbname"></label>
+      <label class="sr" for="fbcomment" data-i18n="describe">Describe the problem</label>
+      <textarea id="fbcomment" data-i18n-ph="describe" placeholder="Describe the problem"></textarea>
+      <button id="fbdraw" class="secondary" data-i18n="draw">Draw the boundary on the map</button> <button id="fbsend" data-i18n="sendfb">Send feedback</button>
+      <h2 data-i18n="t_fb">Feedback</h2><div id="fblist"></div>
+    </section>
+    <section id="tab-history" class="tab">
+      <h2 data-i18n="histhead">Registration processes in the town</h2>
+      <p class="small" data-i18n="histnote">Subdivisions, amalgamations and other registered changes between the "changes since" date (or 1970) and the valid date.</p>
+      <div id="history"></div>
+    </section>
+    <section id="tab-admin" class="tab"><div id="admin"></div></section>
+  </aside>
+  <div id="map" role="region" data-i18n-label="maplabel" aria-label="Map of parcels and places"><div id="layers"></div><div id="legend"></div><div id="status" role="status" aria-live="polite"></div></div>
+</main>
+<dialog id="logindlg" aria-labelledby="loginh"><form method="dialog" id="loginform">
+  <h2 id="loginh" data-i18n="signin">Sign in</h2>
+  <label><span data-i18n="username">Username</span> <input id="lu" autocomplete="username"></label>
+  <label><span data-i18n="password">Password</span> <input id="lp" type="password" autocomplete="current-password"></label>
+  <p class="small" data-i18n="testacc">Test accounts: citizen1, surveyor1, registrar1, admin1.</p><div id="loginerr" class="err" role="alert"></div>
+  <menu><button value="cancel" formnovalidate data-i18n="cancel">Cancel</button><button id="dologin" value="ok" data-i18n="signin">Sign in</button></menu>
+  <details id="regbox"><summary data-i18n="create">Create an account</summary>
+    <label><span data-i18n="dname">Full name</span> <input id="rn" autocomplete="name"></label>
+    <label><span data-i18n="email">E-mail</span> <input id="re" type="email" autocomplete="email"></label>
+    <label><span data-i18n="username">Username</span> <input id="ru" autocomplete="username"></label>
+    <label><span data-i18n="newpw">Password (10+ characters, letters and digits)</span> <input id="rp" type="password" autocomplete="new-password"></label>
+    <label class="small"><input id="rc" type="checkbox"> <span data-i18n="consent">I have read and accept the privacy notice</span> (<a href="/privacy" target="_blank" data-i18n="privacy">Privacy notice</a>)</label>
+    <button id="doreg" type="button" data-i18n="create">Create an account</button>
+  </details>
+</form></dialog>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+sans /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+sansbold /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf

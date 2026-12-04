@@ -1,18 +1,19 @@
-FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# 4D Land Administration platform (gazetteer, bitemporal cadastre, OGC services, USSD/SMS channels)
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH=/opt/venv/bin:$PATH
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      mapserver-bin postgresql-client python3 python3-venv \
+      fonts-dejavu-core proj-data ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY requirements-hosted.txt /app/
-RUN python -m pip install --no-cache-dir -r requirements-hosted.txt && useradd --uid 10001 --create-home research
-COPY app /app/app
-COPY web /app/web
-COPY scripts /app/scripts
-COPY deploy /app/deploy
-COPY data /app/data
-COPY studies /app/studies
-COPY studies.json /app/studies.json
-# No public static data mount, credentials, offline snapshots or runtime databases.
-RUN chmod -R a-w /app && chmod -R a+rX /app
-USER 10001
-ENV DATA_BACKEND=postgis REQUIRE_LOGIN=true PORT=8000
+COPY requirements.txt .
+RUN python3 -m venv /opt/venv && pip install --no-cache-dir -r requirements.txt
+COPY . .
+# the configuration files were written for the development machine; point them at /app
+RUN grep -rl '/home/claude/o3/platform' ogc wps | xargs -r sed -i 's|/home/claude/o3/platform|/app|g' \
+ && mkdir -p wps/out && chmod +x deploy/start.sh \
+ && useradd --system --home /app o3 && chown -R o3 /app/ogc /app/wps
+USER o3
+ENV O3_HOSTED=1 WEB_CONCURRENCY=2
 EXPOSE 8000
-CMD ["python", "-I", "/app/scripts/serve_portal.py"]
+CMD ["/app/deploy/start.sh"]

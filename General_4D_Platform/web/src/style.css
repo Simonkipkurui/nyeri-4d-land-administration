@@ -1,0 +1,82 @@
+:root { --ink: #1f2a30; --muted: #5b6770; --line: #d8dde1; --accent: #1f5f8b; --bg: #f6f7f8; --ok: #2e7d32; --warn: #b26a00; --bad: #b3261e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+header { height: 76px; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: #17324a; color: #fff; }
+header .brand { display: flex; flex-direction: column; line-height: 1.15; min-width: 170px; max-width: 240px; }
+header .brand span { font-size: 12px; color: #b9cbdb; }
+header .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; flex: 1; font-size: 13px; }
+header select, header input[type=date] { margin-left: 4px; font: inherit; padding: 2px 4px; border-radius: 4px; border: 0; }
+header input[type=range] { width: 130px; }
+header .user { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; font-size: 13px; max-width: 330px; }
+button { font: inherit; padding: 5px 11px; border-radius: 5px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+button.secondary { background: #fff; color: var(--accent); }
+header button { background: #fff; color: #17324a; border-color: #fff; }
+main { display: flex; height: calc(100% - 76px); }
+aside { width: 380px; border-right: 1px solid var(--line); display: flex; flex-direction: column; background: #fff; }
+nav { display: flex; border-bottom: 1px solid var(--line); }
+nav button { flex: 1; border: 0; border-radius: 0; background: #fff; color: var(--muted); padding: 9px 4px; border-bottom: 3px solid transparent; }
+nav button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab { display: none; padding: 12px; overflow: auto; flex: 1; }
+.tab.on { display: block; }
+.tab label { display: block; margin: 6px 0; font-size: 13px; color: var(--muted); }
+.tab input:not([type=checkbox]), .tab select, .tab textarea { display: block; width: 100%; margin-top: 3px; padding: 6px; font: inherit; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); }
+.tab textarea { min-height: 64px; margin: 6px 0; }
+#q { font-size: 15px; padding: 8px; }
+#results { list-style: none; padding: 0; margin: 8px 0; }
+#results li { border-bottom: 1px solid var(--line); }
+#results li button { display: block; width: 100%; text-align: left; padding: 7px 8px; background: #fff; color: var(--ink); border: 0; border-radius: 0; }
+#results li button:hover, #results li button:focus { background: var(--bg); }
+#results .cls { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#results .retired { color: var(--warn); font-size: 12px; }
+.hint, .small { color: var(--muted); font-size: 12px; }
+h2, h3 { margin: 12px 0 6px; font-size: 14px; }
+header h1 { font-size: 15px; margin: 0; font-weight: 700; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+td, th { border-bottom: 1px solid var(--line); padding: 4px 5px; text-align: left; vertical-align: top; }
+th { background: var(--bg); font-weight: 600; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; background: #e6eef5; color: var(--accent); }
+.pill.paid, .pill.completed, .pill.applied, .pill.accepted { background: #e5f2e6; color: var(--ok); }
+.pill.awaiting_payment, .pill.open, .pill.in_review { background: #fff3df; color: var(--warn); }
+.pill.rejected, .pill.failed { background: #fbe9e7; color: var(--bad); }
+.crumbs { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+#map { flex: 1; position: relative; background: #eef1f3; }
+#layers { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 250px; }
+#layers b { display: block; margin: 4px 0 2px; }
+#layers label { display: block; white-space: nowrap; }
+#legend { position: absolute; bottom: 64px; right: 10px; z-index: 2; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 6px; max-height: 38%; overflow: auto; }
+#legend img { display: block; }
+#status { position: absolute; left: 10px; right: 10px; bottom: 8px; max-height: 48px; overflow: hidden; z-index: 2; background: rgba(255,255,255,.9); padding: 3px 8px; border-radius: 4px; font-size: 12px; color: var(--muted); }
+dialog { border: 1px solid var(--line); border-radius: 8px; width: 320px; }
+dialog label { display: block; margin: 8px 0; }
+dialog input { width: 100%; padding: 6px; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; }
+.err { color: var(--bad); font-size: 12px; min-height: 16px; }
+.ol-scale-line { left: auto; right: 270px; bottom: 8px; }
+
+header .controls label { white-space: nowrap; }
+#play { padding: 2px 8px; min-width: 28px; min-height: 26px; background: #fff; color: #17324a; border-color: #fff; }
+#bell { padding: 3px 8px; }
+nav button { font-size: 13px; }
+
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 4px; z-index: 10; background: #fff; color: #000; padding: 6px 10px; }
+.skip:focus { left: 8px; }
+header a { color: #fff; font-size: 13px; }
+:focus-visible { outline: 3px solid #ffbf47; outline-offset: 1px; }
+#account button { margin: 4px 4px 4px 0; }
+dialog details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+dialog summary { cursor: pointer; color: var(--accent); }
+dialog label.small input { width: auto; }
+#langbtn { padding: 3px 8px; }
+@media (max-width: 760px) {
+  header { height: auto; flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
+  header .controls { flex-wrap: wrap; gap: 6px; }
+  main { flex-direction: column-reverse; height: auto; }
+  aside { width: 100%; }
+  #map { height: 55vh; flex: none; }
+  #layers { max-width: 170px; max-height: 32%; overflow: auto; font-size: 11px; padding: 4px 6px; }
+  #legend { display: none; }
+}
+header label.small, header .small { color: #fff; }
+.ol-zoom button, .ol-rotate button { width: 28px !important; height: 28px !important; font-size: 18px !important; }
+#admin table select{min-width:7rem}

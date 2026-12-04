@@ -1,0 +1,156 @@
+MAP
+  NAME "cadastre4d"
+  STATUS ON
+  SIZE 800 600
+  EXTENT 34.5 -1.0 37.2 1.3
+  UNITS DD
+  IMAGECOLOR 255 255 255
+  IMAGETYPE png
+  SHAPEPATH "/home/claude/o3/platform/data/raster"
+  FONTSET "/home/claude/o3/platform/ogc/fonts.txt"
+  CONFIG "PROJ_LIB" "/usr/share/proj"
+  PROJECTION "init=epsg:4326" END
+  OUTPUTFORMAT NAME "png" DRIVER AGG/PNG MIMETYPE "image/png" IMAGEMODE RGBA EXTENSION "png" FORMATOPTION "GAMMA=0.75" END
+  OUTPUTFORMAT NAME "GEOTIFF" DRIVER "GDAL/GTiff" MIMETYPE "image/tiff" IMAGEMODE FLOAT32 EXTENSION "tif" END
+  OUTPUTFORMAT NAME "GEOTIFF_BYTE" DRIVER "GDAL/GTiff" MIMETYPE "image/tiff; subtype=byte" IMAGEMODE BYTE EXTENSION "tif" END
+  OUTPUTFORMAT NAME "geojson" DRIVER "OGR/GEOJSON" MIMETYPE "application/json; subtype=geojson" FORMATOPTION "STORAGE=stream" FORMATOPTION "FORM=SIMPLE" END
+  WEB
+    METADATA
+      "ows_title"            "Kenya 4D cadastral test platform: Nyeri, Kisii and Kitale"
+      "ows_abstract"         "OGC WMS, WFS and WCS services for the 4D cadastral model and the geographic gazetteer (PhD Objective Three test platform). Parcel data are research data, not official registry records."
+      "ows_onlineresource"   "http://localhost:8000/ogc/ms?"
+      "ows_srs"              "EPSG:4326 EPSG:3857 EPSG:32737 EPSG:32736 EPSG:32636"
+      "ows_enable_request"   "*"
+      "ows_keywordlist"      "cadastre,LADM,4D,gazetteer,Kenya"
+      "ows_contactorganization" "Dedan Kimathi University of Technology (research)"
+      "wms_feature_info_mime_type" "application/json"
+      "wfs_getfeature_formatlist" "geojson,gml3"
+      "wcs_label"            "Earth observation rasters"
+      "oga_onlineresource"   "http://localhost:8000/ogc/ms/ogcapi"
+      "oga_html_template_directory" "/usr/share/mapserver/ogcapi/templates/html-plain/"
+    END
+  END
+  LEGEND KEYSIZE 14 10 LABEL TYPE TRUETYPE FONT "sans" SIZE 8 COLOR 30 30 30 END END
+
+  # ---------------- raster layers (WMS and WCS) ----------------
+  LAYER NAME "ny_s2_2020" TYPE RASTER STATUS OFF OFFSITE 0 0 0 DATA "ny_s2_2020_rgb.tif" PROJECTION "init=epsg:32737" END
+    METADATA "wms_title" "Nyeri Sentinel-2 true colour 2020" "wcs_label" "Nyeri Sentinel-2 RGB 2020" "wcs_rangeset_name" "rgb" "wcs_formats" "GEOTIFF_BYTE" "wcs_bandcount" "3" END END
+  LAYER NAME "ny_s2_2025" TYPE RASTER STATUS OFF OFFSITE 0 0 0 DATA "ny_s2_2025_rgb.tif" PROJECTION "init=epsg:32737" END
+    METADATA "wms_title" "Nyeri Sentinel-2 true colour 2025" END END
+  LAYER NAME "ks_s2_2020" TYPE RASTER STATUS OFF OFFSITE 0 0 0 DATA "ks_s2_2020_rgb.tif" PROJECTION "init=epsg:32736" END
+    METADATA "wms_title" "Kisii Sentinel-2 true colour 2020" END END
+  LAYER NAME "ks_s2_2025" TYPE RASTER STATUS OFF OFFSITE 0 0 0 DATA "ks_s2_2025_rgb.tif" PROJECTION "init=epsg:32736" END
+    METADATA "wms_title" "Kisii Sentinel-2 true colour 2025" END END
+  LAYER NAME "kt_ortho" TYPE RASTER STATUS OFF DATA "kt_ortho_1p2m.tif" PROJECTION "init=epsg:32636" END
+    METADATA "wms_title" "Kitale orthophoto (resampled to 1.2 m, undated)" END END
+  LAYER NAME "ny_ndvi_2020" TYPE RASTER STATUS OFF DATA "ny_ndvi_2020.tif" PROJECTION "init=epsg:32737" END PROCESSING "NODATA=-9999"
+    METADATA "wms_title" "Nyeri NDVI 2020" "wcs_label" "Nyeri NDVI 2020 (Sentinel-2, 10 m)" "wcs_rangeset_name" "ndvi" "wcs_rangeset_label" "NDVI" "wcs_formats" "GEOTIFF" "wcs_nativeformat" "GTiff" "wcs_bandcount" "1" "wcs_imagemode" "FLOAT32" END
+    CLASS EXPRESSION ([pixel] < 0.2) STYLE COLOR 165 0 38 END END CLASS EXPRESSION ([pixel] < 0.4) STYLE COLOR 253 174 97 END END
+    CLASS EXPRESSION ([pixel] < 0.6) STYLE COLOR 217 239 139 END END CLASS EXPRESSION ([pixel] >= 0.6) STYLE COLOR 26 152 80 END END END
+  LAYER NAME "ny_ndvi_2025" TYPE RASTER STATUS OFF DATA "ny_ndvi_2025.tif" PROJECTION "init=epsg:32737" END PROCESSING "NODATA=-9999"
+    METADATA "wms_title" "Nyeri NDVI 2025" "wcs_label" "Nyeri NDVI 2025 (Sentinel-2, 10 m)" "wcs_rangeset_name" "ndvi" "wcs_formats" "GEOTIFF" "wcs_nativeformat" "GTiff" "wcs_bandcount" "1" "wcs_imagemode" "FLOAT32" END
+    CLASS EXPRESSION ([pixel] < 0.2) STYLE COLOR 165 0 38 END END CLASS EXPRESSION ([pixel] < 0.4) STYLE COLOR 253 174 97 END END
+    CLASS EXPRESSION ([pixel] < 0.6) STYLE COLOR 217 239 139 END END CLASS EXPRESSION ([pixel] >= 0.6) STYLE COLOR 26 152 80 END END END
+  LAYER NAME "ks_ndvi_2020" TYPE RASTER STATUS OFF DATA "ks_ndvi_2020.tif" PROJECTION "init=epsg:32736" END PROCESSING "NODATA=-9999"
+    METADATA "wms_title" "Kisii NDVI 2020" "wcs_label" "Kisii NDVI 2020 (Sentinel-2, 10 m)" "wcs_rangeset_name" "ndvi" "wcs_formats" "GEOTIFF" "wcs_nativeformat" "GTiff" "wcs_bandcount" "1" "wcs_imagemode" "FLOAT32" END
+    CLASS EXPRESSION ([pixel] < 0.2) STYLE COLOR 165 0 38 END END CLASS EXPRESSION ([pixel] < 0.4) STYLE COLOR 253 174 97 END END
+    CLASS EXPRESSION ([pixel] < 0.6) STYLE COLOR 217 239 139 END END CLASS EXPRESSION ([pixel] >= 0.6) STYLE COLOR 26 152 80 END END END
+  LAYER NAME "ks_ndvi_2025" TYPE RASTER STATUS OFF DATA "ks_ndvi_2025.tif" PROJECTION "init=epsg:32736" END PROCESSING "NODATA=-9999"
+    METADATA "wms_title" "Kisii NDVI 2025" "wcs_label" "Kisii NDVI 2025 (Sentinel-2, 10 m)" "wcs_rangeset_name" "ndvi" "wcs_formats" "GEOTIFF" "wcs_nativeformat" "GTiff" "wcs_bandcount" "1" "wcs_imagemode" "FLOAT32" END
+    CLASS EXPRESSION ([pixel] < 0.2) STYLE COLOR 165 0 38 END END CLASS EXPRESSION ([pixel] < 0.4) STYLE COLOR 253 174 97 END END
+    CLASS EXPRESSION ([pixel] < 0.6) STYLE COLOR 217 239 139 END END CLASS EXPRESSION ([pixel] >= 0.6) STYLE COLOR 26 152 80 END END END
+  LAYER NAME "ny_lulc_2025" TYPE RASTER STATUS OFF DATA "ny_lulc_2025.tif" PROJECTION "init=epsg:32737" END
+    METADATA "wms_title" "Nyeri land cover 2025 (corrected RF)" "wcs_label" "Nyeri land cover 2025" "wcs_rangeset_name" "class" "wcs_formats" "GEOTIFF_BYTE" "wcs_bandcount" "1" "wcs_imagemode" "BYTE" END
+    CLASS NAME "Tree cover" EXPRESSION ([pixel] = 10) STYLE COLOR 0 100 0 END END CLASS NAME "Shrubland" EXPRESSION ([pixel] = 20) STYLE COLOR 255 187 34 END END
+    CLASS NAME "Grassland" EXPRESSION ([pixel] = 30) STYLE COLOR 255 255 76 END END CLASS NAME "Cropland" EXPRESSION ([pixel] = 40) STYLE COLOR 240 150 255 END END
+    CLASS NAME "Built-up" EXPRESSION ([pixel] = 50) STYLE COLOR 250 0 0 END END CLASS NAME "Bare" EXPRESSION ([pixel] = 60) STYLE COLOR 180 180 180 END END END
+  LAYER NAME "ks_lulc_2025" TYPE RASTER STATUS OFF DATA "ks_lulc_2025.tif" PROJECTION "init=epsg:32736" END
+    METADATA "wms_title" "Kisii land cover 2025 (corrected RF)" "wcs_label" "Kisii land cover 2025" "wcs_rangeset_name" "class" "wcs_formats" "GEOTIFF_BYTE" "wcs_bandcount" "1" "wcs_imagemode" "BYTE" END
+    CLASS NAME "Tree cover" EXPRESSION ([pixel] = 10) STYLE COLOR 0 100 0 END END CLASS NAME "Shrubland" EXPRESSION ([pixel] = 20) STYLE COLOR 255 187 34 END END
+    CLASS NAME "Grassland" EXPRESSION ([pixel] = 30) STYLE COLOR 255 255 76 END END CLASS NAME "Cropland" EXPRESSION ([pixel] = 40) STYLE COLOR 240 150 255 END END
+    CLASS NAME "Built-up" EXPRESSION ([pixel] = 50) STYLE COLOR 250 0 0 END END CLASS NAME "Bare" EXPRESSION ([pixel] = 60) STYLE COLOR 180 180 180 END END END
+  LAYER NAME "kt_landcover" TYPE RASTER STATUS OFF DATA "kt_landcover_rf.tif" PROJECTION "init=epsg:32636" END PROCESSING "NODATA=255"
+    CLASS NAME "Built-up / roof" EXPRESSION "0" STYLE COLOR 178 34 34 END END CLASS NAME "Tree and shrub" EXPRESSION "1" STYLE COLOR 34 102 51 END END
+    CLASS NAME "Grass, pasture, crop" EXPRESSION "2" STYLE COLOR 180 210 120 END END CLASS NAME "Bare soil, murram, track" EXPRESSION "3" STYLE COLOR 205 170 125 END END
+    METADATA "wms_title" "Kitale land cover from the orthophoto (RF)" "wcs_label" "Kitale land cover (orthophoto RF, 1.2 m)" "wcs_rangeset_name" "class" "wcs_formats" "GEOTIFF_BYTE" "wcs_bandcount" "1" "wcs_imagemode" "BYTE" END END
+
+  # ---------------- vector layers (WMS and WFS) ----------------
+  LAYER NAME "wards" TYPE POLYGON STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "geom FROM (SELECT f.feature_id, f.preferred_name AS name, p.preferred_name AS constituency, f.geom FROM gaz.feature f JOIN gaz.feature p ON p.feature_id = f.parent_id
+          JOIN gaz.feature c ON c.feature_id = p.parent_id WHERE f.class = 'ward' AND c.feature_id IN ('CO-NYERI','CO-KISII','CO-TRANSNZOIA')) AS w USING UNIQUE feature_id USING SRID=4326"
+    METADATA "wms_title" "County assembly wards (IEBC 2012)" "wfs_title" "Wards" "gml_include_items" "all" "gml_featureid" "feature_id" "wfs_enable_request" "*" "gml_types" "auto" END TEMPLATE "ttt"
+    LABELITEM "name"
+    CLASS STYLE OUTLINECOLOR 90 90 140 WIDTH 0.8 PATTERN 4 3 END END
+      LABEL TYPE TRUETYPE FONT "sans" SIZE 8 COLOR 60 60 110 OUTLINECOLOR 255 255 255 OUTLINEWIDTH 2 PARTIALS FALSE END END
+  END
+  LAYER NAME "blocks" TYPE POLYGON STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "geom FROM (SELECT feature_id, preferred_name AS name, town, attrs->>'regime' AS regime, (attrs->>'parcels')::int AS parcels, geom FROM gaz.feature WHERE class = 'registration_block') AS b USING UNIQUE feature_id USING SRID=4326"
+    METADATA "wms_title" "Registration blocks" "wfs_title" "Registration blocks" "gml_include_items" "all" "gml_featureid" "feature_id" "wfs_enable_request" "*" "gml_types" "auto" END TEMPLATE "ttt"
+    LABELITEM "name"
+    CLASS STYLE OUTLINECOLOR 20 20 20 WIDTH 1.6 END
+      LABEL TYPE TRUETYPE FONT "sansbold" SIZE 9 COLOR 20 20 20 OUTLINECOLOR 255 255 255 OUTLINEWIDTH 3 PARTIALS FALSE MINFEATURESIZE 40 END END
+  END
+  LAYER NAME "parcels" TYPE POLYGON STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "g FROM (SELECT v.version_id, v.town, v.block, v.parcel_no, v.kind, lower(v.valid_time)::text AS valid_from, upper(v.valid_time)::text AS valid_to,
+          lower(v.recorded_time)::date::text AS recorded_from, s.regime, v.g FROM cadastre.la_spatialunit_version v LEFT JOIN cadastre.la_spatialunit s ON s.su_id = v.su_id
+          WHERE v.kind <> 'proposed' AND ('%town%' = 'ALL' OR v.town = '%town%') AND v.valid_time @> '%valid%'::date AND v.recorded_time @> ('%known%'::date + 1)::timestamptz) AS p
+          USING UNIQUE version_id USING SRID=4326"
+    VALIDATION "town" "^(ALL|Nyeri|Kisii|Kitale)$" "valid" "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" "known" "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "default_town" "ALL" "default_valid" "2026-12-03" "default_known" "2026-12-03" END
+    METADATA "wms_title" "Parcels valid on a date, as known on a date (4D model)" "wfs_title" "Parcel versions (4D)" "gml_include_items" "all" "gml_featureid" "version_id"
+      "wfs_enable_request" "*" "wms_include_items" "all" "gml_types" "auto" END
+    CLASSITEM "kind"
+    CLASS NAME "Reconstructed parent (retired)" EXPRESSION "reconstructed" STYLE COLOR 158 202 225 OPACITY 55 END STYLE OUTLINECOLOR 33 102 172 WIDTH 1.2 PATTERN 4 2 END END END
+    CLASS NAME "Mapped parcel" STYLE COLOR 255 250 235 OPACITY 30 END STYLE OUTLINECOLOR 250 235 90 WIDTH 0.9 END END
+    TOLERANCE 0 TEMPLATE "ttt"
+  END
+  LAYER NAME "changes" TYPE POLYGON STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "g FROM (SELECT version_id, town, block, parcel_no, lower(valid_time)::text AS valid_from, upper(valid_time)::text AS valid_to,
+          CASE WHEN lower(valid_time) > '%from%'::date AND lower(valid_time) <= '%valid%'::date AND upper(valid_time) > '%from%'::date AND upper(valid_time) <= '%valid%'::date THEN 'created and retired'
+               WHEN lower(valid_time) > '%from%'::date AND lower(valid_time) <= '%valid%'::date THEN 'created'
+               ELSE 'retired' END AS change, g
+          FROM cadastre.la_spatialunit_version WHERE kind <> 'proposed' AND upper_inf(recorded_time) AND NOT isempty(valid_time)
+          AND ('%town%' = 'ALL' OR town = '%town%')
+          AND ((lower(valid_time) > '%from%'::date AND lower(valid_time) <= '%valid%'::date) OR (upper(valid_time) > '%from%'::date AND upper(valid_time) <= '%valid%'::date))) AS ch
+          USING UNIQUE version_id USING SRID=4326"
+    VALIDATION "town" "^(ALL|Nyeri|Kisii|Kitale)$" "valid" "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" "from" "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "default_town" "ALL" "default_valid" "2026-12-03" "default_from" "2016-01-01" END
+    METADATA "wms_title" "Parcel changes between two valid dates (created / retired)" "wfs_title" "Parcel changes between two dates" "gml_include_items" "all"
+      "gml_featureid" "version_id" "wfs_enable_request" "*" "gml_types" "auto" END
+    TEMPLATE "ttt"
+    CLASSITEM "change"
+    CLASS NAME "Created in the period" EXPRESSION "created" STYLE COLOR 26 152 80 OPACITY 45 END STYLE OUTLINECOLOR 0 104 55 WIDTH 1.4 END END
+    CLASS NAME "Retired in the period" EXPRESSION "retired" STYLE COLOR 215 48 39 OPACITY 35 END STYLE OUTLINECOLOR 165 0 38 WIDTH 1.4 PATTERN 5 3 END END END
+    CLASS NAME "Created and retired in the period" EXPRESSION "created and retired" STYLE COLOR 253 174 97 OPACITY 45 END STYLE OUTLINECOLOR 215 120 0 WIDTH 1.2 END END
+  END
+  LAYER NAME "proposed" TYPE POLYGON STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "g FROM (SELECT version_id, town, block, parcel_no, lower(recorded_time)::date::text AS proposed_on, g FROM cadastre.la_spatialunit_version WHERE kind = 'proposed') AS q USING UNIQUE version_id USING SRID=4326"
+    METADATA "wms_title" "Proposed changes (no legal effect)" "wfs_title" "Proposed versions" "gml_include_items" "all" "gml_featureid" "version_id" "wfs_enable_request" "*" "gml_types" "auto" END TEMPLATE "ttt"
+    CLASS NAME "Proposed (no legal effect)" STYLE OUTLINECOLOR 215 25 28 WIDTH 2.2 PATTERN 6 4 END END END
+  END
+  LAYER NAME "rtk" TYPE POINT STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "g FROM (SELECT obs_id, town, round(distance_m, 2) AS distance_m, domain, g FROM cadastre.gnss_observation) AS o USING UNIQUE obs_id USING SRID=4326"
+    METADATA "wms_title" "RTK GNSS observations" "wfs_title" "RTK observations" "gml_include_items" "all" "gml_featureid" "obs_id" "wfs_enable_request" "*" "gml_types" "auto" END TEMPLATE "ttt"
+    CLASSITEM "distance_m"
+    CLASS NAME "<= 2.5 m" EXPRESSION ([distance_m] <= 2.5) STYLE SYMBOL "circle" SIZE 6 COLOR 26 152 80 OUTLINECOLOR 0 0 0 END END
+    CLASS NAME "2.5-10 m" EXPRESSION ([distance_m] <= 10) STYLE SYMBOL "circle" SIZE 6 COLOR 254 224 139 OUTLINECOLOR 0 0 0 END END
+    CLASS NAME "> 10 m" STYLE SYMBOL "circle" SIZE 6 COLOR 215 48 39 OUTLINECOLOR 0 0 0 END END
+  END
+  LAYER NAME "places" TYPE POINT STATUS OFF
+    CONNECTIONTYPE POSTGIS CONNECTION "host=localhost dbname=cadastre user=web_app password=web_app_pw"
+    DATA "pt FROM (SELECT feature_id, preferred_name AS name, class, town, status, external_ids->>'geonames' AS geonames_id, pt FROM gaz.feature
+          WHERE pt IS NOT NULL AND class IN ('populated_place','ward','municipality','registration_section','county','constituency')) AS g USING UNIQUE feature_id USING SRID=4326"
+    METADATA "wms_title" "Gazetteer places" "wfs_title" "Gazetteer features (points)" "gml_include_items" "all" "gml_featureid" "feature_id" "wfs_enable_request" "*" "gml_types" "auto" END TEMPLATE "ttt"
+    LABELITEM "name" CLASSITEM "class"
+    CLASS NAME "Populated place" EXPRESSION "populated_place" STYLE SYMBOL "circle" SIZE 7 COLOR 0 0 0 END
+      LABEL TYPE TRUETYPE FONT "sansbold" SIZE 9 POSITION AUTO COLOR 0 0 0 OUTLINECOLOR 255 255 255 OUTLINEWIDTH 2 END END
+    CLASS NAME "Other gazetteer feature" STYLE SYMBOL "circle" SIZE 4 COLOR 80 80 160 END END
+  END
+  SYMBOL NAME "circle" TYPE ELLIPSE FILLED TRUE POINTS 1 1 END END
+END
