@@ -2,7 +2,7 @@
 Uses O3_DATABASE_URL if set, otherwise DATABASE_URL (the existing service setting). With DATABASE_URL it creates and uses a
 separate database (O3_DATABASE, default fourd_o3) so that any data already in the original database are not touched.
 Writes /tmp/o3.env with the connection settings for the application, MapServer and PyWPS. Never prints passwords."""
-import os, sys, re, hmac, hashlib, secrets, subprocess, urllib.parse as up, time
+import os, sys, re, hmac, hashlib, secrets, subprocess, socket, ipaddress, urllib.parse as up, time
 import psycopg
 from psycopg import sql
 
@@ -15,6 +15,19 @@ src = os.environ.get('O3_DATABASE_URL') or os.environ.get('DATABASE_URL')
 if not src: sys.exit('[bootstrap] set O3_DATABASE_URL (or DATABASE_URL) to a PostgreSQL/PostGIS connection URL')
 u = up.urlsplit(src)
 q = dict(up.parse_qsl(u.query))
+# Some hosts (Render among them) have no IPv6 route, while the database name resolves to IPv6 first.
+# Pin an IPv4 address with hostaddr; the host name is still used for TLS (SNI) and certificate checks.
+def _is_ip(h):
+    try: ipaddress.ip_address(h); return True
+    except ValueError: return False
+if u.hostname and 'hostaddr' not in q and not _is_ip(u.hostname) and os.environ.get('O3_IPV4', '1') == '1':
+    try:
+        q['hostaddr'] = socket.getaddrinfo(u.hostname, u.port or 5432, socket.AF_INET, socket.SOCK_STREAM)[0][4][0]
+        log('using IPv4 address for', u.hostname)
+    except OSError as e:
+        log('no IPv4 address found for', u.hostname, '-', e)
+u = u._replace(query=up.urlencode(q))
+src_conn = up.urlunsplit(u)
 owner_dbname = u.path.lstrip('/') or 'postgres'
 
 def with_db(url_parts, db, user=None, pw=None):
@@ -34,7 +47,7 @@ def connect(url, **kw):
 target_db = owner_dbname
 if not os.environ.get('O3_DATABASE_URL'):
     target_db = os.environ.get('O3_DATABASE', 'fourd_o3')
-    with connect(src, autocommit=True) as c:
+    with connect(src_conn, autocommit=True) as c:
         if not c.execute('SELECT 1 FROM pg_database WHERE datname=%s', [target_db]).fetchone():
             try:
                 c.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(target_db))); log('created database', target_db)
@@ -81,7 +94,7 @@ with connect(owner_url, autocommit=True) as c:
 
 host = u.hostname; port = u.port or 5432
 app_url = with_db(u, target_db, WEB_ROLE, secret)
-ms = f"host={host} port={port} dbname={target_db} user={WEB_ROLE} password={secret} sslmode={q.get('sslmode', 'prefer')}"
+ms = f"host={host} port={port} dbname={target_db} user={WEB_ROLE} password={secret} sslmode={q.get('sslmode', 'prefer')}" + (f" hostaddr={q['hostaddr']}" if q.get('hostaddr') else '')
 with open('/tmp/o3.env', 'w') as f:
     f.write(f"export PLATFORM_DSN='{app_url}'\nexport O3_MS_DSN='{ms}'\nexport O3_DB_SECRET='{secret}'\n")
 os.chmod('/tmp/o3.env', 0o600)

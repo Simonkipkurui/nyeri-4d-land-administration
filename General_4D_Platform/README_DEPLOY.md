@@ -22,6 +22,7 @@ This folder is a complete container build of the platform: the national gazettee
 | `O3_REQUIRE_LOGIN` | no | `1` (default): every page and service needs sign-in. `0`: public read access. |
 | `O3_OPEN_SIGNUP` | no | `1` lets people register themselves (with the privacy consent). Default `0`: the administrator creates accounts. |
 | `JWT_SECRET` | no | Session signing key. If unset it is derived from the database secret, so sessions survive restarts. |
+| `O3_IPV4` | no | `1` (default) connects to the database over IPv4; set `0` to let the system choose. |
 | `WEB_CONCURRENCY` | no | Worker processes (default 2; use 1 on a 512 MB instance if memory is tight). |
 
 Health check path: `/api/health` (open, no sign-in).
