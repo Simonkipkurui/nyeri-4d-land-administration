@@ -16,13 +16,13 @@ This folder is a complete container build of the platform: the national gazettee
 | Variable | Needed | Purpose |
 |---|---|---|
 | `DATABASE_URL` or `O3_DATABASE_URL` | yes | PostgreSQL 14+ owner connection (Neon works). With `O3_DATABASE_URL` the platform uses that database as is. |
+| `O3_OWNER_DATABASE_URL` | if `DATABASE_URL` is a restricted login | Owner login (Neon: `neondb_owner`) used only to create and load the separate `fourd_o3` database. |
 | `O3_ADMIN_PASSWORD` | recommended | First administrator password (12+ characters, letters and digits). |
 | `O3_ADMIN_USER` | no | First administrator user name (default `admin`). |
 | `O3_GATEWAY_KEY` | for USSD/SMS | Shared key the SMS/USSD gateway sends in the `X-Gateway-Key` header. Without it `/ussd` and `/sms/inbound` stay closed. |
 | `O3_REQUIRE_LOGIN` | no | `1` (default): every page and service needs sign-in. `0`: public read access. |
 | `O3_OPEN_SIGNUP` | no | `1` lets people register themselves (with the privacy consent). Default `0`: the administrator creates accounts. |
 | `JWT_SECRET` | no | Session signing key. If unset it is derived from the database secret, so sessions survive restarts. |
-| `O3_IPV4` | no | `1` (default) connects to the database over IPv4; set `0` to let the system choose. |
 | `WEB_CONCURRENCY` | no | Worker processes (default 2; use 1 on a 512 MB instance if memory is tight). |
 
 Health check path: `/api/health` (open, no sign-in).

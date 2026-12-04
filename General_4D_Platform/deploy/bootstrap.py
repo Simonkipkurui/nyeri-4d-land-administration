@@ -14,7 +14,9 @@ log = lambda *a: print('[bootstrap]', *a, flush=True)
 for _ca in ('/etc/ssl/certs/ca-certificates.crt', '/etc/pki/tls/certs/ca-bundle.crt'):
     if os.path.exists(_ca): os.environ.setdefault('PGSSLROOTCERT', _ca); break
 
-src = os.environ.get('O3_DATABASE_URL') or os.environ.get('DATABASE_URL')
+# O3_DATABASE_URL: use that database as it is. O3_OWNER_DATABASE_URL (or DATABASE_URL): an owner login used only to
+# create and fill a separate database (O3_DATABASE, default fourd_o3); the database in that URL is never changed.
+src = os.environ.get('O3_DATABASE_URL') or os.environ.get('O3_OWNER_DATABASE_URL') or os.environ.get('DATABASE_URL')
 if not src: sys.exit('[bootstrap] set O3_DATABASE_URL (or DATABASE_URL) to a PostgreSQL/PostGIS connection URL')
 u = up.urlsplit(src)
 q = dict(up.parse_qsl(u.query))
@@ -56,7 +58,7 @@ if not os.environ.get('O3_DATABASE_URL'):
                 c.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(target_db))); log('created database', target_db)
             except psycopg.Error as e:
                 sys.exit(f'[bootstrap] cannot create database {target_db} with DATABASE_URL ({e.diag.message_primary}). '
-                         'Create an empty PostGIS database yourself and set O3_DATABASE_URL to its owner connection URL.')
+                         'Set O3_OWNER_DATABASE_URL to the Neon owner connection URL (role neondb_owner), or create an empty PostGIS database and set O3_DATABASE_URL to it.')
 owner_url = with_db(u, target_db)
 
 secret = hmac.new(src.encode(), b'o3-web-role', hashlib.sha256).hexdigest()   # stable across restarts, never stored
