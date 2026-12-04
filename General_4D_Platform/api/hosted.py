@@ -16,7 +16,7 @@ REQUIRE_LOGIN = HOSTED and os.environ.get('O3_REQUIRE_LOGIN', '1') == '1'
 OPEN_SIGNUP = (not HOSTED) or os.environ.get('O3_OPEN_SIGNUP') == '1'
 GATEWAY_KEY = os.environ.get('O3_GATEWAY_KEY', '')
 COOKIE = 'o3_session'
-OPEN_PATHS = ('/signin', '/api/auth/login', '/api/auth/cookie', '/api/auth/logout', '/api/health', '/api/config', '/privacy', '/api/privacy',
+OPEN_PATHS = ('/api/selfcheck', '/signin', '/api/auth/login', '/api/auth/cookie', '/api/auth/logout', '/api/health', '/api/config', '/privacy', '/api/privacy',
               '/app/icon-192.png', '/app/icon-512.png', '/favicon.ico')
 API_PREFIXES = ('/api/', '/ogc/', '/oapi', '/tiles/', '/ussd', '/sms/', '/sandbox/', '/docs', '/openapi.json', '/redoc')
 
@@ -52,6 +52,48 @@ def install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN):
             resp.headers.setdefault('X-Frame-Options', 'DENY')
             resp.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
         return resp
+
+    @app.get('/api/selfcheck')
+    def selfcheck(request: Request):
+        """Public health report of each part of the service: status codes, counts and sizes only, never data or secrets."""
+        import urllib.request, urllib.error, time as _t
+        port = os.environ.get('PORT', '8000'); base = f'http://127.0.0.1:{port}'
+        tok = jwt.encode(dict(sub='0', usr='selfcheck', role='citizen', exp=dt.datetime.utcnow() + dt.timedelta(minutes=2)), SECRET, algorithm='HS256')
+        h = {'Authorization': 'Bearer ' + tok}
+        checks = {
+            'web_client': '/app/main.js',
+            'search': '/api/gazetteer/search?q=Gatua',
+            'parcels_asof': '/api/parcels/asof?town=Kitale&valid=2016-07-01&known=2016-07-01',
+            'wms_map': '/ogc/ms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=parcels&STYLES=&SRS=EPSG:4326&BBOX=35.02,0.98,35.075,1.012&WIDTH=256&HEIGHT=256&FORMAT=image/png&town=Kitale&valid=2016-07-01&known=2016-07-01',
+            'wms_imagery': '/ogc/ms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities',
+            'vector_tile': '/tiles/parcels/16/39148/32586.pbf?valid=2016-07-01&known=2016-07-01',
+            'oapi': '/oapi/collections',
+            'wps': '/ogc/wps/?service=WPS&request=GetCapabilities',
+        }
+        out = {}
+        for k, p in checks.items():
+            t0 = _t.time()
+            try:
+                try:
+                    r = urllib.request.urlopen(urllib.request.Request(base + p, headers=h), timeout=60); code, body, ct = r.status, r.read(), r.headers.get('content-type', '')
+                except urllib.error.HTTPError as e:
+                    code, body, ct = e.code, e.read(), e.headers.get('content-type', '')
+                info = dict(status=code, type=ct.split(';')[0], bytes=len(body), ms=int((_t.time() - t0) * 1000))
+                if code != 200 or (ct.startswith(('text/', 'application/vnd.ogc')) and b'Exception' in body[:3000]):
+                    info['detail'] = re.sub(r'(password|user)=\S+', r'\1=***', body[:400].decode(errors='replace'))
+                if k == 'search' and code == 200: info['results'] = len(json.loads(body).get('results', []))
+                if k == 'parcels_asof' and code == 200:
+                    j = json.loads(body); info['features'] = len(j.get('features', [])) if isinstance(j, dict) else len(j)
+            except Exception as e:
+                info = dict(error=type(e).__name__, detail=str(e)[:200])
+            out[k] = info
+        try:
+            with pool.connection() as cn:
+                out['database'] = dict(gazetteer=cn.execute('select count(*) from gaz.feature').fetchone()[0])
+        except Exception as e:
+            out['database'] = dict(error=type(e).__name__, detail=str(e)[:200])
+        out['ok'] = all(isinstance(v, dict) and v.get('status', 200) == 200 and 'error' not in v for v in out.values())
+        return out
 
     @app.get('/api/config')
     def config(): return dict(hosted=HOSTED, require_login=REQUIRE_LOGIN, open_signup=OPEN_SIGNUP)
