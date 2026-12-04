@@ -21,7 +21,8 @@ This folder is a complete container build of the platform: the national gazettee
 | `O3_ADMIN_USER` | no | First administrator user name (default `admin`). |
 | `O3_GATEWAY_KEY` | for USSD/SMS | Shared key the SMS/USSD gateway sends in the `X-Gateway-Key` header. Without it `/ussd` and `/sms/inbound` stay closed. |
 | `O3_REQUIRE_LOGIN` | no | `1` (default): every page and service needs sign-in. `0`: public read access. |
-| `O3_OPEN_SIGNUP` | no | `1` lets people register themselves (with the privacy consent). Default `0`: the administrator creates accounts. |
+| `O3_OPEN_SIGNUP` | no | `1` (default): people create their own accounts on `/signin` (ID number, phone confirmed by SMS code, e-mail, privacy consent). `0`: only the administrator creates accounts. |
+| `O3_SMS_GATEWAY` | no | Set once an SMS gateway sends the messages queued in `app.sms_outbox`. While unset, confirmation codes are also shown on screen in a marked test-mode notice. |
 | `JWT_SECRET` | no | Session signing key. If unset it is derived from the database secret, so sessions survive restarts. |
 | `WEB_CONCURRENCY` | no | Worker processes (default 2; use 1 on a 512 MB instance if memory is tight). |
 
@@ -29,11 +30,14 @@ Health check path: `/api/health` (open, no sign-in).
 
 ## Accounts
 
+People create their own accounts at `/signin` → **Create an account**: account type (Kenyan citizen, foreign resident or organisation), ID number with first name, last name and year of birth, a mobile number confirmed with a 6-digit SMS code, an e-mail address, a password and agreement to the privacy notice. ID numbers are stored only as a keyed hash plus the last three digits. Anyone can then sign in with their ID number, mobile number or e-mail. Land professionals (licensed surveyors, advocates, valuers, physical planners, county officers) add their practising number; an administrator checks it and approves it under **Admin → Professional registrations**, which gives licensed surveyors the surveyor role. Forgotten passwords are reset with an SMS code.
+
+
 Sign in at `/signin` with the administrator account, open **Admin → Accounts**, create accounts (citizen, surveyor, registrar, planner, admin) and give each person their temporary password. Users change it under **Requests → My account**. Disabled accounts cannot sign in; the administrator cannot disable or demote their own account.
 
 ## Checks
 
-`tests/test_hosted.py` (49 checks: sign-in gate, cookies, security headers, account administration, gateway key, WMS/WFS/OGC API/WPS/tiles, request cycle, row-level security, audit chain) and `tests/ui_hosted.py` (browser sign-in, map, accounts, sign-out) run against a started service:
+`tests/test_hosted.py` (65 checks, including self-service accounts; sign-in gate, cookies, security headers, account administration, gateway key, WMS/WFS/OGC API/WPS/tiles, request cycle, row-level security, audit chain) `tests/ui_hosted.py` (browser sign-in, map, accounts, sign-out) and `tests/ui_register.py` (17 checks of account creation, sign-in by ID/phone/e-mail, password reset, Kiswahili and phone layout) run against a started service:
 
     O3_TEST_URL=https://<service address> O3_TEST_ADMIN_PW=<password> O3_TEST_GATEWAY_KEY=<key> python3 tests/test_hosted.py
 
@@ -41,4 +45,4 @@ Sign in at `/signin` with the administrator account, open **Admin → Accounts**
 
 `web/dist` is the built client that the service serves. After changing `web/src`, rebuild it:
 
-    cd web && npm ci && npx esbuild src/main.js --bundle --minify --outfile=dist/main.js && cp src/*.html src/*.css src/sw.js src/manifest.webmanifest src/*.png dist/
+    cd web && npm ci && npx esbuild src/main.js --bundle --minify --outfile=dist/main.js && cp src/*.html src/*.css src/signin.js src/sw.js src/manifest.webmanifest src/*.png dist/

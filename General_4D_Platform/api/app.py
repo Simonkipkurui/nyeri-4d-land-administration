@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg_pool import ConnectionPool
 from psycopg.rows import dict_row, tuple_row
-import geocoder, geonames, ecitizen, national, hosted, mapcache
+import geocoder, geonames, ecitizen, national, hosted, mapcache, portal
 
 DSN = os.environ.get('PLATFORM_DSN', 'host=localhost dbname=cadastre user=web_app password=web_app_pw')
 import hashlib, hmac
@@ -94,7 +94,12 @@ def register(b: RegisterIn):
 def login(b: LoginIn):
     fail = None
     with Tx(User()) as c:
-        a = c.execute('SELECT * FROM app.account WHERE username=%s FOR UPDATE', [b.username]).fetchone()
+        # sign in with the user name, e-mail address, mobile number or identity number
+        ident = b.username.strip(); idf = getattr(app.state, 'identity', None)
+        ph = (idf['norm_phone'](ident) if idf else None) or '-'
+        ih = idf['id_hash'](ident) if idf else '-'
+        a = c.execute('SELECT * FROM app.account WHERE username=%s OR lower(email)=lower(%s) OR phone=%s OR id_hash=%s '
+                      'ORDER BY (username=%s) DESC, user_id LIMIT 1 FOR UPDATE', [ident, ident, ph, ih, ident]).fetchone()
         if a and a['locked_until'] and a['locked_until'] > dt.datetime.now(dt.timezone.utc): fail = (423, 'account temporarily locked after repeated failed logins')
         elif not a or not a['active'] or not bcrypt.checkpw(b.password.encode(), a['password_hash'].encode()):
             # the failure is committed before the error is returned, so the counter survives
@@ -102,7 +107,7 @@ def login(b: LoginIn):
                 n = a['failed_logins'] + 1
                 c.execute("UPDATE app.account SET failed_logins=%s, locked_until=CASE WHEN %s >= 5 THEN now() + interval '15 minutes' END WHERE user_id=%s", [n, n, a['user_id']])
                 audit(c, User(user_id=a['user_id'], username=a['username'], role=a['role']), 'auth.login_failed', 'account', str(a['user_id']), dict(failed=n))
-            fail = (401, 'invalid username or password')
+            fail = (401, 'the sign-in details are not right')
     if fail: raise HTTPException(*fail)
     with Tx(User()) as c:
         c.execute('UPDATE app.account SET failed_logins=0, locked_until=NULL WHERE user_id=%s', [a['user_id']])
@@ -434,6 +439,7 @@ import ext
 ext.install(app, pool, Tx, current_user, need, audit, User)
 national.install(app, pool, Tx, current_user, need, audit, User, geocoder)
 hosted.install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN)
+portal.install(app, pool, Tx, User, audit, hosted.OPEN_SIGNUP)
 
 from a2wsgi import WSGIMiddleware
 from processes import PROCESSES

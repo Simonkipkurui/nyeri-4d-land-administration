@@ -324,7 +324,11 @@ async function loadAdmin() {
     }
     if (state.role === 'admin' && CFG.hosted) {
       const us = await api('/api/admin/users');
-      html += `<h3>Accounts</h3><table><tr><th>User</th><th>Role</th><th>Active</th><th></th></tr>${us.map((x) => `<tr><td>${esc(x.username)}<br><span class="small">${esc(x.display_name)}</span></td>
+      const PROF = { surveyor: 'Licensed surveyor', advocate: 'Advocate', valuer: 'Registered valuer', planner: 'Physical planner', county: 'County land officer' };
+      const pend = us.filter((x) => x.profession_status === 'pending');
+      if (pend.length) html += `<h3>Professional registrations to check (${pend.length})</h3><p class="small">Confirm each number with the professional register before approving.</p><table><tr><th>Applicant</th><th>Profession</th><th></th></tr>${pend.map((x) => `<tr><td>${esc(x.display_name)}<br><span class="small">${esc(x.phone || '')} · ID …${esc(x.id_hint || '')}</span></td>
+        <td>${esc(PROF[x.profession] || x.profession)}<br><span class="small">No. ${esc(x.profession_reg_no || '')}</span></td><td><button data-prof="${x.user_id}" data-dec="approve">Approve</button> <button class="secondary" data-prof="${x.user_id}" data-dec="reject">Reject</button></td></tr>`).join('')}</table>`;
+      html += `<h3>Accounts (${us.length})</h3><table><tr><th>User</th><th>Role</th><th>Active</th><th></th></tr>${us.map((x) => `<tr><td>${esc(x.display_name)}<br><span class="small">${esc(x.username)}${x.self_registered ? ' · self-registered' : ''}${x.phone_verified ? ' · phone confirmed' : ''}${x.profession ? ' · ' + esc(PROF[x.profession] || x.profession) + ' (' + esc(x.profession_status) + ')' : ''}</span></td>
         <td><select data-role="${x.user_id}">${['citizen', 'surveyor', 'registrar', 'admin'].map((r) => `<option${r === x.role ? ' selected' : ''}>${r}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-active="${x.user_id}"${x.active ? ' checked' : ''} aria-label="active"></td><td><button class="secondary" data-reset="${x.user_id}">Reset password</button></td></tr>`).join('')}</table>
         <h3>New account</h3><label>Username <input id="nu_u"></label><label>Full name <input id="nu_n"></label><label>E-mail <input id="nu_e" type="email"></label>
@@ -342,6 +346,7 @@ async function loadAdmin() {
   document.querySelectorAll('[data-role]').forEach((el) => el.onchange = () => post(`/api/admin/users/${el.dataset.role}`, { role: el.value }).then(() => status('Role changed')).catch((err) => { status(err.message); loadAdmin(); }));
   document.querySelectorAll('[data-active]').forEach((el) => el.onchange = () => post(`/api/admin/users/${el.dataset.active}`, { active: el.checked }).then(() => status('Account updated')).catch((err) => { status(err.message); loadAdmin(); }));
   document.querySelectorAll('[data-reset]').forEach((el) => el.onclick = () => { const pw = prompt('New temporary password (10+ characters, letters and digits)'); if (pw) post(`/api/admin/users/${el.dataset.reset}`, { password: pw }).then(() => status('Password reset')).catch((err) => status(err.message)); });
+  document.querySelectorAll('[data-prof]').forEach((el) => el.onclick = () => post(`/api/admin/users/${el.dataset.prof}/profession`, { decision: el.dataset.dec }).then((r) => { status(`Profession ${r.profession_status}`); loadAdmin(); }).catch((err) => status(err.message)));
   const go = $('#nu_go');
   if (go) go.onclick = () => post('/api/admin/users', { username: $('#nu_u').value, display_name: $('#nu_n').value, email: $('#nu_e').value, role: $('#nu_r').value, password: $('#nu_p').value })
     .then((r) => { status(`Account ${r.username} created`); loadAdmin(); }).catch((err) => status(err.message));
@@ -378,7 +383,7 @@ function toSignin() { sessionStorage.clear(); location.replace('/signin?next=' +
 fetch('/api/config').then((r) => r.json()).then((c) => {
   CFG = c;
   if (c.require_login && !state.token) { toSignin(); return; }
-  if (c.hosted) { document.querySelectorAll('[data-i18n="testacc"]').forEach((e) => e.remove()); if (!c.open_signup) { const rb = $('#regbox'); if (rb) rb.remove(); } }
+  if (c.hosted) { document.querySelectorAll('[data-i18n="testacc"]').forEach((e) => e.remove()); const rb = $('#regbox'); if (rb) rb.remove(); }
 }).catch(() => {});
 $('#pwsave').onclick = async () => {
   try {

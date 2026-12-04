@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 HOSTED = os.environ.get('O3_HOSTED') == '1'
 REQUIRE_LOGIN = HOSTED and os.environ.get('O3_REQUIRE_LOGIN', '1') == '1'
-OPEN_SIGNUP = (not HOSTED) or os.environ.get('O3_OPEN_SIGNUP') == '1'
+OPEN_SIGNUP = (not HOSTED) or os.environ.get('O3_OPEN_SIGNUP', '1') == '1'   # self-service accounts with phone verification
 GATEWAY_KEY = os.environ.get('O3_GATEWAY_KEY', '')
 COOKIE = 'o3_session'
 OPEN_PATHS = ('/api/selfcheck', '/signin', '/api/auth/login', '/api/auth/cookie', '/api/auth/logout', '/api/health', '/api/config', '/privacy', '/api/privacy',
@@ -30,13 +30,13 @@ def install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN):
     @app.middleware('http')
     async def gate(request: Request, call_next):
         p = request.url.path
-        if HOSTED and p == '/api/auth/register' and not OPEN_SIGNUP:
-            return harden(JSONResponse({'detail': 'accounts are created by the administrator'}, status_code=403))
+        if HOSTED and p == '/api/auth/register':     # hosted accounts are opened through the verified flow on /signin
+            return harden(JSONResponse({'detail': 'create an account on the sign-in page'}, status_code=403))
         if HOSTED and p in ('/ussd', '/sms/inbound'):
             if not GATEWAY_KEY or not secrets.compare_digest(request.headers.get('x-gateway-key', ''), GATEWAY_KEY):
                 return harden(JSONResponse({'detail': 'gateway key required'}, status_code=401))
             return await call_next(request)
-        if REQUIRE_LOGIN and not (p in OPEN_PATHS or p.startswith('/signin')):
+        if REQUIRE_LOGIN and not (p in OPEN_PATHS or p.startswith(('/signin', '/api/register/', '/api/password/'))):
             auth = request.headers.get('authorization', '')
             tok = auth[7:] if auth.lower().startswith('bearer ') else request.cookies.get(COOKIE, '')
             if not (tok and valid_token(tok)):
@@ -112,36 +112,6 @@ def install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN):
         r = JSONResponse({'ok': True, 'redirect': '/signin' if REQUIRE_LOGIN else None})
         r.delete_cookie(COOKIE, path='/'); return r
 
-    @app.get('/signin', response_class=HTMLResponse)
-    def signin_page(next: str = '/app/'):
-        nxt = next if next.startswith('/') and not next.startswith('//') else '/app/'
-        return HTMLResponse(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · 4D Land Administration</title><link rel="icon" href="/app/icon-192.png"><style>
-body{{margin:0;font:16px/1.45 system-ui,sans-serif;background:#eef2f7;color:#1a1a1a;display:flex;min-height:100vh;align-items:center;justify-content:center}}
-main{{background:#fff;padding:28px 30px;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.12);width:min(360px,90vw)}}
-h1{{font-size:1.25rem;margin:0 0 4px;color:#1f3864}}p{{margin:.2rem 0 1rem;color:#444;font-size:.92rem}}label{{display:block;font-weight:600;margin:.6rem 0 .2rem}}
-input{{width:100%;box-sizing:border-box;font-size:1rem;padding:.55rem;border:1px solid #888;border-radius:4px}}
-button{{margin-top:1rem;width:100%;font-size:1rem;padding:.6rem;background:#1f3864;color:#fff;border:0;border-radius:4px;cursor:pointer}}
-.err{{color:#b3261e;min-height:1.2em;margin-top:.6rem}}small a{{color:#0b4f8a}}</style></head><body><main>
-<h1>4D Land Administration</h1><p>Nyeri · Kisii · Kitale. Research platform: sign in with the account given to you by the administrator.</p>
-<form id="f"><label for="u">Username</label><input id="u" autocomplete="username" required>
-<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
-<button type="submit">Sign in</button><div class="err" id="e" role="alert"></div></form>
-<p><small><a href="/privacy">Privacy notice</a> · <a href="/privacy?lang=sw">Ilani ya faragha</a></small></p></main>
-<script>
-const nxt = {json.dumps(nxt)};
-document.getElementById('f').onsubmit = async (ev) => {{
-  ev.preventDefault(); const e = document.getElementById('e'); e.textContent = '';
-  try {{
-    const r = await fetch('/api/auth/login', {{method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{username: document.getElementById('u').value, password: document.getElementById('p').value}})}});
-    const d = await r.json(); if (!r.ok) throw new Error(d.detail || 'sign-in failed');
-    await fetch('/api/auth/cookie', {{method: 'POST', headers: {{Authorization: 'Bearer ' + d.access_token}}}});
-    try {{ sessionStorage.setItem('tok', d.access_token); sessionStorage.setItem('role', d.role); sessionStorage.setItem('name', d.display_name); }} catch (x) {{}}
-    location.href = nxt;
-  }} catch (x) {{ e.textContent = x.message; }}
-}};
-</script></body></html>""", headers={'Cache-Control': 'no-store'})
-
     # ---------------- account administration ----------------
     class NewUser(BaseModel):
         username: str = Field(pattern=r'^[a-zA-Z0-9_.-]{3,40}$'); display_name: str = Field(min_length=1, max_length=120)
@@ -160,7 +130,9 @@ document.getElementById('f').onsubmit = async (ev) => {{
     @app.get('/api/admin/users')
     def users(u=Depends(need('admin'))):
         with Tx(u) as c:
-            return c.execute('SELECT user_id, username, display_name, email, role, active, created_at FROM app.account ORDER BY user_id').fetchall()
+            return c.execute('''SELECT user_id, username, display_name, email, phone, role, active, created_at, account_type, id_type, id_hint,
+                phone_verified_at IS NOT NULL AS phone_verified, self_registered, profession, profession_reg_no, profession_status
+                FROM app.account ORDER BY (profession_status = 'pending') DESC NULLS LAST, user_id''').fetchall()
 
     @app.post('/api/admin/users', status_code=201)
     def create_user(b: NewUser, u=Depends(need('admin'))):
@@ -182,6 +154,23 @@ document.getElementById('f').onsubmit = async (ev) => {{
             if b.password: c.execute('UPDATE app.account SET password_hash=%s, failed_logins=0, locked_until=NULL WHERE user_id=%s', [strong(b.password), i])
             audit(c, u, 'account.change', 'account', str(i), dict(role=b.role, active=b.active, password_reset=bool(b.password)))
         return dict(user_id=i, ok=True)
+
+    class ProfDecision(BaseModel):
+        decision: str = Field(pattern='^(approve|reject)$')
+
+    PROF_ROLE = {'surveyor': 'surveyor'}      # other professions keep the citizen role with an approved profession
+
+    @app.post('/api/admin/users/{i}/profession')
+    def decide_profession(i: int, b: ProfDecision, u=Depends(need('admin'))):
+        with Tx(u) as c:
+            a = c.execute('SELECT role, profession, profession_status FROM app.account WHERE user_id=%s', [i]).fetchone()
+            if not a or not a['profession']: raise HTTPException(404, 'no profession request for this account')
+            st = 'approved' if b.decision == 'approve' else 'rejected'
+            c.execute('UPDATE app.account SET profession_status=%s WHERE user_id=%s', [st, i])
+            role = PROF_ROLE.get(a['profession']) if st == 'approved' else None
+            if role and a['role'] == 'citizen': c.execute('UPDATE app.account SET role=%s WHERE user_id=%s', [role, i])
+            audit(c, u, 'account.profession', 'account', str(i), dict(profession=a['profession'], decision=st))
+        return dict(user_id=i, profession_status=st, role=role or a['role'])
 
     @app.post('/api/me/password')
     def change_password(b: PwChange, u=Depends(need('citizen'))):

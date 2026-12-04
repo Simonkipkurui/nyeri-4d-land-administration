@@ -8,7 +8,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(B + '/app/'); assert '/signin' in pg.url, pg.url
         await pg.screenshot(path=f'{OUT}/ui23_signin.png'); print('1 redirected to', pg.url)
-        await pg.fill('#u', 'admin'); await pg.fill('#p', PW); await pg.click('button[type=submit]')
+        await pg.fill('#in-id', 'admin'); await pg.fill('#in-pw', PW); await pg.click('#f-in button[type=submit]')
         await pg.wait_for_url('**/app/**', timeout=20000); await pg.wait_for_timeout(4000)
         print('2 signed in ->', pg.url, '| test-accounts text visible:', await pg.locator('text=Test accounts').count())
         await pg.screenshot(path=f'{OUT}/ui24_hosted_map.png')

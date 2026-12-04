@@ -86,6 +86,11 @@ if not loaded:
 with connect(owner_url, autocommit=True) as c:
     g = open(GRANTS).read().replace('web_app', WEB_ROLE)
     c.execute(g)
+    # schema changes made after the release dump, applied in order (each file is idempotent)
+    mig = os.path.join(APP, 'db', 'migrations')
+    for f in sorted(os.listdir(mig)) if os.path.isdir(mig) else []:
+        if f.endswith('.sql'):
+            c.execute(open(os.path.join(mig, f)).read().replace('web_app', WEB_ROLE)); log('applied', f)
     # the hosted service starts without the demonstration accounts; the first administrator is created here
     if not c.execute("SELECT 1 FROM app.account WHERE role='admin' AND active").fetchone():
         user = os.environ.get('O3_ADMIN_USER', 'admin'); pw = os.environ.get('O3_ADMIN_PASSWORD')

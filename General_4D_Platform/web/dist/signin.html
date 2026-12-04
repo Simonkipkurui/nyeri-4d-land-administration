@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in or create an account · 4D Land Administration</title>
+<meta name="description" content="Sign in or create an account to search parcels, follow requests and report boundary problems in Nyeri, Kisii and Kitale.">
+<link rel="icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/signin.css">
+</head>
+<body>
+<a class="skip" href="#panel" data-t="skip">Skip to sign in</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/signin" aria-label="4D Land Administration, home">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M1.5 15h15v-13.5M16.5 15l9 9.5M25.5 24.5H38.5M25.5 24.5v14M16.5 15v23.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="25.5" cy="24.5" r="3" fill="#f2c14e"/></svg>
+      <span><b>4D Land Administration</b><small data-t="brandsub">Nyeri · Kisii · Kitale</small></span>
+    </a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en"><span class="full">English</span><span class="abbr" aria-hidden="true">EN</span></button><button type="button" data-lang="sw" aria-pressed="false" lang="sw"><span class="full">Kiswahili</span><span class="abbr" aria-hidden="true">SW</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="intro-h">
+    <p class="kicker" data-t="kicker">Land information service</p>
+    <h1 id="intro-h" data-t="introh">Check land records for yourself, at any date</h1>
+    <p class="lead" data-t="lead">One account lets you look up parcels by number or KE-UPI, see how a parcel has changed over time, lodge searches and boundary queries, and follow them to completion.</p>
+    <ul class="feats">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b data-t="f1h">Search parcels and places</b><span data-t="f1">By parcel number, registration block, place name or KE-UPI.</span></span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6l8-3 8 3v12l-8 3z"/><path d="M12 3v18M4 6l8 3 8-3"/></svg><span><b data-t="f2h">See parcels through time</b><span data-t="f2">Subdivisions and mergers as they were valid on any date, and as they were recorded.</span></span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span><b data-t="f3h">Lodge and follow requests</b><span data-t="f3">Official searches, map extracts and boundary queries, with status updates by SMS.</span></span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b data-t="f4h">Report a boundary problem</b><span data-t="f4">Draw on the map; a surveyor reviews it and the decision is recorded.</span></span></li>
+    </ul>
+    <div class="need">
+      <h2 data-t="needh">To create an account you need</h2>
+      <ul>
+        <li data-t="need1">your national ID, alien ID or business registration number</li>
+        <li data-t="need2">a mobile phone that can receive SMS</li>
+        <li data-t="need3">an e-mail address</li>
+      </ul>
+    </div>
+    <p class="research" data-t="research">Research platform for land administration in Kenya. It is not the official land register, and its results are not legal evidence of ownership.</p>
+  </section>
+
+  <section class="panel" id="panel" aria-label="Sign in or create an account">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-in" aria-selected="true" aria-controls="v-in" data-t="tabin">Sign in</button>
+      <button role="tab" id="t-up" aria-selected="false" aria-controls="v-up" data-t="tabup">Create an account</button>
+    </div>
+
+    <!-- sign in -->
+    <div id="v-in" role="tabpanel" aria-labelledby="t-in" class="view">
+      <h2 class="vh" data-t="inh">Sign in</h2>
+      <div class="summary" hidden tabindex="-1" role="alert"><h3 data-t="problem">There is a problem</h3><ul></ul></div>
+      <form id="f-in" novalidate>
+        <div class="field"><label for="in-id" data-t="inid">ID number, mobile number or e-mail</label>
+          <input id="in-id" name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" required><p class="err" id="in-id-e"></p></div>
+        <div class="field"><label for="in-pw" data-t="pw">Password</label>
+          <div class="pw"><input id="in-pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="show" aria-controls="in-pw" data-t="show">Show</button></div><p class="err" id="in-pw-e"></p></div>
+        <button class="btn" type="submit" data-t="inbtn">Sign in</button>
+      </form>
+      <p class="aux"><a href="#forgot" id="go-forgot" data-t="forgot">Forgot your password?</a></p>
+      <p class="aux muted" id="noacct"><span data-t="noacct">New here?</span> <a href="#create" id="go-up" data-t="creatl">Create an account</a></p>
+    </div>
+
+    <!-- create an account -->
+    <div id="v-up" role="tabpanel" aria-labelledby="t-up" class="view" hidden>
+      <h2 class="vh" data-t="uph">Create an account</h2>
+      <ol class="steps" aria-label="Progress">
+        <li data-step="1" data-t="s1">Account type</li><li data-step="2" data-t="s2">Your details</li><li data-step="3" data-t="s3">Confirm phone</li><li data-step="4" data-t="s4">Password</li>
+      </ol>
+      <div class="summary" hidden tabindex="-1" role="alert"><h3 data-t="problem">There is a problem</h3><ul></ul></div>
+
+      <form id="f1" class="step" data-step="1" novalidate>
+        <fieldset><legend data-t="whoh">Who is the account for?</legend>
+          <label class="opt"><input type="radio" name="account_type" value="individual" checked><span><b data-t="o1">A Kenyan citizen</b><small data-t="o1h">Use your national ID card number.</small></span></label>
+          <label class="opt"><input type="radio" name="account_type" value="resident"><span><b data-t="o2">A foreign resident</b><small data-t="o2h">Use the number on your alien or foreign certificate.</small></span></label>
+          <label class="opt"><input type="radio" name="account_type" value="organisation"><span><b data-t="o3">An organisation</b><small data-t="o3h">A company, firm, society or county office, using its registration number.</small></span></label>
+        </fieldset>
+        <button class="btn" type="submit" data-t="cont">Continue</button>
+      </form>
+
+      <form id="f2" class="step" data-step="2" novalidate hidden>
+        <div class="field org"><label for="org_name" data-t="orgn">Registered name of the organisation</label><input id="org_name" name="org_name" autocomplete="organization"><p class="err"></p></div>
+        <div class="field"><label for="id_number" id="id-label" data-t="idn">National ID number</label><p class="hint" id="id-hint" data-t="idnh">The number on the front of your ID card, without spaces.</p>
+          <input id="id_number" name="id_number" inputmode="numeric" autocomplete="off" spellcheck="false" class="w12"><p class="err"></p></div>
+        <div class="two">
+          <div class="field"><label for="first_name" id="fn-label" data-t="fn">First name</label><input id="first_name" name="first_name" autocomplete="given-name"><p class="err"></p></div>
+          <div class="field person"><label for="last_name" data-t="ln">Last name</label><input id="last_name" name="last_name" autocomplete="family-name"><p class="err"></p></div>
+        </div>
+        <p class="hint person" data-t="asid">As written on your ID.</p>
+        <div class="field person"><label for="birth_year" data-t="by">Year of birth</label><p class="hint" data-t="byh">For example, 1988. You must be 18 or older.</p>
+          <input id="birth_year" name="birth_year" inputmode="numeric" maxlength="4" class="w4" autocomplete="bday-year"><p class="err"></p></div>
+        <div class="field"><label for="phone" data-t="ph">Mobile number</label><p class="hint" data-t="phh">We will send a 6-digit code to this number. For example, 0712 345 678.</p>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" class="w12"><p class="err"></p></div>
+        <div class="field"><label for="email" data-t="em">E-mail address</label><p class="hint" data-t="emh">For receipts and notices about your requests.</p>
+          <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="none"><p class="err"></p></div>
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="row"><button class="btn" type="submit" data-t="sendcode">Send code</button><button class="link back" type="button" data-t="back">Back</button></div>
+      </form>
+
+      <form id="f3" class="step" data-step="3" novalidate hidden>
+        <p class="lead2"><span data-t="sent">We sent a 6-digit code to</span> <b id="masked"></b>. <span data-t="valid">It is valid for 10 minutes.</span></p>
+        <div class="testcode" id="testcode" hidden><b data-t="testh">Test mode</b> <span data-t="testp">No SMS gateway is connected to this research platform, so the code is shown here:</span> <code id="tc"></code></div>
+        <div class="field"><label for="code" data-t="code">Code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="w6 code"><p class="err"></p></div>
+        <div class="row"><button class="btn" type="submit" data-t="confirm">Confirm</button><button class="link" type="button" id="resend" data-t="resend">Send a new code</button></div>
+        <p class="aux muted"><a href="#" id="wrongnum" data-t="wrongnum">Change the mobile number</a></p>
+      </form>
+
+      <form id="f4" class="step" data-step="4" novalidate hidden>
+        <div class="field"><label for="password" data-t="newpw">Create a password</label>
+          <div class="pw"><input id="password" name="password" type="password" autocomplete="new-password"><button type="button" class="show" aria-controls="password" data-t="show">Show</button></div>
+          <ul class="rules" aria-live="polite"><li data-rule="len" data-t="r1">At least 10 characters</li><li data-rule="mix" data-t="r2">Letters and at least one number</li></ul><p class="err"></p></div>
+        <div class="field"><label for="password2" data-t="pw2">Type the password again</label><input id="password2" name="password2" type="password" autocomplete="new-password"><p class="err"></p></div>
+        <details class="prof"><summary data-t="profq">I am a land professional</summary>
+          <p class="hint" data-t="profh">Professional access is given after an administrator checks your registration. Until then you can use the account as a member of the public.</p>
+          <div class="field"><label for="profession" data-t="prof">Profession</label>
+            <select id="profession" name="profession"><option value="" data-t="none">Choose a profession</option><option value="surveyor" data-t="p1">Licensed surveyor</option><option value="advocate" data-t="p2">Advocate of the High Court</option><option value="valuer" data-t="p3">Registered valuer</option><option value="planner" data-t="p4">Registered physical planner</option><option value="county" data-t="p5">County land officer</option></select><p class="err"></p></div>
+          <div class="field"><label for="profession_reg_no" data-t="regno">Practising or registration number</label><input id="profession_reg_no" name="profession_reg_no" class="w12"><p class="err"></p></div>
+        </details>
+        <div class="field"><label class="check"><input type="checkbox" id="consent" name="consent"><span><span data-t="consent">I have read the</span> <a href="/privacy" target="_blank" rel="noopener" data-t="pn">privacy notice</a> <span data-t="consent2">and agree that my details are used to run my account, as the Data Protection Act, 2019 allows.</span></span></label><p class="err"></p></div>
+        <div class="row"><button class="btn" type="submit" data-t="create">Create account</button></div>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 24.5l7 7 13-14"/></svg>
+        <h3 data-t="doneh">Your account is ready</h3>
+        <p data-t="donep">Sign in at any time with your ID number, mobile number or e-mail address and your password.</p>
+        <p id="profnote" hidden data-t="profnote">Your professional registration has been sent to an administrator for checking.</p>
+        <button class="btn" type="button" id="enter" data-t="enter">Continue to the platform</button>
+      </div>
+    </div>
+
+    <!-- forgotten password -->
+    <div id="v-fg" class="view" hidden>
+      <h2 class="vh" data-t="fgh">Reset your password</h2>
+      <div class="summary" hidden tabindex="-1" role="alert"><h3 data-t="problem">There is a problem</h3><ul></ul></div>
+      <form id="g1" novalidate>
+        <p class="hint" data-t="fgp">Enter the ID number, mobile number or e-mail of your account. If we find it, we will send a code to the mobile number on the account.</p>
+        <div class="field"><label for="fg-id" data-t="inid">ID number, mobile number or e-mail</label><input id="fg-id" name="identifier" autocapitalize="none" spellcheck="false"><p class="err"></p></div>
+        <div class="row"><button class="btn" type="submit" data-t="sendcode">Send code</button><button class="link" type="button" id="fg-back" data-t="backin">Back to sign in</button></div>
+      </form>
+      <form id="g2" novalidate hidden>
+        <p class="lead2" id="fg-sent"></p>
+        <div class="testcode" id="fg-test" hidden><b data-t="testh">Test mode</b> <span data-t="testp">No SMS gateway is connected to this research platform, so the code is shown here:</span> <code id="fg-tc"></code></div>
+        <div class="field"><label for="fg-code" data-t="code">Code</label><input id="fg-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="w6 code"><p class="err"></p></div>
+        <div class="field"><label for="fg-pw" data-t="newpw2">New password</label><div class="pw"><input id="fg-pw" name="new_password" type="password" autocomplete="new-password"><button type="button" class="show" aria-controls="fg-pw" data-t="show">Show</button></div><p class="hint" data-t="pwrule">At least 10 characters, with letters and at least one number.</p><p class="err"></p></div>
+        <button class="btn" type="submit" data-t="setpw">Set new password</button>
+      </form>
+      <div class="done" id="fg-done" hidden tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 24.5l7 7 13-14"/></svg>
+        <h3 data-t="fgdone">Your password has been changed</h3><button class="btn" type="button" id="fg-signin" data-t="backin">Back to sign in</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <nav aria-label="Footer"><a href="/privacy" data-t="pnl">Privacy notice</a><a href="/privacy?lang=sw">Ilani ya faragha</a><a href="#help" id="helpl" data-t="help">Help</a></nav>
+    <p data-t="foot">4D cadastre and gazetteer research platform for Nyeri, Kisii and Kitale municipalities.</p>
+  </div>
+  <div class="help" id="help" hidden>
+    <h2 data-t="helph">Help with your account</h2>
+    <dl>
+      <dt data-t="h1q">I did not get the code</dt><dd data-t="h1a">Check that the mobile number is right and that the phone has signal, then choose “Send a new code”. Up to three codes can be sent for one request.</dd>
+      <dt data-t="h2q">My account is locked</dt><dd data-t="h2a">After five wrong passwords the account is locked for 15 minutes. Wait, or reset your password.</dd>
+      <dt data-t="h3q">Someone already registered my ID number</dt><dd data-t="h3a">Reset the password with the mobile number on that account. If that is not your number, contact the platform administrator.</dd>
+    </dl>
+  </div>
+</footer>
+<script>window.O3 = { openSignup: __OPEN_SIGNUP__, testMode: __TEST_MODE__ };</script>
+<script src="/signin.js" defer></script>
+</body>
+</html>
