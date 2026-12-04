@@ -14,6 +14,7 @@ RUN grep -rl '/home/claude/o3/platform' ogc wps | xargs -r sed -i 's|/home/claud
  && mkdir -p wps/out && chmod +x deploy/start.sh \
  && useradd --system --home /app o3 && chown -R o3 /app/ogc /app/wps
 USER o3
-ENV O3_HOSTED=1 WEB_CONCURRENCY=2
+# trusted roots for verified TLS to the database (sslmode=verify-full in managed PostgreSQL URLs)
+ENV O3_HOSTED=1 WEB_CONCURRENCY=2 PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
 EXPOSE 8000
 CMD ["/app/deploy/start.sh"]

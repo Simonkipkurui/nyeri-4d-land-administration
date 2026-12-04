@@ -10,6 +10,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); APP = os.path.dirname(HERE)
 DUMP = os.path.join(APP, 'db', 'o3_release.dump'); GRANTS = os.path.join(APP, 'db', 'grants.sql')
 WEB_ROLE = os.environ.get('O3_WEB_ROLE', 'o3_web_app')
 log = lambda *a: print('[bootstrap]', *a, flush=True)
+# verified TLS (sslmode=verify-full) needs trusted roots; use the system bundle unless one is configured
+for _ca in ('/etc/ssl/certs/ca-certificates.crt', '/etc/pki/tls/certs/ca-bundle.crt'):
+    if os.path.exists(_ca): os.environ.setdefault('PGSSLROOTCERT', _ca); break
 
 src = os.environ.get('O3_DATABASE_URL') or os.environ.get('DATABASE_URL')
 if not src: sys.exit('[bootstrap] set O3_DATABASE_URL (or DATABASE_URL) to a PostgreSQL/PostGIS connection URL')
