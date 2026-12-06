@@ -641,3 +641,21 @@ def install(app, pool, Tx, current_user, need, audit, User):
                 p['unit_register'] = c.execute("""SELECT unit_no, title_no, unit_factor, floor_area_m2::float AS floor_area_m2, unit_use AS use, levels, parts
                                                   FROM cadastre.sectional_unit_register WHERE sp_id = %s ORDER BY unit_no""", [p.pop('sp_id')]).fetchall()
         return dict(feature_id=fid, plans=plans, note=REG_NOTE)
+
+    @app.get('/api/units3d')
+    def units3d_bbox(bbox: str, u=Depends(need('citizen'))):
+        """Sectional units in a map view: approved plans for everyone, lodged ones too for surveyors and registrars."""
+        try: w, s_, e, n = [float(x) for x in bbox.split(',')]
+        except ValueError: raise HTTPException(422, 'bbox must be west,south,east,north')
+        staff = RANK[u.role] >= RANK['surveyor']
+        with Tx(u) as c:
+            rows = c.execute("""SELECT l.lodgement_id, l.ref, l.status, l.height_datum, l.parents[1] parent FROM cadastre.plan_lodgement l
+                                WHERE l.plan_type = 'sectional' AND l.status = ANY(%s) AND EXISTS (SELECT 1 FROM cadastre.plan_parcel p WHERE p.lodgement_id = l.lodgement_id
+                                  AND p.g && ST_MakeEnvelope(%s, %s, %s, %s, 4326)) ORDER BY l.created DESC LIMIT 30""",
+                             [['approved', 'lodged', 'under_examination'] if staff else ['approved'], w, s_, e, n]).fetchall()
+            # the latest plan per parcel only, so that superseded plans do not stack on top of each other
+            seen, plans = set(), []
+            for r in rows:
+                if r['parent'] in seen: continue
+                seen.add(r['parent']); r['units'] = unit_features(c, r['lodgement_id']); plans.append(r)
+        return dict(plans=plans, note='Heights are metres above each plan\'s height datum; terrain is not modelled. An approved plan is not a registered sectional title.')

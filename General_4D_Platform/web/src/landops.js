@@ -4,6 +4,8 @@ import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
 import { Style, Stroke, Fill, Text } from 'ol/style.js';
 import { open3d } from './view3d.js';
+import { bbox as bboxStrategy } from 'ol/loadingstrategy.js';
+import { transformExtent, toLonLat } from 'ol/proj.js';
 
 let C = null;
 const $ = (s) => document.querySelector(s);
@@ -37,7 +39,8 @@ const STR = {
     datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
     note3d: 'Terrain is not modelled. A plan shown here is not a registered sectional title.', zcol: 'Floor–ceiling m',
     checkfor: 'Check a plan for this parcel (3D)', checkhead: 'Check a survey or sectional plan', checknote: 'Anyone signed in can check a plan against the 4D cadastre and see it in 3D. Only a licensed surveyor can lodge a plan, and only a registrar can approve or register one.',
-    bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
+    bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', bldlayer: 'Buildings (OpenStreetMap, by storeys)', map3dtip: 'Show this part of the map in 3D with its buildings', map3dtitle: 'Buildings in 3D',
+    nobld: 'No buildings are loaded here yet; they are loaded from OpenStreetMap automatically, so try again in a few minutes.', alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
     footprint: 'footprint', draft: 'Draft a sectional plan from this building', draftloaded: 'Draft sectional plan from {b} loaded ({l} storey(s), one unit per storey). Divide the floors into units, add the common property and the uses, and replace assumed heights with measured ones before lodging.',
     osmnote: 'Building footprints © OpenStreetMap contributors (ODbL). Heights are drawn as tagged; untagged buildings are drawn 3 m high (assumed).', showbld: 'Buildings',
     reghead: 'Sectional plan register', regunits: 'Unit registers', title: 'Title', uf: 'Unit factor', use: 'Use', countydue: 'county to be notified by {d}', countydone: 'county notified on {d}',
@@ -65,7 +68,8 @@ const STR = {
     datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
     note3d: 'Mwinuko wa ardhi hauonyeshwi. Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', zcol: 'Sakafu–dari m',
     checkfor: 'Kagua ramani ya kipande hiki (3D)', checkhead: 'Kagua ramani ya upimaji au ya sehemu za jengo', checknote: 'Yeyote aliyeingia anaweza kukagua ramani dhidi ya kadastra ya 4D na kuiona kwa 3D. Mpima mwenye leseni pekee ndiye anaweza kuwasilisha ramani, na msajili pekee ndiye anaweza kuidhinisha au kuisajili.',
-    bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
+    bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', bldlayer: 'Majengo (OpenStreetMap, kwa ghorofa)', map3dtip: 'Onyesha sehemu hii ya ramani kwa 3D pamoja na majengo yake', map3dtitle: 'Majengo kwa 3D',
+    nobld: 'Bado hakuna majengo yaliyopakiwa hapa; yanapakiwa kutoka OpenStreetMap yenyewe, jaribu tena baada ya dakika chache.', alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
     footprint: 'eneo la msingi', draft: 'Andaa rasimu ya ramani ya sehemu kutoka jengo hili', draftloaded: 'Rasimu ya ramani ya sehemu kutoka {b} imepakiwa (ghorofa {l}, sehemu moja kwa kila ghorofa). Gawanya ghorofa kuwa sehemu, ongeza mali ya pamoja na matumizi, na weka vipimo halisi vya urefu kabla ya kuwasilisha.',
     osmnote: 'Majengo © wachangiaji wa OpenStreetMap (ODbL). Kimo kinachorwa kama kilivyowekwa; majengo yasiyo na kimo yanachorwa mita 3 (makadirio).', showbld: 'Majengo',
     reghead: 'Rejista ya ramani za sehemu', regunits: 'Rejista za sehemu', title: 'Hatimiliki', uf: 'Kipimo cha sehemu', use: 'Matumizi', countydue: 'kaunti ijulishwe kabla ya {d}', countydone: 'kaunti ilijulishwa tarehe {d}',
@@ -82,6 +86,42 @@ const planLayer = new VectorLayer({
   style: (f) => new Style({ stroke: new Stroke({ color: '#d95f02', width: 2.5, lineDash: [8, 5] }), fill: new Fill({ color: 'rgba(217,95,2,0.12)' }),
     text: new Text({ text: String(f.get('label') ?? ''), font: '600 12px system-ui, sans-serif', fill: new Fill({ color: '#7a3300' }), stroke: new Stroke({ color: '#fff', width: 3 }) }) }),
 });
+// ---------------- buildings layer on the map (OpenStreetMap footprints, coloured by storeys) ----------------
+const STOREY_COL = (n) => (n == null ? 'rgba(120,144,156,0.35)' : n <= 1 ? 'rgba(255,224,178,0.8)' : n <= 3 ? 'rgba(255,183,77,0.85)' : n <= 6 ? 'rgba(245,124,0,0.85)' : 'rgba(191,54,12,0.9)');
+const bldStyleCache = {};
+const bldStyle = (f) => {
+  const n = f.get('levels') ?? (f.get('height_m') != null ? Math.max(1, Math.round(f.get('height_m') / 3)) : null);
+  const k = String(n); if (!bldStyleCache[k]) bldStyleCache[k] = new Style({ fill: new Fill({ color: STOREY_COL(n) }), stroke: new Stroke({ color: 'rgba(55,71,79,0.8)', width: 0.8 }) });
+  return bldStyleCache[k];
+};
+const bldSrc = new VectorSource({ strategy: bboxStrategy, loader: async (extent, res, proj, ok, fail) => {
+  try {
+    if (!C || !C.state.token || res > 4) { ok([]); return; }           // only signed-in users, and only from about zoom 15
+    const bb = transformExtent(extent, proj, 'EPSG:4326').map((x) => x.toFixed(6)).join(',');
+    const d = await C.api('/api/buildings?' + new URLSearchParams({ bbox: bb, limit: 4000 }));
+    const fs = C.gj.readFeatures(d); bldSrc.addFeatures(fs); ok(fs);
+  } catch (e) { bldSrc.removeLoadedExtent(extent); fail(); }
+} });
+const bldLayer = new VectorLayer({ source: bldSrc, style: bldStyle, maxResolution: 4, visible: true, properties: { title: 'Buildings (OpenStreetMap, by storeys)', group: 'over' } });
+
+async function map3d() {
+  const map = C.map, view = map.getView();
+  let ext = transformExtent(view.calculateExtent(map.getSize()), view.getProjection(), 'EPSG:4326');
+  const [lon, lat] = toLonLat(view.getCenter());
+  const half = 0.006;                                                   // at most about 1.3 km across, so that the 3D view stays quick
+  ext = [Math.max(ext[0], lon - half), Math.max(ext[1], lat - half), Math.min(ext[2], lon + half), Math.min(ext[3], lat + half)];
+  const bb = ext.map((x) => x.toFixed(6)).join(',');
+  let blds = null; const units = { type: 'FeatureCollection', features: [] };
+  try { blds = await C.api('/api/buildings?' + new URLSearchParams({ bbox: bb, limit: 3000 })); } catch (e) { C.status(e.message); }
+  try { const u = await C.api('/api/units3d?' + new URLSearchParams({ bbox: bb })); u.plans.forEach((p) => p.units.features.forEach((f) => { f.properties.plan = p.ref; units.features.push(f); })); } catch { /* none */ }
+  if ((!blds || !blds.features.length) && !units.features.length) C.status(s('nobld'));
+  const sel = C.state.selected && C.state.selected.class === 'parcel' ? C.state.selected : null;
+  const imagery = { layers: C.L.s2early.getSource().getParams().LAYERS, overlay: { layers: 'parcels', params: { town: $('#town').value, valid: $('#valid').value, known: $('#known').value } } };
+  const range = Math.min(900, Math.max(220, (ext[2] - ext[0]) * 111320 * 0.5));
+  return open3d({ host: $('#map'), title: s('map3dtitle') + (sel ? ' · ' + sel.feature_id : ''), units, parcel: sel && sel.geometry, datum: 'ground', buildings: blds,
+    imagery, view: { lon, lat, range }, colourBuildings: true, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
+}
+
 function showPlan(fc) {
   planSrc.clear(); if (!fc || !fc.features || !fc.features.length) return;
   planSrc.addFeatures(C.gj.readFeatures(fc)); planLayer.setVisible(true); C.layerPanel();
@@ -323,9 +363,14 @@ async function reviewSections(el) {
 
 export function install(ctx) {
   C = ctx;
+  C.map.getLayers().insertAt(C.map.getLayers().getLength() - 2, bldLayer);
+  Object.assign(C.L, { buildings: bldLayer });
+  const b3 = document.createElement('button'); b3.id = 'map3d'; b3.type = 'button'; b3.textContent = '🧊 3D'; b3.title = 'Show this part of the map in 3D with its buildings';
+  b3.onclick = () => { if (!C.state.token) { C.status('Sign in to see buildings in 3D.'); return; } map3d(); };
+  $('#map').appendChild(b3);
   Object.assign(C.L, { plans: planLayer });
   C.map.getLayers().insertAt(C.map.getLayers().getLength() - 1, planLayer);
   C.extraReview = reviewSections;
-  planLayer.set('title', s('plantitle'));
+  planLayer.set('title', s('plantitle')); bldLayer.set('title', s('bldlayer'));
 }
-export function onLang() { if (C) { planLayer.set('title', s('plantitle')); if (lastReview && $('#plansbox')) reviewSections(lastReview); } }
+export function onLang() { if (C) { planLayer.set('title', s('plantitle')); bldLayer.set('title', s('bldlayer')); $('#map3d').title = s('map3dtip'); if (lastReview && $('#plansbox')) reviewSections(lastReview); } }
