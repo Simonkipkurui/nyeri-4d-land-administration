@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4D Cadastral Test Platform · Nyeri, Kisii, Kitale</title>
+<title>4D Land Administration · Nyeri, Kisii, Kitale</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3864">
@@ -13,14 +13,15 @@
 <body>
 <a class="skip" href="#q" data-i18n="skip">Skip to search</a>
 <header>
-  <div class="brand"><h1 data-i18n="title">4D Cadastral Test Platform</h1><span>Nyeri · Kisii · Kitale</span></div>
-  <div class="controls">
-    <label><span data-i18n="town">Town</span> <select id="town"><option>Nyeri</option><option>Kisii</option><option>Kitale</option></select></label>
-    <label><span data-i18n="valid">Valid on</span> <input id="valid" type="date" value="2026-12-03"></label>
-    <label><span data-i18n="known">As recorded on</span> <input id="known" type="date" value="2026-12-03"></label>
+  <div class="brand"><h1 data-i18n="title">4D Land Administration</h1><span>Nyeri · Kisii · Kitale</span></div>
+  <div class="controls" id="controls">
+    <label class="keep"><span data-i18n="town">Town</span> <select id="town"><option>Nyeri</option><option>Kisii</option><option>Kitale</option></select></label>
+    <button type="button" id="timebtn" class="keep" aria-controls="controls" aria-expanded="false"><span data-i18n="timebtn">Dates</span> <span id="timesum"></span></button>
+    <label data-i18n-title="validtip" title="The date on which parcels were legally in force (valid time)"><span data-i18n="valid">Valid on</span> <input id="valid" type="date"></label>
+    <label data-i18n-title="knowntip" title="What the register had recorded by this date (recorded time)"><span data-i18n="known">As recorded on</span> <input id="known" type="date"></label>
     <label class="sr" for="year" data-i18n="year">Year</label>
-    <input id="year" type="range" min="1970" max="2026" value="2026" data-i18n-title="yeartip" title="Move through time">
-    <span id="yearlabel" aria-hidden="true">2026</span><button id="play" data-i18n-title="play" title="Play the years" aria-label="Play the years">▶</button>
+    <input id="year" type="range" min="1970" data-i18n-title="yeartip" title="Move through time">
+    <span id="yearlabel" aria-hidden="true"></span><button id="play" data-i18n-title="play" title="Play the years" aria-label="Play the years">▶</button>
     <label data-i18n-title="cmptip" title="Show parcels created and retired between this date and the valid date"><span data-i18n="cmp">Changes since</span> <input id="cmp" type="date"></label>
     <label class="small" data-i18n-title="savertip" title="Load parcels as compact vector tiles instead of map images"><input id="saver" type="checkbox"> <span data-i18n="saver">Data saver</span></label>
   </div>

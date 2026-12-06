@@ -13,8 +13,8 @@ button.secondary { background: #fff; color: var(--accent); }
 header button { background: #fff; color: #17324a; border-color: #fff; }
 main { display: flex; height: calc(100% - 76px); }
 aside { width: 380px; border-right: 1px solid var(--line); display: flex; flex-direction: column; background: #fff; }
-nav { display: flex; border-bottom: 1px solid var(--line); }
-nav button { flex: 1; border: 0; border-radius: 0; background: #fff; color: var(--muted); padding: 9px 4px; border-bottom: 3px solid transparent; }
+nav { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+nav button { flex: 1 1 auto; border: 0; border-radius: 0; background: #fff; color: var(--muted); padding: 9px 3px; border-bottom: 3px solid transparent; }
 nav button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .tab { display: none; padding: 12px; overflow: auto; flex: 1; }
 .tab.on { display: block; }
@@ -40,8 +40,8 @@ th { background: var(--bg); font-weight: 600; }
 .pill.rejected, .pill.failed { background: #fbe9e7; color: var(--bad); }
 .crumbs { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 #map { flex: 1; position: relative; background: #eef1f3; }
-#layers { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 250px; }
-#layersbtn { display: none; position: absolute; top: 10px; right: 10px; z-index: 3; font-size: 13px; font-weight: 600; padding: 6px 12px; background: #fff; color: #1f3864; border: 1px solid var(--line); border-radius: 6px; }
+#layers { display: none; position: absolute; top: 48px; right: 10px; z-index: 2; max-height: calc(100% - 140px); overflow: auto; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 250px; }
+#layersbtn { display: block; position: absolute; top: 10px; right: 10px; z-index: 3; font-size: 13px; font-weight: 600; padding: 6px 12px; background: #fff; color: #1f3864; border: 1px solid var(--line); border-radius: 6px; }
 #layers b { display: block; margin: 4px 0 2px; }
 #layers label { display: block; white-space: nowrap; }
 #legend { position: absolute; bottom: 64px; right: 10px; z-index: 2; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 6px; max-height: 38%; overflow: auto; }
@@ -57,7 +57,7 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; }
 header .controls label { white-space: nowrap; }
 #play { padding: 2px 8px; min-width: 28px; min-height: 26px; background: #fff; color: #17324a; border-color: #fff; }
 #bell { padding: 3px 8px; }
-nav button { font-size: 13px; }
+nav button { font-size: 12.5px; }
 
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 4px; z-index: 10; background: #fff; color: #000; padding: 6px 10px; }
@@ -75,11 +75,21 @@ dialog label.small input { width: auto; }
   main { flex-direction: column-reverse; height: auto; }
   aside { width: 100%; }
   #map { height: 55vh; flex: none; }
-  #layersbtn { display: block; }
-  #layers { display: none; top: 48px; max-width: 220px; max-height: 60%; overflow: auto; font-size: 12px; padding: 6px 8px; }
-  #layers.open { display: block; }
+  #layers { max-width: 220px; max-height: 60%; font-size: 12px; padding: 6px 8px; }
+  /* the date controls fold behind the Dates button; the town stays visible */
+  header .controls #timebtn { display: inline-block; }
+  header .controls > :not(.keep) { display: none; }
+  header .controls.open > :not(.keep):not(.sr) { display: inline-flex; align-items: center; }
+  header .controls.open { padding-bottom: 4px; }
+  header .brand span { display: none; }
   #legend { display: none; }
 }
 header label.small, header .small { color: #fff; }
 .ol-zoom button, .ol-rotate button { width: 28px !important; height: 28px !important; font-size: 18px !important; }
 #admin table select{min-width:7rem}
+
+#layers.open { display: block; }
+#timebtn { display: none; padding: 2px 8px; font-size: 13px; }
+#timesum { font-weight: 600; }
+.notice { margin: 6px 0 10px; padding: 8px 10px; border-left: 4px solid var(--warn); background: #fff6e8; font-size: 13px; }
+.notice button { display: block; margin-top: 6px; }

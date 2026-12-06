@@ -33,7 +33,10 @@ async function api(path, opts = {}) {
 }
 // ---------------- language: English and Kiswahili (Constitution of Kenya, Art. 7) ----------------
 const T = {
-  en: { skip: 'Skip to search', title: '4D Cadastral Test Platform', town: 'Town', valid: 'Valid on', known: 'As recorded on', year: 'Year', yeartip: 'Move through time', play: 'Play the years',
+  en: { skip: 'Skip to search', title: '4D Land Administration', town: 'Town', timebtn: 'Dates',
+    validtip: 'The date on which parcels were legally in force (valid time)', knowntip: 'What the register had recorded by this date (recorded time)',
+    notinforce: 'Not in force on {date}. In force {from} – {to}.', showon: 'Show the map on {date}',
+    b_osm: 'OpenStreetMap (online)', b_s2a: 'Sentinel-2, early 2020', b_s2b: 'Sentinel-2, early 2025', b_ortho: 'Orthophoto (undated)', valid: 'Valid on', known: 'As recorded on', year: 'Year', yeartip: 'Move through time', play: 'Play the years',
     cmp: 'Changes since', cmptip: 'Show parcels created and retired between this date and the valid date', saver: 'Data saver', savertip: 'Load parcels as compact vector tiles instead of map images',
     lite: 'Light version', notes: 'Notifications', signin: 'Sign in', signout: 'Sign out', tabs: 'Panels', t_search: 'Search', t_info: 'Parcel', t_req: 'Requests', t_fb: 'Feedback', t_hist: 'History', t_admin: 'Admin',
     qph: "Place, block, parcel or UPI, e.g. Gatua 463, Kisii Block III 242, Ruring'u", usedate: 'Use the valid date',
@@ -48,7 +51,10 @@ const T = {
     public: 'Public visitor', cls: 'Class', status: 'Status', validr: 'Valid', source: 'Source', ward: 'Ward', names: 'Names', mentions: 'Register mentions', upi: 'UPI',
     versions: 'Versions (valid time × recorded time)', kind: 'Kind', recorded: 'Recorded', events: 'Register events', noevents: 'No amendment recorded', watch: 'Watch this',
     watching: 'Watching', lpf: 'Linked Places record (JSON-LD)', sms: 'SMS alerts: send WATCH {upi}', pc: 'Parents → children', pwhead: 'Change password', pwold: 'Current password', pwnew: 'New password', pwdone: 'Password changed', present: 'present', notrec: 'start not recorded', base: 'Base', layers: 'Layers' },
-  sw: { skip: 'Ruka hadi utafutaji', title: 'Jukwaa la Majaribio la Kadastra ya 4D', town: 'Mji', valid: 'Halali tarehe', known: 'Kama ilivyorekodiwa tarehe', year: 'Mwaka', yeartip: 'Songa kupitia wakati',
+  sw: { skip: 'Ruka hadi utafutaji', title: 'Usimamizi wa Ardhi wa 4D', town: 'Mji', timebtn: 'Tarehe',
+    validtip: 'Tarehe ambayo vipande vilikuwa halali kisheria (muda halali)', knowntip: 'Kile ambacho rejista ilikuwa imerekodi kufikia tarehe hii (muda wa kurekodi)',
+    notinforce: 'Hakikuwa halali tarehe {date}. Kilikuwa halali {from} – {to}.', showon: 'Onyesha ramani ya tarehe {date}',
+    b_osm: 'OpenStreetMap (mtandaoni)', b_s2a: 'Sentinel-2, mapema 2020', b_s2b: 'Sentinel-2, mapema 2025', b_ortho: 'Picha ya angani (tarehe haijulikani)', valid: 'Halali tarehe', known: 'Kama ilivyorekodiwa tarehe', year: 'Mwaka', yeartip: 'Songa kupitia wakati',
     play: 'Cheza miaka', cmp: 'Mabadiliko tangu', cmptip: 'Onyesha vipande vilivyoundwa na kufutwa kati ya tarehe hii na tarehe halali', saver: 'Okoa data',
     savertip: 'Pakia vipande kama vigae vidogo vya vekta badala ya picha za ramani', lite: 'Toleo jepesi', notes: 'Arifa', signin: 'Ingia', signout: 'Toka', tabs: 'Paneli',
     t_search: 'Tafuta', t_info: 'Kipande', t_req: 'Maombi', t_fb: 'Maoni', t_hist: 'Historia', t_admin: 'Usimamizi',
@@ -78,10 +84,19 @@ function applyLang() {
   const other = LANG === 'en' ? 'sw' : 'en';
   $('#langbtn').textContent = other === 'sw' ? 'Kiswahili' : 'English'; $('#langbtn').lang = other;
   $('#litelink').href = `/lite?lang=${LANG}`; $('#privlink').href = `/privacy?lang=${LANG}`;
+  document.title = t('title') + ' · Nyeri, Kisii, Kitale';
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const status = (t) => { $('#status').textContent = t; };
+
+// ---------------- dates: the map opens on today's date, not on a fixed release date ----------------
+const pad = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const TODAY = isoDay(new Date()), YMAX = +TODAY.slice(0, 4);
+const dayBefore = (s) => { const d = new Date(s.slice(0, 10) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+$('#valid').value = TODAY; $('#known').value = TODAY;
+$('#year').max = YMAX; $('#year').value = YMAX; $('#yearlabel').textContent = YMAX;
 
 // ---------------- map ----------------
 // fixed 512 px tiles: the same tile is asked for again and again, so the server and the browser can keep it
@@ -89,13 +104,13 @@ const GRID = createXYZ({ tileSize: 512 });
 const wms = (layers, params = {}, format = 'image/png') => new TileWMS({ url: '/ogc/ms', params: Object.assign({ LAYERS: layers, VERSION: '1.3.0', FORMAT: format, TRANSPARENT: format === 'image/png' }, params), serverType: 'mapserver', tileGrid: GRID, hidpi: false, transition: 150 });
 const T_ = (source, opts) => new TileLayer(Object.assign({ source }, opts));
 const L = {
-  osm: new TileLayer({ source: new OSM(), visible: false, properties: { title: 'OpenStreetMap (online)', group: 'base' } }),
-  s2early: T_(wms('ny_s2_2020', {}, 'image/jpeg'), { visible: true, properties: { title: 'Imagery, first epoch', group: 'base' } }),
-  s2late: T_(wms('ny_s2_2025', {}, 'image/jpeg'), { visible: false, properties: { title: 'Imagery, second epoch', group: 'base' } }),
+  osm: new TileLayer({ source: new OSM(), visible: false, properties: { title: 'OpenStreetMap (online)', tkey: 'b_osm', group: 'base' } }),
+  s2early: T_(wms('ny_s2_2020', {}, 'image/jpeg'), { visible: true, properties: { title: 'Imagery, first epoch', tkey: 'b_s2a', group: 'base' } }),
+  s2late: T_(wms('ny_s2_2025', {}, 'image/jpeg'), { visible: false, properties: { title: 'Imagery, second epoch', tkey: 'b_s2b', group: 'base' } }),
   landcover: T_(wms('ny_lulc_2025'), { visible: false, opacity: 0.7, properties: { title: 'Land cover', group: 'over' } }),
   wards: T_(wms('wards'), { visible: false, properties: { title: 'Wards (IEBC 2012)', group: 'over' } }),
-  parcels: T_(wms('parcels', { town: 'Nyeri', valid: '2026-12-03', known: '2026-12-03' }), { opacity: 0.85, properties: { title: 'Parcels (4D, valid / recorded)', group: 'over' } }),
-  changes: T_(wms('changes', { town: 'Nyeri', from: '2016-01-01', valid: '2026-12-03' }), { visible: false, properties: { title: 'Changes since date', group: 'over' } }),
+  parcels: T_(wms('parcels', { town: 'Nyeri', valid: TODAY, known: TODAY }), { opacity: 0.85, properties: { title: 'Parcels (4D, valid / recorded)', group: 'over' } }),
+  changes: T_(wms('changes', { town: 'Nyeri', from: '2016-01-01', valid: TODAY }), { visible: false, properties: { title: 'Changes since date', group: 'over' } }),
   proposed: T_(wms('proposed'), { properties: { title: 'Proposed changes', group: 'over' } }),
   blocks: T_(wms('blocks'), { properties: { title: 'Registration blocks', group: 'over' } }),
   rtk: T_(wms('rtk'), { visible: false, properties: { title: 'RTK observations', group: 'over' } }),
@@ -112,11 +127,15 @@ const draftLayer = new VectorLayer({ source: draft, style: new Style({ stroke: n
 const map = new Map({ target: 'map', layers: [...Object.values(L), mvt, hlLayer, draftLayer], view: new View({ center: fromLonLat([36.965, -0.415]), zoom: 14 }) });
 map.addControl(new ScaleLine());
 $('#layersbtn').onclick = () => { const o = $('#layers').classList.toggle('open'); $('#layersbtn').setAttribute('aria-expanded', o); };
+// the layer list starts open on wide screens and closed on phones; the Layers button hides or shows it on both
+if (matchMedia('(min-width: 761px)').matches) { $('#layers').classList.add('open'); $('#layersbtn').setAttribute('aria-expanded', 'true'); }
+// on phones the date controls fold behind one button so that the map keeps most of the screen
+$('#timebtn').onclick = () => { const o = $('#controls').classList.toggle('open'); $('#timebtn').setAttribute('aria-expanded', o); };
 const gj = new GeoJSON({ featureProjection: 'EPSG:3857' });
 
 function layerPanel() {
-  const base = Object.entries(L).filter(([, l]) => l.get('group') === 'base'), over = Object.entries(L).filter(([, l]) => l.get('group') === 'over');
-  $('#layers').innerHTML = `<b>${t('base')}</b>` + base.map(([k, l]) => `<label><input type="radio" name="base" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${l.get('title')}</label>`).join('') +
+  const base = Object.entries(L).filter(([, l]) => l.get('group') === 'base' && !l.get('hidden')), over = Object.entries(L).filter(([, l]) => l.get('group') === 'over');
+  $('#layers').innerHTML = `<b>${t('base')}</b>` + base.map(([k, l]) => `<label><input type="radio" name="base" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${esc(l.get('tkey') ? t(l.get('tkey')) : l.get('title'))}</label>`).join('') +
     `<b>${t('layers')}</b>` + over.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${l.get('title')}</label>`).join('');
   $('#layers').querySelectorAll('input[name=base]').forEach((i) => i.onchange = () => { base.forEach(([k, l]) => l.setVisible(k === i.value)); legend(); });
   $('#layers').querySelectorAll('input[type=checkbox]').forEach((i) => i.onchange = () => { L[i.value].setVisible(i.checked); legend(); });
@@ -135,8 +154,17 @@ function refreshTime() {
   if ($('#tab-history').classList.contains('on')) loadHistory();
   L.s2early.getSource().updateParams({ LAYERS: BASE[town][0] }); L.s2late.getSource().updateParams({ LAYERS: BASE[town][1] });
   L.landcover.getSource().updateParams({ LAYERS: { Nyeri: 'ny_lulc_2025', Kisii: 'ks_lulc_2025', Kitale: 'kt_landcover' }[town] });
+  if (town !== shownTown) {
+    // Kitale has one undated orthophoto, not two dated Sentinel-2 epochs: offer it once and say that it is undated
+    shownTown = town; const kt = town === 'Kitale';
+    L.s2early.set('tkey', kt ? 'b_ortho' : 'b_s2a'); L.s2late.set('hidden', kt);
+    if (kt && L.s2late.getVisible()) { L.s2late.setVisible(false); L.s2early.setVisible(true); }
+    layerPanel();
+  }
+  $('#timesum').textContent = valid === known ? valid : `${valid} / ${known}`;
   status(`${town}: parcels valid on ${valid}, as recorded on ${known}`);
 }
+let shownTown = null;
 async function zoomTown() {
   const f = await api(`/api/gazetteer/feature/${TOWN[$('#town').value]}`);
   const feat = gj.readFeature({ type: 'Feature', geometry: f.geometry });
@@ -150,10 +178,11 @@ $('#cmp').onchange = refreshTime;
 let player = null;
 $('#play').onclick = () => {
   if (player) { clearInterval(player); player = null; $('#play').textContent = '▶'; return; }
-  $('#play').textContent = '❚❚'; if (+$('#year').value >= 2026) $('#year').value = 1970;
-  player = setInterval(() => { const y = +$('#year').value + 1; if (y > 2026) { clearInterval(player); player = null; $('#play').textContent = '▶'; return; } $('#year').value = y; $('#year').oninput(); }, 1500);
+  $('#play').textContent = '❚❚'; if (+$('#year').value >= YMAX) $('#year').value = 1970;
+  player = setInterval(() => { const y = +$('#year').value + 1; if (y > YMAX) { clearInterval(player); player = null; $('#play').textContent = '▶'; return; } $('#year').value = y; $('#year').oninput(); }, 1500);
 };
-$('#year').oninput = () => { const y = $('#year').value; $('#yearlabel').textContent = y; $('#valid').value = `${y}-07-01`; $('#known').value = `${y}-07-01`; refreshTime(); };
+// mid-year for past years; for the current year, today (a date in the future has not been recorded yet)
+$('#year').oninput = () => { const y = $('#year').value, d = +y >= YMAX ? TODAY : `${y}-07-01`; $('#yearlabel').textContent = y; $('#valid').value = d; $('#known').value = d; refreshTime(); };
 
 // ---------------- tabs and sign-in ----------------
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
@@ -238,7 +267,15 @@ async function select(fid, zoom) {
   if (geom) { const feat = gj.readFeature({ type: 'Feature', geometry: geom }); hl.addFeature(feat); if (zoom) map.getView().fit(feat.getGeometry().getExtent(), { maxZoom: 18, padding: [80, 80, 80, 80], duration: 300 }); }
   if (f.town && f.town !== $('#town').value) { $('#town').value = f.town; refreshTime(); }
   $('#reqparcel').value = f.class === 'parcel' ? f.feature_id : ''; $('#fbfeature').value = f.feature_id;
-  let html = `<div class="crumbs">${f.hierarchy.map((h) => esc(h.name)).join(' › ')}</div><h3>${esc(f.preferred_name)}</h3>
+  // a feature found by name may not have been in force on the date on the map: say so and offer a date on which it was
+  const on = $('#valid').value, vf = (f.valid_from || '').slice(0, 10), vt = (f.valid_to || '').slice(0, 10);
+  let notice = '';
+  if ((vf && on < vf) || (vt && on >= vt)) {
+    let go = vt ? dayBefore(vt) : vf; if (vf && go < vf) go = vf;
+    notice = `<div class="notice" role="note">${esc(t('notinforce', { date: on, from: vf || t('notrec'), to: vt || t('present') }))}
+      <button type="button" class="secondary" id="gotovalid" data-date="${esc(go)}">${esc(t('showon', { date: go }))}</button></div>`;
+  }
+  let html = `<div class="crumbs">${f.hierarchy.map((h) => esc(h.name)).join(' › ')}</div><h3>${esc(f.preferred_name)}</h3>${notice}
     <table><tr><th scope="row">${t('cls')}</th><td>${esc(f.class)}</td></tr>${upi ? `<tr><th scope="row">${t('upi')}</th><td>${esc(upi.upi)}</td></tr>` : ''}<tr><th scope="row">${t('status')}</th><td><span class="pill">${esc(f.status)}</span></td></tr>
     <tr><th scope="row">${t('validr')}</th><td>${esc(f.valid_from || t('notrec'))} – ${esc(f.valid_to || t('present'))}</td></tr><tr><th scope="row">${t('source')}</th><td>${esc(f.source_id)}</td></tr>
     ${f.external_ids && f.external_ids.geonames ? `<tr><th>GeoNames</th><td>${esc(f.external_ids.geonames)}</td></tr>` : ''}
@@ -256,6 +293,10 @@ async function select(fid, zoom) {
       ${h.detail !== 'full' ? '<p class="small">File references are shown to signed-in surveyors and registrars.</p>' : ''}`;
   }
   $('#info').innerHTML = html; showTab('info'); additions.parcelSections(f);
+  if ($('#gotovalid')) $('#gotovalid').onclick = () => {
+    const d = $('#gotovalid').dataset.date; $('#valid').value = d; if ($('#known').value < d) $('#known').value = d;
+    $('#year').value = d.slice(0, 4); $('#yearlabel').textContent = d.slice(0, 4); refreshTime(); select(f.feature_id, false);
+  };
   const h = $('#info h3, #info h2'); if (h && document.activeElement && document.activeElement.closest('#results')) { h.tabIndex = -1; h.focus(); }
   if ($('#watchbtn')) $('#watchbtn').onclick = async () => { try { await api(`/api/watch/${encodeURIComponent(f.feature_id)}`, { method: 'POST' }); $('#watchbtn').textContent = t('watching'); $('#watchbtn').disabled = true; status(`You will be notified about ${f.feature_id}`); } catch (err) { status(err.message); } };
 }
