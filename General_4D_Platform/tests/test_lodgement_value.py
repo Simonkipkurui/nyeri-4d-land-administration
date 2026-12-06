@@ -45,7 +45,8 @@ today = dt.date.today().isoformat()
 body = lambda content, **k: dict(dict(town='Nyeri', plan_type='subdivision', format='geojson', content=content, parents=[fid], plan_no='TEST-' + tag, test=True), **k)
 
 # ---------- 12 plan checks ----------
-r = api(cit, 'POST', '/api/lodgements/check', json=body(sub)); check('citizens cannot check plans', r.status_code == 403, r.status_code)
+r = api(cit, 'POST', '/api/lodgements/check', json=body(sub)); check('every signed-in user can check a plan', r.status_code == 200, r.status_code)
+r = api(cit, 'POST', '/api/lodgements', json=body(sub)); check('citizens cannot lodge plans', r.status_code == 403, r.status_code)
 r = api(sur, 'POST', '/api/lodgements/check', json=body(sub)); rep = r.json()
 check('exact subdivision is not failed', r.status_code == 200 and rep['result'] in ('pass', 'warn'), json.dumps([i for i in rep.get('items', []) if i['level'] == 'fail'])[:400])
 check('coverage passes for an exact split', any(i['check'] == 'coverage' and i['level'] == 'pass' for i in rep['items']))
