@@ -159,22 +159,27 @@ def install(app, pool, Tx, current_user, need, audit, User):
         lv = r['levels'] or r.get('overture_floors')
         h = float(r['height_m']) if r['height_m'] is not None else None
         oh = float(r['overture_height_m']) if r.get('overture_height_m') is not None else None
-        hist = {int(k): float(v) for k, v in (r.get('heights') or {}).items()}
-        ys = sorted(hist); latest = hist[ys[-1]] if ys else None
+        raw = {int(k): float(v) for k, v in (r.get('heights') or {}).items()}
+        ys = sorted(raw)
+        # the yearly estimates are noisy: a 3-year running median is used for display, the year view and change
+        hist = {y: round(sorted([raw[x] for x in ys if abs(x - y) <= 1])[len([x for x in ys if abs(x - y) <= 1]) // 2], 1) for y in ys}
+        latest = hist[ys[-1]] if ys else None
         if h is not None: shown, basis = h, 'tagged height'
         elif lv: shown, basis = lv * STOREY_M, 'storeys × 3 m (assumed)'
         elif oh is not None: shown, basis = oh, 'Overture height'
-        elif latest is not None and latest >= 2: shown, basis = latest, f'Google 2.5D estimate ({ys[-1]})'
+        elif latest is not None and latest >= 2: shown, basis = latest, f'Google 2.5D estimate ({ys[-1]}, 3-year median)'
         else: shown, basis = STOREY_M, 'not known: 3 m assumed'
         growth = None
-        if len(ys) >= 2:
+        if len(ys) >= 4:
+            h0 = round((raw[ys[0]] + raw[ys[1]]) / 2, 1); h1 = round((raw[ys[-2]] + raw[ys[-1]]) / 2, 1)   # first two and last two years, averaged
             first = next((y for y in ys if hist[y] >= 2), None)          # first year a building of at least 2 m is seen
-            growth = dict(from_year=ys[0], from_m=hist[ys[0]], to_year=ys[-1], to_m=hist[ys[-1]], rise_m=round(hist[ys[-1]] - hist[ys[0]], 1),
-                          appeared=first if first and first > ys[0] and hist[ys[0]] < 2 else None)
+            growth = dict(from_year=f'{ys[0]}–{str(ys[1])[2:]}', from_m=h0, to_year=f'{ys[-2]}–{str(ys[-1])[2:]}', to_m=h1, rise_m=round(h1 - h0, 1),
+                          appeared=first if first and first > ys[0] and h0 < 2 else None)
         return dict(type='Feature', geometry=r['gj'], properties=dict(
             building_id=r['building_id'], osm=r['source_id'] if r.get('source') in (None, 'osm') else None, overture=r.get('overture_id'), dataset=r.get('dataset') or 'OpenStreetMap',
             name=r['name'], building=r['building'], levels=lv, height_m=h if h is not None else oh, height_shown_m=round(shown, 1), height_basis=basis,
-            heights=hist or None, growth=growth, vertical_change=bool(growth and growth['rise_m'] >= VERTICAL_RISE_M),
+            heights=hist or None, heights_raw=raw or None, growth=growth, vertical_change=bool(growth and growth['from_m'] >= 2 and growth['rise_m'] >= VERTICAL_RISE_M and growth['to_m'] >= 4),
+            new_since=growth['from_year'] if growth and growth['from_m'] < 2 and growth['to_m'] >= 2.5 else None,
             footprint_m2=round(r['m2'], 1), share_in_parcel=round(r['share'], 3) if r.get('share') is not None else None, on_parcel=on_parcel,
             also_on=[dict(parcel=x.split(':')[0], m2=int(x.split(':')[1])) for x in (r.get('spans') or [])] if on_parcel else None))
 
@@ -322,23 +327,26 @@ def install(app, pool, Tx, current_user, need, audit, User):
         return dict(type='FeatureCollection', features=[feature(r) for r in rows[:limit]], truncated=more, loading=loading, note=NOTE)
 
     @app.get('/api/buildings/vertical-change')
-    def vertical_change(town: str = 'Nyeri', limit: int = 200, u=Depends(need('citizen'))):
+    def vertical_change(town: str = 'Nyeri', kind: str = 'rose', limit: int = 200, u=Depends(need('citizen'))):
         """Objective 2: buildings whose Google 2.5D height rose by a storey or more between the first and last year, with the parcel they stand on.
         A screen for review, not a measurement: the heights are model estimates from 10 m Sentinel-2 imagery."""
         if town not in TCODE: raise HTTPException(422, 'unknown town')
+        if kind not in ('rose', 'new'): raise HTTPException(422, 'kind is rose (existing buildings that grew) or new (built since 2016-17)')
         limit = max(1, min(limit, 1000))
+        cond = 'd.h0 >= 2 AND d.h1 - d.h0 >= %(rise)s AND d.h1 >= 4' if kind == 'rose' else 'd.h0 < 2 AND d.h1 >= 2.5'
         with Tx(u) as c:
-            rows = c.execute(f"""WITH h AS (SELECT building_id, min(year) y0, max(year) y1 FROM cadastre.building_height GROUP BY building_id),
-                                    d AS (SELECT h.building_id, h.y0, h.y1, a.height_m h0, z.height_m h1 FROM h
-                                          JOIN cadastre.building_height a ON a.building_id = h.building_id AND a.year = h.y0
-                                          JOIN cadastre.building_height z ON z.building_id = h.building_id AND z.year = h.y1)
-                                 SELECT b.building_id, b.name, b.building, b.dataset, d.y0, d.h0::float h0, d.y1, d.h1::float h1, round((d.h1 - d.h0)::numeric, 1)::float rise,
-                                        ST_Y(ST_PointOnSurface(b.g)) lat, ST_X(ST_PointOnSurface(b.g)) lon,
+            rows = c.execute(f"""WITH d AS (SELECT building_id, avg(height_m) FILTER (WHERE year IN (2016, 2017)) h0, avg(height_m) FILTER (WHERE year IN (2022, 2023)) h1
+                                          FROM cadastre.building_height GROUP BY building_id)
+                                 SELECT b.building_id, b.name, b.building, b.dataset, '2016–17' y0, round(d.h0, 1)::float h0, '2022–23' y1, round(d.h1, 1)::float h1,
+                                        round((d.h1 - d.h0)::numeric, 1)::float rise, ST_Y(ST_PointOnSurface(b.g)) lat, ST_X(ST_PointOnSurface(b.g)) lon,
                                         (SELECT 'P-' || %(code)s || '-' || v.block || '-' || v.parcel_no FROM cadastre.la_spatialunit_version v WHERE v.town = %(town)s AND v.kind <> 'proposed'
                                            AND upper_inf(v.valid_time) AND upper_inf(v.recorded_time) AND ST_Intersects(v.g, ST_PointOnSurface(b.g)) LIMIT 1) parcel
                                  FROM d JOIN cadastre.building b USING (building_id)
-                                 WHERE b.town = %(town)s AND d.h1 - d.h0 >= %(rise)s ORDER BY rise DESC LIMIT %(lim)s""",
+                                 WHERE b.town = %(town)s AND """ + cond + """ ORDER BY rise DESC LIMIT %(lim)s""",
                              dict(code=TCODE[town], town=town, rise=VERTICAL_RISE_M, lim=limit)).fetchall()
-        return dict(town=town, rise_m=VERTICAL_RISE_M, items=rows,
+            total = c.execute("""WITH d AS (SELECT building_id, avg(height_m) FILTER (WHERE year IN (2016, 2017)) h0, avg(height_m) FILTER (WHERE year IN (2022, 2023)) h1
+                                  FROM cadastre.building_height GROUP BY building_id) SELECT count(*) n FROM d JOIN cadastre.building b USING (building_id) WHERE b.town = %(town)s AND """ + cond,
+                              dict(town=town, rise=VERTICAL_RISE_M)).fetchone()['n']
+        return dict(town=town, kind=kind, total=total, rise_m=VERTICAL_RISE_M, items=rows,
                     note='Google Open Buildings 2.5D Temporal heights (model estimates from Sentinel-2, about 4 m effective resolution). A rise is a screening signal '
                          'for review (new storeys may need building approval or a sectional plan), not a measured height.')

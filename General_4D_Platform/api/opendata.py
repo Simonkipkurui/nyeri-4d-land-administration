@@ -27,32 +27,36 @@ def install(app, pool, Tx, current_user, need, audit, User):
         return json.load(open(p)) if os.path.exists(p) else None
 
     def load_buildings(c, town, path):
+        """Bulk load: COPY into a temporary table, then one set-based upsert of the buildings and one insert of their yearly heights."""
         d = json.load(gzip.open(path, 'rt'))
-        n = hn = 0
-        for f in d.get('features', []):
-            p = f.get('properties') or {}
-            g = json.dumps(f.get('geometry'))
-            if not f.get('geometry') or f['geometry'].get('type') not in ('Polygon', 'MultiPolygon'): continue
-            m = re.match(r'^([wr])(\d+)', str(p.get('record_id') or '')) if p.get('dataset') == 'OpenStreetMap' else None
-            src, sid = ('osm', ('way/' if m.group(1) == 'w' else 'relation/') + m.group(2)) if m else ('overture', str(p.get('id')))
-            fl = p.get('num_floors'); hgt = p.get('height')
-            r = c.execute("""INSERT INTO cadastre.building(town, source, source_id, name, building, levels, height_m, g, dataset, overture_id, overture_height_m, overture_floors, retrieved_at)
-                             SELECT %(town)s, %(src)s, %(sid)s, %(name)s, %(cls)s, %(lv)s, %(h)s, x.g, %(ds)s, %(oid)s, %(oh)s, %(of)s, now()
-                             FROM (SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(%(g)s), 4326)), 3)) g) x WHERE NOT ST_IsEmpty(x.g)
-                             ON CONFLICT (source, source_id) DO UPDATE SET dataset = EXCLUDED.dataset, overture_id = EXCLUDED.overture_id,
-                               overture_height_m = EXCLUDED.overture_height_m, overture_floors = EXCLUDED.overture_floors,
-                               g = CASE WHEN cadastre.building.source = 'overture' THEN EXCLUDED.g ELSE cadastre.building.g END
-                             RETURNING building_id""",
-                          dict(town=town, src=src, sid=sid, name=p.get('name'), cls=(p.get('cls') or 'yes')[:40],
-                               lv=int(fl) if src == 'osm' and fl else None, h=float(hgt) if src == 'osm' and hgt else None, g=g,
-                               ds=p.get('dataset'), oid=p.get('id'), oh=float(hgt) if hgt else None, of=int(fl) if fl else None)).fetchone()
-            if not r: continue
-            n += 1; bid = r['building_id']
-            hs = [(y, p[f'h{y}']) for y in YEARS if p.get(f'h{y}') is not None]
-            if hs:
-                c.execute('DELETE FROM cadastre.building_height WHERE building_id = %s AND source = %s', [bid, GOOGLE])
-                for y, h in hs: c.execute('INSERT INTO cadastre.building_height(building_id, year, height_m, source) VALUES (%s,%s,%s,%s)', [bid, y, h, GOOGLE])
-                hn += 1
+        c.execute("""CREATE TEMP TABLE IF NOT EXISTS od_stage (src text, sid text, name text, cls text, lv int, h numeric, g text, ds text, oid text, oh numeric, fl int, hs jsonb)
+                     ON COMMIT DROP""")
+        c.execute('TRUNCATE od_stage')
+        n = 0
+        with c.cursor().copy('COPY od_stage (src, sid, name, cls, lv, h, g, ds, oid, oh, fl, hs) FROM STDIN') as cp:
+            for f in d.get('features', []):
+                p = f.get('properties') or {}; geom = f.get('geometry') or {}
+                if geom.get('type') not in ('Polygon', 'MultiPolygon'): continue
+                m = re.match(r'^([wr])(\d+)', str(p.get('record_id') or '')) if p.get('dataset') == 'OpenStreetMap' else None
+                src, sid = ('osm', ('way/' if m.group(1) == 'w' else 'relation/') + m.group(2)) if m else ('overture', str(p.get('id')))
+                fl, hgt = p.get('num_floors'), p.get('height')
+                hs = {str(y): p[f'h{y}'] for y in YEARS if p.get(f'h{y}') is not None}
+                cp.write_row([src, sid, p.get('name'), (p.get('cls') or 'yes')[:40], int(fl) if src == 'osm' and fl else None, float(hgt) if src == 'osm' and hgt else None,
+                              json.dumps(geom), p.get('dataset'), p.get('id'), float(hgt) if hgt else None, int(fl) if fl else None, json.dumps(hs) if hs else None])
+                n += 1
+        c.execute("""INSERT INTO cadastre.building(town, source, source_id, name, building, levels, height_m, g, dataset, overture_id, overture_height_m, overture_floors, retrieved_at)
+                     SELECT DISTINCT ON (src, sid) %s, src, sid, name, cls, lv, h, x.g, ds, oid, oh, fl, now()
+                     FROM od_stage, LATERAL (SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(od_stage.g), 4326)), 3)) g) x
+                     WHERE NOT ST_IsEmpty(x.g)
+                     ON CONFLICT (source, source_id) DO UPDATE SET dataset = EXCLUDED.dataset, overture_id = EXCLUDED.overture_id,
+                       overture_height_m = EXCLUDED.overture_height_m, overture_floors = EXCLUDED.overture_floors,
+                       g = CASE WHEN cadastre.building.source = 'overture' THEN EXCLUDED.g ELSE cadastre.building.g END""", [town])
+        c.execute("""DELETE FROM cadastre.building_height h USING cadastre.building b, od_stage s
+                     WHERE h.building_id = b.building_id AND h.source = %s AND b.source = s.src AND b.source_id = s.sid""", [GOOGLE])
+        hn = c.execute("""INSERT INTO cadastre.building_height(building_id, year, height_m, source)
+                          SELECT DISTINCT ON (b.building_id, e.key::int) b.building_id, e.key::int, e.value::text::numeric, %s
+                          FROM od_stage s JOIN cadastre.building b ON b.source = s.src AND b.source_id = s.sid, jsonb_each(s.hs) e
+                          WHERE s.hs IS NOT NULL""", [GOOGLE]).rowcount
         return n, hn
 
     def load_dem(c, town, path):

@@ -1,6 +1,6 @@
 import asyncio, os
 from playwright.async_api import async_playwright
-BASE=os.environ.get('O3_TEST_URL','http://127.0.0.1:8000'); S='/home/claude/shots/'
+BASE=os.environ.get('O3_TEST_URL', 'http://127.0.0.1:8000'); S='/home/claude/shots/'
 ARGS = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 async def main():
     ok=[]; bad=[]
@@ -21,6 +21,15 @@ async def main():
         await pg.click('#bld3d'); await pg.wait_for_selector('#v3dc canvas', timeout=60000); await pg.wait_for_timeout(7000)
         check('Nyeri parcel 3D on terrain', 'Copernicus DEM' in await pg.inner_text('#v3dnote'))
         await pg.screenshot(path=S+'82_nyeri_parcel_terrain.png')
+        await pg.click('#v3dclose')
+        await pg.select_option('#v3dyear', '2016') if await pg.locator('#v3dyear').count() else None
+        await pg.click('#reviewtab'); await pg.wait_for_selector('#plansbox', timeout=20000); await pg.wait_for_timeout(2500)
+        txt = await pg.inner_text('#plansbox'); check('Objective 2 list of buildings that rose', 'rose by a storey or more' in txt and 'new since 2016' in txt)
+        await pg.locator('#plansbox h2', has_text='rose by a storey').scroll_into_view_if_needed(); await pg.screenshot(path=S+'83_vertical_change.png')
+        await pg.goto(BASE+'/app/?feature=P-NY-II-233'); await pg.wait_for_selector('#bld3d', timeout=20000); await pg.click('#bld3d'); await pg.wait_for_selector('#v3dyear', timeout=60000); await pg.wait_for_timeout(5000)
+        await pg.select_option('#v3dyear', '2016'); await pg.wait_for_timeout(3000); await pg.screenshot(path=S+'84_year_2016.png')
+        await pg.select_option('#v3dyear', '2023'); await pg.wait_for_timeout(3000); await pg.screenshot(path=S+'85_year_2023.png')
+        check('year selector 2016-2023 in 3D', await pg.locator('#v3dyear option').count() == 9)
         check('no page errors', not errs); print(errs[:3])
         await b.close()
     print(len(ok), 'passed', len(bad), 'failed', bad)

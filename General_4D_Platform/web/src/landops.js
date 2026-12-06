@@ -39,8 +39,8 @@ const STR = {
     datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
     note3d: 'A plan shown here is not a registered sectional title.', noterrain: 'Terrain is not modelled here.',
     terrainnote: 'Ground: Copernicus DEM GLO-30 (30 m surface model). Building heights: tagged, or Google Open Buildings 2.5D estimates (CC BY 4.0), or assumed where marked.',
-    asin: 'Buildings as in', latest: 'latest', hist: 'Height by year', grew: 'rose from {a} m ({y0}) to {b} m ({y1})', appeared: 'first seen in {y}',
-    vchead: 'Buildings that rose by a storey or more, 2016–2023 (Objective 2 screen)', vcnote: 'From Google Open Buildings 2.5D Temporal heights, model estimates from Sentinel-2 imagery. A rise is a signal to review (building approval, sectional plan), not a measurement.', vcnone: 'No building in this town rose by a storey or more in the height data.',
+    asin: 'Buildings as in', latest: 'latest', hist: 'Height by year', grew: 'height {a} m ({y0}) → {b} m ({y1})', appeared: 'first seen in {y}',
+    vchead: 'Buildings that rose by a storey or more, 2016–17 to 2022–23 (Objective 2 screen)', vcnew: '{n} buildings appear new since 2016–17 (under 2 m then).', newsince: 'new since {y}', vcnote: 'From Google Open Buildings 2.5D Temporal heights, model estimates from Sentinel-2 imagery. A rise is a signal to review (building approval, sectional plan), not a measurement.', vcnone: 'No building in this town rose by a storey or more in the height data.',
     showparcel: 'Show', vcflag: 'possible new storey(s)', zcol: 'Floor–ceiling m',
     checkfor: 'Check a plan for this parcel (3D)', checkhead: 'Check a survey or sectional plan', checknote: 'Anyone signed in can check a plan against the 4D cadastre and see it in 3D. Only a licensed surveyor can lodge a plan, and only a registrar can approve or register one.',
     bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', bldlayer: 'Buildings (by storeys)', map3dtip: 'Show this part of the map in 3D with its buildings', map3dtitle: 'Buildings in 3D',
@@ -72,8 +72,8 @@ const STR = {
     datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
     note3d: 'Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', noterrain: 'Mwinuko wa ardhi hauonyeshwi hapa.',
     terrainnote: 'Ardhi: Copernicus DEM GLO-30 (mita 30). Kimo cha majengo: kilichowekwa, au makadirio ya Google Open Buildings 2.5D (CC BY 4.0), au makadirio pale palipoonyeshwa.',
-    asin: 'Majengo kama mwaka', latest: 'ya karibuni', hist: 'Kimo kwa mwaka', grew: 'kimepanda kutoka m {a} ({y0}) hadi m {b} ({y1})', appeared: 'lilionekana kwanza {y}',
-    vchead: 'Majengo yaliyopanda kwa ghorofa moja au zaidi, 2016–2023 (uchunguzi wa Lengo la Pili)', vcnote: 'Kutoka kwa makadirio ya kimo ya Google Open Buildings 2.5D (picha za Sentinel-2). Kupanda ni ishara ya kukagua (idhini ya ujenzi, ramani ya sehemu), si kipimo.', vcnone: 'Hakuna jengo katika mji huu lililopanda kwa ghorofa moja au zaidi kwenye data ya kimo.',
+    asin: 'Majengo kama mwaka', latest: 'ya karibuni', hist: 'Kimo kwa mwaka', grew: 'kimo m {a} ({y0}) → m {b} ({y1})', appeared: 'lilionekana kwanza {y}',
+    vchead: 'Majengo yaliyopanda kwa ghorofa moja au zaidi, 2016–17 hadi 2022–23 (uchunguzi wa Lengo la Pili)', vcnew: 'Majengo {n} yanaonekana mapya tangu 2016–17 (chini ya m 2 wakati huo).', newsince: 'jipya tangu {y}', vcnote: 'Kutoka kwa makadirio ya kimo ya Google Open Buildings 2.5D (picha za Sentinel-2). Kupanda ni ishara ya kukagua (idhini ya ujenzi, ramani ya sehemu), si kipimo.', vcnone: 'Hakuna jengo katika mji huu lililopanda kwa ghorofa moja au zaidi kwenye data ya kimo.',
     showparcel: 'Onyesha', vcflag: 'huenda kuna ghorofa mpya', zcol: 'Sakafu–dari m',
     checkfor: 'Kagua ramani ya kipande hiki (3D)', checkhead: 'Kagua ramani ya upimaji au ya sehemu za jengo', checknote: 'Yeyote aliyeingia anaweza kukagua ramani dhidi ya kadastra ya 4D na kuiona kwa 3D. Mpima mwenye leseni pekee ndiye anaweza kuwasilisha ramani, na msajili pekee ndiye anaweza kuidhinisha au kuisajili.',
     bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', bldlayer: 'Majengo (kwa ghorofa)', map3dtip: 'Onyesha sehemu hii ya ramani kwa 3D pamoja na majengo yake', map3dtitle: 'Majengo kwa 3D',
@@ -228,7 +228,7 @@ export async function parcelSections(f) {
     h += `<h2>${s('bldhead')}</h2>` + (onp.length ? `<ul>${onp.map((b, i) => { const p = b.properties;
       const gr = p.growth;
       return `<li>${esc(p.name || p.building)} <span class="small">· ${p.levels ? esc(p.levels) + ' ' + esc(s('levels')) + ' · ' : ''}${esc(p.height_shown_m)} m (${esc(p.height_basis)}) · ${esc(p.dataset || 'OpenStreetMap')}
-        ${gr ? `<br>${esc(s('grew', { a: gr.from_m, y0: gr.from_year, b: gr.to_m, y1: gr.to_year }))}${gr.appeared ? ' · ' + esc(s('appeared', { y: gr.appeared })) : ''}${p.vertical_change ? ` <span class="pill res-warn">${esc(s('vcflag'))}</span>` : ''}` : ''}
+        ${gr ? `<br>${esc(s('grew', { a: gr.from_m, y0: gr.from_year, b: gr.to_m, y1: gr.to_year }))}${gr.appeared ? ' · ' + esc(s('appeared', { y: gr.appeared })) : ''}${p.vertical_change ? ` <span class="pill res-warn">${esc(s('vcflag'))}</span>` : ''}${p.new_since ? ` <span class="pill">${esc(s('newsince', { y: p.new_since }))}</span>` : ''}` : ''}
         · ${esc(s('footprint'))} ${esc(p.footprint_m2)} m²${p.also_on && p.also_on.length ? ` · <b>${esc(s('alsoon'))} ${p.also_on.map((x) => `${esc(x.parcel)} (${esc(x.m2)} m²)`).join(', ')}</b>` : ''} ${p.osm ? ` · <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(p.osm)}</a>` : ''}</span>
         ${signedIn() ? `<br><button type="button" class="secondary" data-draft="${i}">${esc(s('draft'))}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="small">${s('bldnone')}</p>`)
       + (bd.nearby.features.length ? `<p class="small">${esc(s('bldnear', { n: bd.nearby.features.length }))}</p>` : '')
@@ -325,10 +325,11 @@ async function reviewSections(el) {
     }
   } catch (e) { h += `<p class="err">${esc(e.message)}</p>`; }
   try {
-    const vc = await C.api('/api/buildings/vertical-change?' + new URLSearchParams({ town, limit: 30 }));
+    const vc = await C.api('/api/buildings/vertical-change?' + new URLSearchParams({ town, kind: 'rose', limit: 30 }));
+    const vn = await C.api('/api/buildings/vertical-change?' + new URLSearchParams({ town, kind: 'new', limit: 1 })).catch(() => null);
     h += `<h2>${s('vchead')}</h2>` + (vc.items.length ? `<table><tr><th>Building</th><th>m</th><th>Parcel</th></tr>${vc.items.map((x) => `<tr><td>${esc(x.name || x.building)}<br><span class="small">${esc(x.dataset || '')}</span></td>
       <td>${esc(x.h0)} (${esc(x.y0)}) → ${esc(x.h1)} (${esc(x.y1)})<br><b>+${esc(x.rise)}</b></td><td>${x.parcel ? `<button class="secondary" data-vcsel="${esc(x.parcel)}">${esc(x.parcel)}</button>` : '–'}</td></tr>`).join('')}</table>` : `<p class="small">${esc(s('vcnone'))}</p>`)
-      + `<p class="small">${esc(s('vcnote'))}</p>`;
+      + `<p class="small">${vc.total > vc.items.length ? `${esc(vc.total)} in all; the 30 largest rises are listed. ` : ''}${vn ? esc(s('vcnew', { n: vn.total })) + ' ' : ''}${esc(s('vcnote'))}</p>`;
   } catch { /* the height data is not loaded yet */ }
   box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove();
   box.querySelectorAll('[data-vcsel]').forEach((b) => b.onclick = () => { C.select(b.dataset.vcsel, true); C.showTab('info'); }); if (isRegistrar()) el.append(box); else el.prepend(box);
