@@ -1,0 +1,209 @@
+"""Objective 3 addition 15 (December 2026): real building footprints for the 3D view and for sectional plans.
+
+Footprints come from OpenStreetMap (ODbL 1.0, (c) OpenStreetMap contributors): fetched from the Overpass API for a municipality,
+or uploaded as Overpass JSON or GeoJSON. Levels and heights are kept exactly as tagged; where a building has neither, the 3D view
+draws it at an assumed 3 m and says so. A draft sectional plan made from a building is a starting point for a licensed surveyor,
+not a survey.
+"""
+import json, re, datetime as dt
+import requests
+from fastapi import Depends, HTTPException
+from pydantic import BaseModel, Field
+
+RANK = {'public': 0, 'citizen': 1, 'surveyor': 2, 'registrar': 3, 'admin': 4}
+TCODE = {'Nyeri': 'NY', 'Kisii': 'KS', 'Kitale': 'KT'}
+UTM = {'Nyeri': 32737, 'Kisii': 32736, 'Kitale': 32636}
+PARCEL_RE = re.compile(r'^P-(NY|KS|KT)-(\w+)-(\d+)$')
+OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+ATTRIBUTION = 'Building footprints © OpenStreetMap contributors (ODbL 1.0)'
+STOREY_M = 3.0          # assumed storey height where a building has levels but no height tag, and for draft sectional plans
+CEILING_M = 2.8         # assumed floor-to-ceiling height in a draft sectional plan
+NOTE = (ATTRIBUTION + '. Levels and heights are shown as tagged in OpenStreetMap; most buildings have neither, and the 3D view then draws '
+        f'them {STOREY_M:.0f} m high and marks them as assumed. Footprints are mapped from imagery and are not surveyed.')
+
+
+def _num(v):
+    if v in (None, ''): return None
+    m = re.match(r'\s*(-?\d+(?:[.,]\d+)?)', str(v))
+    return float(m.group(1).replace(',', '.')) if m else None
+
+
+def parse_overpass(d):
+    """Overpass JSON with `out geom` -> [(source_id, tags, GeoJSON MultiPolygon)]. Ways and simple multipolygon relations."""
+    out, skipped = [], 0
+    for e in d.get('elements', []):
+        tags = e.get('tags') or {}
+        if 'building' not in tags and 'building:part' not in tags: continue
+        if e.get('type') == 'way':
+            pts = [[p['lon'], p['lat']] for p in e.get('geometry') or []]
+            if len(pts) < 4 or pts[0] != pts[-1]: skipped += 1; continue
+            out.append((f"way/{e['id']}", tags, dict(type='MultiPolygon', coordinates=[[pts]]), e.get('version')))
+        elif e.get('type') == 'relation':
+            outer = [[[p['lon'], p['lat']] for p in m.get('geometry') or []] for m in e.get('members', []) if m.get('role') == 'outer']
+            inner = [[[p['lon'], p['lat']] for p in m.get('geometry') or []] for m in e.get('members', []) if m.get('role') == 'inner']
+            rings = [r for r in outer if len(r) >= 4 and r[0] == r[-1]]
+            if not rings or len(rings) != len(outer): skipped += 1; continue
+            holes = [r for r in inner if len(r) >= 4 and r[0] == r[-1]]
+            polys = [[r] for r in rings]
+            if len(polys) == 1 and holes: polys[0] += holes
+            out.append((f"relation/{e['id']}", tags, dict(type='MultiPolygon', coordinates=polys), e.get('version')))
+    return out, skipped
+
+
+def parse_geojson(d):
+    out, skipped = [], 0
+    feats = d.get('features') if d.get('type') == 'FeatureCollection' else [d]
+    for i, f in enumerate(feats or []):
+        g, p = (f or {}).get('geometry') or {}, (f or {}).get('properties') or {}
+        if g.get('type') not in ('Polygon', 'MultiPolygon'): skipped += 1; continue
+        sid = str(p.get('@id') or p.get('id') or f.get('id') or f'feature/{i + 1}')
+        sid = sid if '/' in sid else f'way/{sid}'
+        out.append((sid, p, g if g['type'] == 'MultiPolygon' else dict(type='MultiPolygon', coordinates=[g['coordinates']]), None))
+    return out, skipped
+
+
+class ImportIn(BaseModel):
+    town: str = Field(pattern='^(Nyeri|Kisii|Kitale)$')
+    source: str = Field(default='overpass', pattern='^(overpass|file)$')
+    content: str | None = Field(default=None, max_length=60_000_000)
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)   # south, west, north, east (Overpass order)
+
+
+def install(app, pool, Tx, current_user, need, audit, User):
+
+    def store(c, town, rows, u, source, bbox):
+        code = TCODE[town]; n = lv = ht = 0
+        mun = c.execute("SELECT geom FROM gaz.feature WHERE feature_id = %s", [f'MUN-{code}']).fetchone()
+        if not mun: raise HTTPException(500, f'the municipality MUN-{code} is not in the gazetteer')
+        with c.cursor() as cur:
+            for sid, tags, g, ver in rows:
+                levels, height = _num(tags.get('building:levels')), _num(tags.get('height'))
+                r = cur.execute("""INSERT INTO cadastre.building(town, source, source_id, name, building, levels, height_m, min_level, roof_levels, addr, g, source_version, retrieved_at)
+                                   SELECT %(town)s, 'osm', %(sid)s, %(name)s, %(b)s, %(lv)s, %(h)s, %(minl)s, %(roof)s, %(addr)s, x.g, %(ver)s, now()
+                                   FROM (SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(%(g)s), 4326)), 3)) g) x, gaz.feature m
+                                   WHERE m.feature_id = %(mun)s AND ST_Intersects(m.geom, ST_PointOnSurface(x.g)) AND NOT ST_IsEmpty(x.g)
+                                   ON CONFLICT (source, source_id) DO UPDATE SET name = EXCLUDED.name, building = EXCLUDED.building, levels = EXCLUDED.levels,
+                                     height_m = EXCLUDED.height_m, min_level = EXCLUDED.min_level, roof_levels = EXCLUDED.roof_levels, addr = EXCLUDED.addr, g = EXCLUDED.g,
+                                     source_version = EXCLUDED.source_version, retrieved_at = now(), town = EXCLUDED.town
+                                   RETURNING building_id""",
+                                dict(town=town, sid=sid, name=(tags.get('name') or None), b=(tags.get('building') or tags.get('building:part') or 'yes')[:40],
+                                     lv=int(levels) if levels is not None and 0 < levels < 200 else None, h=height if height is not None and 0 < height < 900 else None,
+                                     minl=int(_num(tags.get('building:min_level'))) if _num(tags.get('building:min_level')) is not None else None,
+                                     roof=int(_num(tags.get('roof:levels'))) if _num(tags.get('roof:levels')) is not None else None,
+                                     addr=' '.join(x for x in (tags.get('addr:housenumber'), tags.get('addr:street')) if x) or None,
+                                     g=json.dumps(g), ver=ver, mun=f'MUN-{code}')).fetchone()
+                if r:
+                    n += 1; lv += levels is not None; ht += height is not None
+        c.execute('INSERT INTO cadastre.building_import(town, source, bbox, buildings, with_levels, with_height, imported_by, note) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)',
+                  [town, source, json.dumps(bbox) if bbox else None, n, lv, ht, u.user_id, ATTRIBUTION])
+        audit(c, u, 'buildings.import', 'building', town, dict(source=source, buildings=n, with_levels=lv, with_height=ht))
+        return n, lv, ht
+
+    @app.post('/api/buildings/import')
+    def buildings_import(b: ImportIn, u=Depends(need('admin'))):
+        """Load OpenStreetMap building footprints for a municipality (from Overpass, or from an uploaded Overpass JSON / GeoJSON file)."""
+        with Tx(u) as c:
+            if b.source == 'file':
+                if not b.content: raise HTTPException(422, 'give the file content')
+                try: d = json.loads(b.content)
+                except ValueError as e: raise HTTPException(422, f'not valid JSON: {e}')
+                rows, skipped = parse_overpass(d) if 'elements' in d else parse_geojson(d)
+                bbox = None
+            else:
+                bbox = b.bbox or list(c.execute("""SELECT ST_YMin(e) s, ST_XMin(e) w, ST_YMax(e) n, ST_XMax(e) e FROM (SELECT ST_Extent(geom)::geometry e FROM gaz.feature WHERE feature_id = %s) x""",
+                                                [f'MUN-{TCODE[b.town]}']).fetchone().values())
+                q = f'[out:json][timeout:240];(way["building"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]});relation["building"]["type"="multipolygon"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}););out geom tags;'
+                d, err = None, None
+                for url in OVERPASS:
+                    try:
+                        r = requests.post(url, data={'data': q}, timeout=300, headers={'User-Agent': '4D-Land-Administration-research-platform'})
+                        if r.ok: d = r.json(); break
+                        err = f'{url}: HTTP {r.status_code}'
+                    except (requests.RequestException, ValueError) as e: err = f'{url}: {e}'
+                if d is None: raise HTTPException(502, f'OpenStreetMap (Overpass) could not be reached: {err}')
+                rows, skipped = parse_overpass(d)
+            n, lv, ht = store(c, b.town, rows, u, b.source, bbox)
+        return dict(town=b.town, source=b.source, read=len(rows), skipped=skipped, stored=n, with_levels=lv, with_height=ht, attribution=ATTRIBUTION)
+
+    @app.get('/api/buildings/summary')
+    def buildings_summary(u=Depends(need('citizen'))):
+        with Tx(u) as c:
+            towns = c.execute("""SELECT town, count(*) buildings, count(levels) with_levels, count(height_m) with_height, max(retrieved_at)::date retrieved
+                                 FROM cadastre.building GROUP BY town ORDER BY town""").fetchall()
+        return dict(towns=towns, attribution=ATTRIBUTION)
+
+    def parcel_geom(c, fid, on=None):
+        m = PARCEL_RE.match(fid)
+        if not m: raise HTTPException(404, 'not a parcel id')
+        town = {v: k for k, v in TCODE.items()}[m.group(1)]
+        v = c.execute("""SELECT g, ST_Area(ST_Transform(g, %s)) area FROM cadastre.la_spatialunit_version WHERE town = %s AND block = %s AND parcel_no = %s AND kind <> 'proposed'
+                         AND valid_time @> %s::date AND upper_inf(recorded_time) ORDER BY version_id DESC LIMIT 1""",
+                      [UTM[town], town, m.group(2), int(m.group(3)), on or dt.date.today().isoformat()]).fetchone()
+        if not v: raise HTTPException(404, f'{fid} is not in force on {on or "today"}')
+        return town, v
+
+    def feature(r, on_parcel=None):
+        lv, h = r['levels'], float(r['height_m']) if r['height_m'] is not None else None
+        shown = h if h is not None else (lv * STOREY_M if lv else STOREY_M)
+        return dict(type='Feature', geometry=r['gj'], properties=dict(
+            building_id=r['building_id'], osm=r['source_id'], name=r['name'], building=r['building'], levels=lv, height_m=h, height_shown_m=round(shown, 1),
+            height_basis='tagged height' if h is not None else 'levels × 3 m (assumed)' if lv else 'not tagged: 3 m assumed',
+            footprint_m2=round(r['m2'], 1), share_in_parcel=round(r['share'], 3) if r.get('share') is not None else None, on_parcel=on_parcel,
+            also_on=[dict(parcel=x.split(':')[0], m2=int(x.split(':')[1])) for x in (r.get('spans') or [])] if on_parcel else None))
+
+    @app.get('/api/parcels/{fid}/buildings')
+    def parcel_buildings(fid: str, on: str | None = None, around_m: int = 0, u=Depends(need('citizen'))):
+        """OpenStreetMap buildings on a parcel (more than half of the footprint inside it), and optionally those within around_m metres for 3D context."""
+        around_m = max(0, min(around_m, 300))
+        if not PARCEL_RE.match(fid): raise HTTPException(404, 'not a parcel id')
+        empty = dict(type='FeatureCollection', features=[])
+        with Tx(u) as c:
+            try: town, v = parcel_geom(c, fid, on)
+            except HTTPException:    # the parcel is not in force on that date: no buildings to place on it
+                return dict(feature_id=fid, parcel_area_m2=None, on_parcel=empty, nearby=empty, note=NOTE)
+            rows = c.execute("""SELECT b.building_id, b.source_id, b.name, b.building, b.levels, b.height_m, ST_AsGeoJSON(b.g, 7)::json gj,
+                                       ST_Area(ST_Transform(b.g, %(utm)s)) m2,
+                                       ST_Area(ST_Transform(ST_Intersection(b.g, %(pg)s), %(utm)s)) / NULLIF(ST_Area(ST_Transform(b.g, %(utm)s)), 0) share,
+                                       ST_Area(ST_Transform(ST_Intersection(b.g, %(pg)s), %(utm)s)) / NULLIF(%(pa)s, 0) cover,
+                                       (SELECT array_agg('P-' || %(code)s || '-' || v.block || '-' || v.parcel_no || ':' || round(ST_Area(ST_Transform(ST_Intersection(v.g, b.g), %(utm)s)))::int ORDER BY v.block, v.parcel_no)
+                                          FROM cadastre.la_spatialunit_version v WHERE v.town = %(town)s AND v.kind <> 'proposed' AND upper_inf(v.recorded_time) AND v.valid_time @> %(on)s::date
+                                            AND ST_Intersects(v.g, b.g) AND NOT ST_Equals(v.g, %(pg)s) AND ST_Area(ST_Transform(ST_Intersection(v.g, b.g), %(utm)s)) > 5) spans
+                                FROM cadastre.building b
+                                WHERE b.town = %(town)s AND ST_DWithin(ST_Transform(b.g, %(utm)s), ST_Transform(%(pg)s, %(utm)s), %(r)s)
+                                ORDER BY share DESC NULLS LAST, m2 DESC LIMIT 400""", dict(utm=UTM[town], pg=v['g'], town=town, r=around_m, pa=v['area'], code=TCODE[town],
+                                                                                     on=on or dt.date.today().isoformat())).fetchall()
+        is_on = lambda r: (r['share'] or 0) > 0.5 or (r['cover'] or 0) > 0.5     # most of the building, or a building covering most of the parcel
+        on_p = [feature(r, True) for r in rows if is_on(r)]
+        near = [feature(r, False) for r in rows if not is_on(r)]
+        return dict(feature_id=fid, parcel_area_m2=round(v['area'], 1), on_parcel=dict(type='FeatureCollection', features=on_p),
+                    nearby=dict(type='FeatureCollection', features=near), note=NOTE)
+
+    @app.get('/api/buildings/{bid}/sectional-draft')
+    def sectional_draft(bid: int, fid: str, u=Depends(need('surveyor'))):
+        """A draft sectional plan made from a mapped building: one unit per storey, clipped to the parcel, unit factors in proportion
+        to floor area and adding up to 10,000. Uses, unit divisions, common property and measured heights are for the surveyor to complete."""
+        with Tx(u) as c:
+            town, v = parcel_geom(c, fid)
+            b = c.execute("""SELECT building_id, source_id, name, levels, height_m, ST_Multi(ST_CollectionExtract(ST_Intersection(g, %(pg)s), 3)) cg,
+                                    ST_Area(ST_Transform(ST_Difference(g, %(pg)s), %(utm)s)) outside_m2 FROM cadastre.building WHERE building_id = %(id)s""",
+                          dict(pg=v['g'], id=bid, utm=UTM[town])).fetchone()
+            if not b: raise HTTPException(404, 'building not found')
+            fp = c.execute('SELECT ST_AsGeoJSON(%(g)s::geometry, 8)::json gj, ST_Area(ST_Transform(%(g)s::geometry, %(utm)s)) m2', dict(g=b['cg'], utm=UTM[town])).fetchone()
+        if not fp['m2'] or fp['m2'] < 10: raise HTTPException(409, 'the building hardly overlaps this parcel')
+        levels = b['levels'] or (max(1, round(float(b['height_m']) / STOREY_M)) if b['height_m'] else 1)
+        levels = min(levels, 60)
+        area = round(fp['m2'], 1)
+        # largest-remainder rounding so that the unit factors add up to exactly 10,000
+        raw = [10000 / levels] * levels; fac = [int(x) for x in raw]
+        for i in sorted(range(levels), key=lambda i: raw[i] - fac[i], reverse=True)[:10000 - sum(fac)]: fac[i] += 1
+        feats = [dict(type='Feature', geometry=fp['gj'], properties=dict(
+            label=f'Unit {i + 1}', unit_no=i + 1, kind='unit', level=i, z_floor=round(i * STOREY_M, 2), z_ceiling=round(i * STOREY_M + CEILING_M, 2),
+            unit_factor=fac[i], floor_area_m2=area)) for i in range(levels)]
+        return dict(type='FeatureCollection', crs=dict(type='name', properties=dict(name='urn:ogc:def:crs:EPSG::4326')), features=feats,
+                    draft=dict(parcel=fid, building=b['source_id'], name=b['name'], levels=levels, outside_parcel_m2=round(b['outside_m2'], 1),
+                               warning=(f"The mapped building extends {b['outside_m2']:,.0f} m² beyond {fid}. A sectional plan is drawn on one parcel: the parcels "
+                                        'may need to be amalgamated first, or the footprint may be mapped inaccurately.') if b['outside_m2'] > 5 else None, levels_basis='tagged building:levels' if b['levels'] else
+                               'from the tagged height' if b['height_m'] else 'not tagged: one storey assumed',
+                               note=f'Draft from an OpenStreetMap footprint ({ATTRIBUTION}). One unit per storey, storeys of {STOREY_M:.0f} m with {CEILING_M} m ceilings assumed. '
+                                    'Divide the floors into units, add the common property and exclusive use areas, state the uses, and replace the heights '
+                                    'and outlines with measured ones before lodging.'))

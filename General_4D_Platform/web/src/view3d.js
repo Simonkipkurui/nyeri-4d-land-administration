@@ -38,6 +38,7 @@ export async function open3d(opts) {
   box.innerHTML = `<div class="v3dbar"><b>${esc(opts.title)}</b>
       <label>${esc(t.showlevel)} <select id="v3dlevel"><option value="">${esc(t.alllevels)}</option></select></label>
       <label class="chk"><input type="checkbox" id="v3dspread"> ${esc(t.spread)}</label>
+      ${opts.buildings && opts.buildings.features && opts.buildings.features.length ? `<label class="chk"><input type="checkbox" id="v3dbld" checked> ${esc(t.showbld)}</label>` : ''}
       <button type="button" class="secondary" id="v3dclose">${esc(t.close)}</button></div>
     <div id="v3dc"><p class="v3dmsg">${esc(t.loading3d)}</p></div><p class="v3dnote small" id="v3dnote"></p>`;
   opts.host.append(box);
@@ -68,32 +69,50 @@ export async function open3d(opts) {
   const levels = [...new Set(feats.map((f) => f.properties.level).filter((x) => x != null))].sort((a, b) => a - b);
   const sel = box.querySelector('#v3dlevel');
   levels.forEach((l) => sel.insertAdjacentHTML('beforeend', `<option value="${esc(l)}">${esc(t.level)} ${esc(l)}</option>`));
-  box.querySelector('#v3dnote').textContent = (ground ? t.datumground : t.datumother.replace('{d}', opts.datum).replace('{z}', base.toFixed(2))) + ' ' + t.note3d;
+  const blds = (opts.buildings && opts.buildings.features) || [];
+  box.querySelector('#v3dnote').textContent = (ground ? t.datumground : t.datumother.replace('{d}', opts.datum).replace('{z}', base.toFixed(2))) + ' ' + t.note3d + (blds.length ? ' ' + t.osmnote : '');
 
+  let focus = [];
   const draw = () => {
-    viewer.entities.removeAll();
+    viewer.entities.removeAll(); focus = [];
     const spread = box.querySelector('#v3dspread').checked ? 6 : 0, only = sel.value;
     let ui = 0;
     for (const ring of polys(opts.parcel).map((p) => p[0])) {
-      viewer.entities.add({ name: t.parcel, polyline: { positions: ring.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y, 0.15)), width: 3, material: Cesium.Color.fromCssColorString('#00bcd4') } });
+      focus.push(viewer.entities.add({ name: t.parcel, polyline: { positions: ring.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y, 0.15)), width: 3, material: Cesium.Color.fromCssColorString('#00bcd4') } }));
+    }
+    if (blds.length && box.querySelector('#v3dbld').checked) {
+      for (const b of blds) {
+        const p = b.properties, assumed = p.height_m == null;
+        const col = Cesium.Color.fromCssColorString(p.on_parcel ? '#90a4ae' : '#cfd8dc').withAlpha(assumed ? 0.45 : 0.8);
+        const desc = `<table class="cesium-infoBox-defaultTable"><tr><th>OSM</th><td>${esc(p.osm)}</td></tr><tr><th>${esc(t.kind)}</th><td>${esc(p.building)}</td></tr>
+          ${p.levels ? `<tr><th>${esc(t.levels)}</th><td>${esc(p.levels)}</td></tr>` : ''}<tr><th>${esc(t.height)}</th><td>${esc(p.height_shown_m)} m (${esc(p.height_basis)})</td></tr>
+          <tr><th>${esc(t.footprint)}</th><td>${esc(p.footprint_m2)} m²</td></tr></table>`;
+        for (const poly of polys(b.geometry)) {
+          const [outer, ...holes] = poly.map((r) => r.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y)));
+          const e = viewer.entities.add({ name: p.name || p.building || 'building', description: desc, polygon: { hierarchy: new Cesium.PolygonHierarchy(outer, holes.map((h) => new Cesium.PolygonHierarchy(h))),
+            height: 0, extrudedHeight: p.height_shown_m, material: col, outline: true, outlineColor: Cesium.Color.fromCssColorString('#546e7a').withAlpha(0.6) } });
+          if (p.on_parcel && !feats.length) focus.push(e);
+        }
+      }
     }
     for (const f of feats) {
       const p = f.properties, kind = p.unit_kind || p.kind || 'unit', lvl = p.level ?? 0;
-      if (only !== '' && String(lvl) !== only) { if (kind !== 'common') ui += 1; continue; }
+      if (only !== '' && String(lvl) !== only) { if (kind === 'unit') ui += 1; continue; }
       const z0 = Number(p.z_floor) - base + spread * lvl, z1 = Number(p.z_ceiling) - base + spread * lvl;
       if (!Number.isFinite(z0) || !Number.isFinite(z1)) continue;
-      const col = Cesium.Color.fromCssColorString(kind === 'common' ? '#9e9e9e' : UNIT_COLOURS[ui++ % UNIT_COLOURS.length]);   // each unit its own colour
+      const col = Cesium.Color.fromCssColorString(kind === 'common' ? '#9e9e9e' : kind === 'exclusive_use' ? '#bdbdbd' : UNIT_COLOURS[ui++ % UNIT_COLOURS.length]);   // each unit its own colour
       const desc = `<table class="cesium-infoBox-defaultTable"><tr><th>${esc(t.kind)}</th><td>${esc(kind === 'common' ? t.common : t.unit)}</td></tr>
-        <tr><th>${esc(t.level)}</th><td>${esc(lvl)}</td></tr><tr><th>${esc(t.floor)}</th><td>${esc(Number(p.z_floor).toFixed(2))} m</td></tr>
+        ${p.unit_no != null ? `<tr><th>${esc(t.unitno)}</th><td>${esc(p.unit_no)}</td></tr>` : ''}${p.unit_factor != null ? `<tr><th>${esc(t.uf)}</th><td>${esc(p.unit_factor)}</td></tr>` : ''}
+        ${p.use ? `<tr><th>${esc(t.use)}</th><td>${esc(p.use)}</td></tr>` : ''}<tr><th>${esc(t.level)}</th><td>${esc(lvl)}</td></tr><tr><th>${esc(t.floor)}</th><td>${esc(Number(p.z_floor).toFixed(2))} m</td></tr>
         <tr><th>${esc(t.ceiling)}</th><td>${esc(Number(p.z_ceiling).toFixed(2))} m</td></tr><tr><th>${esc(t.height)}</th><td>${esc((p.z_ceiling - p.z_floor).toFixed(2))} m</td></tr>
         ${(p.floor_area_m2 ?? p.stated_area_m2 ?? p.computed_area_m2) != null ? `<tr><th>${esc(t.area)}</th><td>${esc(p.floor_area_m2 ?? p.stated_area_m2 ?? p.computed_area_m2)} m²</td></tr>` : ''}${opts.ref ? `<tr><th>${esc(t.plan)}</th><td>${esc(opts.ref)}</td></tr>` : ''}</table>`;
       let cx = 0, cy = 0, n = 0;
       for (const poly of polys(f.geometry)) {
         const [outer, ...holes] = poly.map((r) => r.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y)));
         poly[0].slice(0, -1).forEach(([x, y]) => { cx += x; cy += y; n += 1; });
-        viewer.entities.add({ name: String(p.label ?? ''), description: desc, polygon: {
+        focus.push(viewer.entities.add({ name: String(p.label ?? ''), description: desc, polygon: {
           hierarchy: new Cesium.PolygonHierarchy(outer, holes.map((h) => new Cesium.PolygonHierarchy(h))), height: z0, extrudedHeight: z1,
-          material: col.withAlpha(kind === 'common' ? 0.35 : 0.6), outline: true, outlineColor: Cesium.Color.BLACK.withAlpha(0.7) } });
+          material: col.withAlpha(kind === 'common' ? 0.35 : 0.6), outline: true, outlineColor: Cesium.Color.BLACK.withAlpha(0.7) } }));
       }
       if (n) viewer.entities.add({ name: String(p.label ?? ''), description: desc, position: Cesium.Cartesian3.fromDegrees(cx / n, cy / n, (z0 + z1) / 2),
         label: { text: String(p.label ?? ''), font: '600 13px system-ui, sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3,
@@ -102,8 +121,8 @@ export async function open3d(opts) {
     viewer.scene.requestRender();
   };
   draw();
-  sel.onchange = draw; box.querySelector('#v3dspread').onchange = draw;
-  await viewer.flyTo(viewer.entities, { duration: 0, offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-32), 0) });
+  sel.onchange = draw; box.querySelector('#v3dspread').onchange = draw; if (box.querySelector('#v3dbld')) box.querySelector('#v3dbld').onchange = draw;
+  await viewer.flyTo(focus.length ? focus : viewer.entities, { duration: 0, offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-32), 0) });
   box.querySelector('#v3dclose').focus();
   return viewer;
 }
