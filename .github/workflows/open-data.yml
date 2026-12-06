@@ -1,0 +1,9 @@
+name: open-data probe
+on:
+  push:
+    branches: ['open-data-*']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo probe
