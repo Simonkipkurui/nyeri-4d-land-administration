@@ -51,7 +51,7 @@ async def main():
         txt = await ct.inner_text('#landbox'); check('citizen sees sectional units', 'Sectional units (3D)' in txt and '4 unit(s) on 3 level(s)' in txt)
         await ct.screenshot(path=S+'44_parcel_units.png')
         await ct.click('[data-u3] >> nth=0'); await ct.wait_for_selector('#v3dc canvas', timeout=60000); await ct.wait_for_timeout(6000)
-        check('citizen 3D view drawn', await entities(ct)); check('parcel outline + honest note', 'Terrain is not modelled' in await ct.inner_text('#v3dnote'))
+        check('citizen 3D view drawn', await entities(ct)); check('parcel outline + honest note', 'not a registered sectional title' in await ct.inner_text('#v3dnote'))
         await ct.screenshot(path=S+'45_3d_citizen.png')
         await ct.click('#v3dclose'); await ct.click('#langbtn'); await ct.wait_for_timeout(2500)
         check('Kiswahili 3D labels', 'Sehemu za jengo (3D)' in await ct.inner_text('#info') and 'Tazama kwa 3D' in await ct.inner_text('#info'))

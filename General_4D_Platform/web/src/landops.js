@@ -37,12 +37,16 @@ const STR = {
     alllevels: 'all levels', spread: 'Lift floors apart', close: 'Close', loading3d: 'Loading the 3D view…', nowebgl: 'This browser cannot draw 3D (WebGL is off or not supported).',
     level: 'Level', floor: 'Floor', ceiling: 'Ceiling', height: 'Height', kind: 'Part', unit: 'unit', common: 'common property', area: 'Floor area', plan: 'Plan', parcel: 'Parcel',
     datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
-    note3d: 'Terrain is not modelled. A plan shown here is not a registered sectional title.', zcol: 'Floor–ceiling m',
+    note3d: 'A plan shown here is not a registered sectional title.', noterrain: 'Terrain is not modelled here.',
+    terrainnote: 'Ground: Copernicus DEM GLO-30 (30 m surface model). Building heights: tagged, or Google Open Buildings 2.5D estimates (CC BY 4.0), or assumed where marked.',
+    asin: 'Buildings as in', latest: 'latest', hist: 'Height by year', grew: 'rose from {a} m ({y0}) to {b} m ({y1})', appeared: 'first seen in {y}',
+    vchead: 'Buildings that rose by a storey or more, 2016–2023 (Objective 2 screen)', vcnote: 'From Google Open Buildings 2.5D Temporal heights, model estimates from Sentinel-2 imagery. A rise is a signal to review (building approval, sectional plan), not a measurement.', vcnone: 'No building in this town rose by a storey or more in the height data.',
+    showparcel: 'Show', vcflag: 'possible new storey(s)', zcol: 'Floor–ceiling m',
     checkfor: 'Check a plan for this parcel (3D)', checkhead: 'Check a survey or sectional plan', checknote: 'Anyone signed in can check a plan against the 4D cadastre and see it in 3D. Only a licensed surveyor can lodge a plan, and only a registrar can approve or register one.',
-    bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', bldlayer: 'Buildings (OpenStreetMap, by storeys)', map3dtip: 'Show this part of the map in 3D with its buildings', map3dtitle: 'Buildings in 3D',
-    nobld: 'No buildings are loaded here yet; they are loaded from OpenStreetMap automatically, so try again in a few minutes.', alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
+    bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', bldlayer: 'Buildings (by storeys)', map3dtip: 'Show this part of the map in 3D with its buildings', map3dtitle: 'Buildings in 3D',
+    nobld: 'No buildings are loaded here yet; they are loaded from OpenStreetMap automatically, so try again in a few minutes.', alsoon: 'also on', bldhead: 'Buildings', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
     footprint: 'footprint', draft: 'Draft a sectional plan from this building', draftloaded: 'Draft sectional plan from {b} loaded ({l} storey(s), one unit per storey). Divide the floors into units, add the common property and the uses, and replace assumed heights with measured ones before lodging.',
-    osmnote: 'Building footprints © OpenStreetMap contributors (ODbL). Heights are drawn as tagged; untagged buildings are drawn 3 m high (assumed).', showbld: 'Buildings',
+    osmnote: 'Building footprints: © OpenStreetMap contributors and Overture Maps (Google Open Buildings, Microsoft, Esri), ODbL. Heights as tagged, or Google 2.5D estimates; otherwise 3 m (assumed).', showbld: 'Buildings',
     reghead: 'Sectional plan register', regunits: 'Unit registers', title: 'Title', uf: 'Unit factor', use: 'Use', countydue: 'county to be notified by {d}', countydone: 'county notified on {d}',
     toregister: 'Approved sectional plans to register', register: 'Register (regulations 9–10)', registered: 'registered as {n}', schedule: 'Unit schedule (Form SP 4)', unitno: 'Unit',
     bldimport: 'Building footprints (OpenStreetMap)', bldfetch: 'Import from OpenStreetMap for {t}', bldfile: 'or upload Overpass JSON / GeoJSON', notify: 'County notified',
@@ -66,12 +70,16 @@ const STR = {
     alllevels: 'ghorofa zote', spread: 'Tenganisha ghorofa', close: 'Funga', loading3d: 'Inapakia mwonekano wa 3D…', nowebgl: 'Kivinjari hiki hakiwezi kuchora 3D (WebGL imezimwa au haitumiki).',
     level: 'Ghorofa', floor: 'Sakafu', ceiling: 'Dari', height: 'Kimo', kind: 'Sehemu', unit: 'sehemu ya mtu', common: 'mali ya pamoja', area: 'Eneo la sakafu', plan: 'Ramani', parcel: 'Kipande',
     datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
-    note3d: 'Mwinuko wa ardhi hauonyeshwi. Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', zcol: 'Sakafu–dari m',
+    note3d: 'Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', noterrain: 'Mwinuko wa ardhi hauonyeshwi hapa.',
+    terrainnote: 'Ardhi: Copernicus DEM GLO-30 (mita 30). Kimo cha majengo: kilichowekwa, au makadirio ya Google Open Buildings 2.5D (CC BY 4.0), au makadirio pale palipoonyeshwa.',
+    asin: 'Majengo kama mwaka', latest: 'ya karibuni', hist: 'Kimo kwa mwaka', grew: 'kimepanda kutoka m {a} ({y0}) hadi m {b} ({y1})', appeared: 'lilionekana kwanza {y}',
+    vchead: 'Majengo yaliyopanda kwa ghorofa moja au zaidi, 2016–2023 (uchunguzi wa Lengo la Pili)', vcnote: 'Kutoka kwa makadirio ya kimo ya Google Open Buildings 2.5D (picha za Sentinel-2). Kupanda ni ishara ya kukagua (idhini ya ujenzi, ramani ya sehemu), si kipimo.', vcnone: 'Hakuna jengo katika mji huu lililopanda kwa ghorofa moja au zaidi kwenye data ya kimo.',
+    showparcel: 'Onyesha', vcflag: 'huenda kuna ghorofa mpya', zcol: 'Sakafu–dari m',
     checkfor: 'Kagua ramani ya kipande hiki (3D)', checkhead: 'Kagua ramani ya upimaji au ya sehemu za jengo', checknote: 'Yeyote aliyeingia anaweza kukagua ramani dhidi ya kadastra ya 4D na kuiona kwa 3D. Mpima mwenye leseni pekee ndiye anaweza kuwasilisha ramani, na msajili pekee ndiye anaweza kuidhinisha au kuisajili.',
-    bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', bldlayer: 'Majengo (OpenStreetMap, kwa ghorofa)', map3dtip: 'Onyesha sehemu hii ya ramani kwa 3D pamoja na majengo yake', map3dtitle: 'Majengo kwa 3D',
-    nobld: 'Bado hakuna majengo yaliyopakiwa hapa; yanapakiwa kutoka OpenStreetMap yenyewe, jaribu tena baada ya dakika chache.', alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
+    bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', bldlayer: 'Majengo (kwa ghorofa)', map3dtip: 'Onyesha sehemu hii ya ramani kwa 3D pamoja na majengo yake', map3dtitle: 'Majengo kwa 3D',
+    nobld: 'Bado hakuna majengo yaliyopakiwa hapa; yanapakiwa kutoka OpenStreetMap yenyewe, jaribu tena baada ya dakika chache.', alsoon: 'pia kwenye', bldhead: 'Majengo', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
     footprint: 'eneo la msingi', draft: 'Andaa rasimu ya ramani ya sehemu kutoka jengo hili', draftloaded: 'Rasimu ya ramani ya sehemu kutoka {b} imepakiwa (ghorofa {l}, sehemu moja kwa kila ghorofa). Gawanya ghorofa kuwa sehemu, ongeza mali ya pamoja na matumizi, na weka vipimo halisi vya urefu kabla ya kuwasilisha.',
-    osmnote: 'Majengo © wachangiaji wa OpenStreetMap (ODbL). Kimo kinachorwa kama kilivyowekwa; majengo yasiyo na kimo yanachorwa mita 3 (makadirio).', showbld: 'Majengo',
+    osmnote: 'Majengo: © wachangiaji wa OpenStreetMap na Overture Maps (Google Open Buildings, Microsoft, Esri), ODbL. Kimo kama kilivyowekwa, au makadirio ya Google 2.5D; vinginevyo mita 3 (makadirio).', showbld: 'Majengo',
     reghead: 'Rejista ya ramani za sehemu', regunits: 'Rejista za sehemu', title: 'Hatimiliki', uf: 'Kipimo cha sehemu', use: 'Matumizi', countydue: 'kaunti ijulishwe kabla ya {d}', countydone: 'kaunti ilijulishwa tarehe {d}',
     toregister: 'Ramani za sehemu zilizoidhinishwa zinazosubiri usajili', register: 'Sajili (kanuni 9–10)', registered: 'imesajiliwa kama {n}', schedule: 'Jedwali la sehemu (Fomu SP 4)', unitno: 'Sehemu',
     bldimport: 'Majengo (OpenStreetMap)', bldfetch: 'Leta kutoka OpenStreetMap kwa {t}', bldfile: 'au pakia Overpass JSON / GeoJSON', notify: 'Kaunti imejulishwa',
@@ -102,7 +110,7 @@ const bldSrc = new VectorSource({ strategy: bboxStrategy, loader: async (extent,
     const fs = C.gj.readFeatures(d); bldSrc.addFeatures(fs); ok(fs);
   } catch (e) { bldSrc.removeLoadedExtent(extent); fail(); }
 } });
-const bldLayer = new VectorLayer({ source: bldSrc, style: bldStyle, maxResolution: 4, visible: true, properties: { title: 'Buildings (OpenStreetMap, by storeys)', group: 'over' } });
+const bldLayer = new VectorLayer({ source: bldSrc, style: bldStyle, maxResolution: 4, visible: true, properties: { title: 'Buildings (by storeys)', group: 'over' } });
 
 async function map3d() {
   const map = C.map, view = map.getView();
@@ -118,8 +126,10 @@ async function map3d() {
   const sel = C.state.selected && C.state.selected.class === 'parcel' ? C.state.selected : null;
   const imagery = { layers: C.L.s2early.getSource().getParams().LAYERS, overlay: { layers: 'parcels', params: { town: $('#town').value, valid: $('#valid').value, known: $('#known').value } } };
   const range = Math.min(900, Math.max(220, (ext[2] - ext[0]) * 111320 * 0.5));
+  let terrain = null;
+  try { terrain = await C.api('/api/terrain?' + new URLSearchParams({ bbox: [ext[0] - 0.003, ext[1] - 0.003, ext[2] + 0.003, ext[3] + 0.003].map((x) => x.toFixed(6)).join(','), n: 128 })); } catch { /* flat */ }
   return open3d({ host: $('#map'), title: s('map3dtitle') + (sel ? ' · ' + sel.feature_id : ''), units, parcel: sel && sel.geometry, datum: 'ground', buildings: blds,
-    imagery, view: { lon, lat, range }, colourBuildings: true, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
+    imagery, view: { lon, lat, range }, colourBuildings: true, terrain, year: mapYear(), t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
 }
 
 function showPlan(fc) {
@@ -129,7 +139,7 @@ function showPlan(fc) {
 }
 
 // ---------------- 3D view of sectional units ----------------
-const T3 = ['title3d', 'showlevel', 'alllevels', 'spread', 'close', 'loading3d', 'nowebgl', 'level', 'floor', 'ceiling', 'height', 'kind', 'unit', 'common', 'area', 'plan', 'parcel', 'datumground', 'datumother', 'note3d', 'osmnote', 'showbld', 'levels', 'notagged', 'footprint', 'unitno', 'uf', 'use'];
+const T3 = ['asin', 'latest', 'hist', 'terrainnote', 'noterrain', 'title3d', 'showlevel', 'alllevels', 'spread', 'close', 'loading3d', 'nowebgl', 'level', 'floor', 'ceiling', 'height', 'kind', 'unit', 'common', 'area', 'plan', 'parcel', 'datumground', 'datumother', 'note3d', 'osmnote', 'showbld', 'levels', 'notagged', 'footprint', 'unitno', 'uf', 'use'];
 const has3d = (fc) => !!(fc && fc.features && fc.features.some((f) => f.properties && f.properties.z_floor != null && f.properties.z_ceiling != null));
 async function show3d({ title, units, parent, datum, ref, buildings }) {
   let parcel = null;
@@ -140,8 +150,16 @@ async function show3d({ title, units, parent, datum, ref, buildings }) {
   if (!buildings && parent) {
     try { const b = await C.api(`/api/parcels/${encodeURIComponent(parent)}/buildings?around_m=120`); buildings = { type: 'FeatureCollection', features: [...b.on_parcel.features, ...b.nearby.features] }; } catch { /* no buildings */ }
   }
-  return open3d({ host: $('#map'), title, units: units || { type: 'FeatureCollection', features: [] }, parcel, datum, ref, buildings, imagery, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
+  let terrain = null;
+  if (parcel) {
+    const xs = polysOf(parcel).flat(2), lons = xs.filter((_, i) => i % 2 === 0), lats = xs.filter((_, i) => i % 2 === 1);
+    try { terrain = await C.api('/api/terrain?' + new URLSearchParams({ bbox: [Math.min(...lons) - 0.004, Math.min(...lats) - 0.004, Math.max(...lons) + 0.004, Math.max(...lats) + 0.004].map((x) => x.toFixed(6)).join(','), n: 96 })); } catch { /* flat */ }
+  }
+  return open3d({ host: $('#map'), title, units: units || { type: 'FeatureCollection', features: [] }, parcel, datum, ref, buildings, imagery, terrain, year: mapYear(),
+    t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
 }
+const polysOf = (g) => (!g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []).map((p) => p[0]);
+const mapYear = () => { const y = Number(String($('#valid').value).slice(0, 4)); return y >= 2016 && y <= 2023 ? y : 'latest'; };
 const btn3d = (attr) => `<button type="button" class="secondary b3d" ${attr}>🧊 ${s('view3d')}</button>`;
 
 async function raw(path, body) {
@@ -208,8 +226,10 @@ export async function parcelSections(f) {
   if (bd) {
     const onp = bd.on_parcel.features;
     h += `<h2>${s('bldhead')}</h2>` + (onp.length ? `<ul>${onp.map((b, i) => { const p = b.properties;
-      return `<li>${esc(p.name || p.building)} <span class="small">· ${p.levels ? esc(p.levels) + ' ' + esc(s('levels')) : ''}${p.height_m != null ? ' · ' + esc(p.height_m) + ' m' : p.levels ? '' : esc(s('notagged'))}
-        · ${esc(s('footprint'))} ${esc(p.footprint_m2)} m²${p.also_on && p.also_on.length ? ` · <b>${esc(s('alsoon'))} ${p.also_on.map((x) => `${esc(x.parcel)} (${esc(x.m2)} m²)`).join(', ')}</b>` : ''} · <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(p.osm)}</a></span>
+      const gr = p.growth;
+      return `<li>${esc(p.name || p.building)} <span class="small">· ${p.levels ? esc(p.levels) + ' ' + esc(s('levels')) + ' · ' : ''}${esc(p.height_shown_m)} m (${esc(p.height_basis)}) · ${esc(p.dataset || 'OpenStreetMap')}
+        ${gr ? `<br>${esc(s('grew', { a: gr.from_m, y0: gr.from_year, b: gr.to_m, y1: gr.to_year }))}${gr.appeared ? ' · ' + esc(s('appeared', { y: gr.appeared })) : ''}${p.vertical_change ? ` <span class="pill res-warn">${esc(s('vcflag'))}</span>` : ''}` : ''}
+        · ${esc(s('footprint'))} ${esc(p.footprint_m2)} m²${p.also_on && p.also_on.length ? ` · <b>${esc(s('alsoon'))} ${p.also_on.map((x) => `${esc(x.parcel)} (${esc(x.m2)} m²)`).join(', ')}</b>` : ''} ${p.osm ? ` · <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(p.osm)}</a>` : ''}</span>
         ${signedIn() ? `<br><button type="button" class="secondary" data-draft="${i}">${esc(s('draft'))}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="small">${s('bldnone')}</p>`)
       + (bd.nearby.features.length ? `<p class="small">${esc(s('bldnear', { n: bd.nearby.features.length }))}</p>` : '')
       + `<p>${btn3d('id="bld3d"')}</p>` + (bd.loading ? `<p class="small">${esc(s('bldloading'))}</p>` : '') + `<p class="small">${esc(s('osmnote'))}</p>`;
@@ -304,7 +324,14 @@ async function reviewSections(el) {
         ${st.blocks.map((b) => `<tr><td>${esc(b.block)}</td><td>${esc(b.sales)}</td><td>${kes(b.median_price_kes)}</td><td>${kes(b.median_per_m2_kes)}</td></tr>`).join('')}</table>` : `<p class="small">${s('nosales')}</p>`) + `<p class="small">${esc(st.note)}</p>`;
     }
   } catch (e) { h += `<p class="err">${esc(e.message)}</p>`; }
-  box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove(); if (isRegistrar()) el.append(box); else el.prepend(box);
+  try {
+    const vc = await C.api('/api/buildings/vertical-change?' + new URLSearchParams({ town, limit: 30 }));
+    h += `<h2>${s('vchead')}</h2>` + (vc.items.length ? `<table><tr><th>Building</th><th>m</th><th>Parcel</th></tr>${vc.items.map((x) => `<tr><td>${esc(x.name || x.building)}<br><span class="small">${esc(x.dataset || '')}</span></td>
+      <td>${esc(x.h0)} (${esc(x.y0)}) → ${esc(x.h1)} (${esc(x.y1)})<br><b>+${esc(x.rise)}</b></td><td>${x.parcel ? `<button class="secondary" data-vcsel="${esc(x.parcel)}">${esc(x.parcel)}</button>` : '–'}</td></tr>`).join('')}</table>` : `<p class="small">${esc(s('vcnone'))}</p>`)
+      + `<p class="small">${esc(s('vcnote'))}</p>`;
+  } catch { /* the height data is not loaded yet */ }
+  box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove();
+  box.querySelectorAll('[data-vcsel]').forEach((b) => b.onclick = () => { C.select(b.dataset.vcsel, true); C.showTab('info'); }); if (isRegistrar()) el.append(box); else el.prepend(box);
   const out = $('#pl_out');
   if (draft) {
     $('#pl_type').value = 'sectional'; $('#pl_sect').hidden = false; $('#pl_epsg').value = 4326;
