@@ -35,8 +35,15 @@ def box(t):
 def overture(town):
     w, s, e, n = box(town)
     path = os.path.join(OUT, f'_overture_{town}.geojson')
-    subprocess.run(['overturemaps', 'download', f'--bbox={w},{s},{e},{n}', '-f', 'geojson', '--type=building', '-o', path], check=True)
+    for attempt in range(6):            # the Overture release catalogue answers 429 when it is busy: wait and try again
+        r = subprocess.run(['overturemaps', 'download', f'--bbox={w},{s},{e},{n}', '-f', 'geojson', '--type=building', '-o', path], capture_output=True, text=True)
+        if r.returncode == 0 and os.path.exists(path): break
+        log('overture attempt', attempt + 1, 'failed:', (r.stderr or '').strip().splitlines()[-1:] )
+        time.sleep(45 * (attempt + 1))
+    else: raise RuntimeError('Overture download failed after 6 attempts: ' + ((r.stderr or '').strip().splitlines() or [''])[-1][:200])
     d = json.load(open(path)); os.remove(path)
+    for x in os.listdir(OUT):
+        if x.startswith('_overture_') and x.endswith('.state'): os.remove(os.path.join(OUT, x))
     feats = []
     for f in d.get('features', []):
         p = f.get('properties') or {}
@@ -69,9 +76,15 @@ def google_tiles():
     for r in res:
         if not r['url'].lower().endswith('.zip'): continue
         z = zipfile.ZipFile(io.BytesIO(requests.get(r['url'], timeout=300).content))
-        names = [x for x in z.namelist() if 'kenya' in x.lower()]
-        log('zip members for Kenya:', names[:5], 'of', len(z.namelist()))
-        for nm in names: urls += [u.strip() for u in z.read(nm).decode().splitlines() if u.strip().startswith('http')]
+        allnames = z.namelist()
+        log('zip members (sample):', allnames[:12])
+        names = [x for x in allnames if re.search(r'(^|[/_\-. ])(ken|kenya)([/_\-. ]|$)', x, re.I)]
+        log('zip members for Kenya:', names[:10], 'of', len(allnames))
+        for nm in names:
+            for u in z.read(nm).decode(errors='replace').splitlines():
+                u = u.strip().strip('"').strip(',')
+                if u.startswith('gs://'): u = 'https://storage.googleapis.com/' + u[5:]
+                if u.startswith('http') and u.lower().split('?')[0].endswith(('.tif', '.tiff')): urls.append(u)
     manifest['sources']['google_25d'] = dict(name='Google Open Buildings 2.5D Temporal (v1)', licence='CC BY 4.0 or ODbL 1.0',
                                              catalogue=HDX, tiles_listed_for_kenya=len(urls), example=urls[:2])
     return urls
@@ -140,12 +153,18 @@ def dem(town):
     for x in srcs: x.close()
     a = arr[0]; ny, nx = a.shape
     vals = [[round(float(v), 1) for v in row] for row in a]
+    for row in vals:                    # cells outside the tiles (nodata 0 at a tile edge) take the nearest valid value in the row
+        good = [i for i, v in enumerate(row) if v > 0]
+        if good and len(good) < nx:
+            for i in range(nx):
+                if row[i] <= 0: row[i] = row[min(good, key=lambda g: abs(g - i))]
+    a_min = min(v for row in vals for v in row); a_max = max(v for row in vals for v in row)
     out = dict(town=town, bbox=[tr.c, tr.f + tr.e * ny, tr.c + tr.a * nx, tr.f], nx=nx, ny=ny, cell_deg=[tr.a, -tr.e], rows_from='north',
                units='metres above EGM2008 (orthometric)', note='Digital surface model: includes buildings and vegetation.', values=vals)
     with gzip.open(os.path.join(OUT, f'dem_{town}.json.gz'), 'wt') as f: json.dump(out, f, separators=(',', ':'))
     manifest['sources']['copernicus_dem'] = dict(name='Copernicus DEM GLO-30 Public', licence='Copernicus DEM licence (free use with attribution)',
                                                  url='https://registry.opendata.aws/copernicus-dem/', tiles=names)
-    return dict(nx=nx, ny=ny, min=float(a.min()), max=float(a.max()))
+    return dict(nx=nx, ny=ny, min=a_min, max=a_max)
 
 def step(name, fn, *a):
     try:
