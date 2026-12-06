@@ -35,6 +35,12 @@ const STR = {
     level: 'Level', floor: 'Floor', ceiling: 'Ceiling', height: 'Height', kind: 'Part', unit: 'unit', common: 'common property', area: 'Floor area', plan: 'Plan', parcel: 'Parcel',
     datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
     note3d: 'Terrain is not modelled. A plan shown here is not a registered sectional title.', zcol: 'Floor–ceiling m',
+    alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
+    footprint: 'footprint', draft: 'Draft a sectional plan from this building', draftloaded: 'Draft sectional plan from {b} loaded ({l} storey(s), one unit per storey). Divide the floors into units, add the common property and the uses, and replace assumed heights with measured ones before lodging.',
+    osmnote: 'Building footprints © OpenStreetMap contributors (ODbL). Heights are drawn as tagged; untagged buildings are drawn 3 m high (assumed).', showbld: 'Buildings',
+    reghead: 'Sectional plan register', regunits: 'Unit registers', title: 'Title', uf: 'Unit factor', use: 'Use', countydue: 'county to be notified by {d}', countydone: 'county notified on {d}',
+    toregister: 'Approved sectional plans to register', register: 'Register (regulations 9–10)', registered: 'registered as {n}', schedule: 'Unit schedule (Form SP 4)', unitno: 'Unit',
+    bldimport: 'Building footprints (OpenStreetMap)', bldfetch: 'Import from OpenStreetMap for {t}', bldfile: 'or upload Overpass JSON / GeoJSON', notify: 'County notified',
   },
   sw: {
     valhead: 'Thamani ya ardhi (ISO 19152-4)', inforce_s: 'inatumika', valnone: 'Hakuna thamani iliyorekodiwa kwa kipande hiki.', inforce: 'inatumika tarehe {d}', vdate: 'Tarehe ya thamani', vtype: 'Aina',
@@ -56,6 +62,12 @@ const STR = {
     level: 'Ghorofa', floor: 'Sakafu', ceiling: 'Dari', height: 'Kimo', kind: 'Sehemu', unit: 'sehemu ya mtu', common: 'mali ya pamoja', area: 'Eneo la sakafu', plan: 'Ramani', parcel: 'Kipande',
     datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
     note3d: 'Mwinuko wa ardhi hauonyeshwi. Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', zcol: 'Sakafu–dari m',
+    alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
+    footprint: 'eneo la msingi', draft: 'Andaa rasimu ya ramani ya sehemu kutoka jengo hili', draftloaded: 'Rasimu ya ramani ya sehemu kutoka {b} imepakiwa (ghorofa {l}, sehemu moja kwa kila ghorofa). Gawanya ghorofa kuwa sehemu, ongeza mali ya pamoja na matumizi, na weka vipimo halisi vya urefu kabla ya kuwasilisha.',
+    osmnote: 'Majengo © wachangiaji wa OpenStreetMap (ODbL). Kimo kinachorwa kama kilivyowekwa; majengo yasiyo na kimo yanachorwa mita 3 (makadirio).', showbld: 'Majengo',
+    reghead: 'Rejista ya ramani za sehemu', regunits: 'Rejista za sehemu', title: 'Hatimiliki', uf: 'Kipimo cha sehemu', use: 'Matumizi', countydue: 'kaunti ijulishwe kabla ya {d}', countydone: 'kaunti ilijulishwa tarehe {d}',
+    toregister: 'Ramani za sehemu zilizoidhinishwa zinazosubiri usajili', register: 'Sajili (kanuni 9–10)', registered: 'imesajiliwa kama {n}', schedule: 'Jedwali la sehemu (Fomu SP 4)', unitno: 'Sehemu',
+    bldimport: 'Majengo (OpenStreetMap)', bldfetch: 'Leta kutoka OpenStreetMap kwa {t}', bldfile: 'au pakia Overpass JSON / GeoJSON', notify: 'Kaunti imejulishwa',
   },
 };
 const s = (k, v = {}) => String((STR[C.getLang()] || STR.en)[k] ?? STR.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -74,15 +86,18 @@ function showPlan(fc) {
 }
 
 // ---------------- 3D view of sectional units ----------------
-const T3 = ['title3d', 'showlevel', 'alllevels', 'spread', 'close', 'loading3d', 'nowebgl', 'level', 'floor', 'ceiling', 'height', 'kind', 'unit', 'common', 'area', 'plan', 'parcel', 'datumground', 'datumother', 'note3d'];
+const T3 = ['title3d', 'showlevel', 'alllevels', 'spread', 'close', 'loading3d', 'nowebgl', 'level', 'floor', 'ceiling', 'height', 'kind', 'unit', 'common', 'area', 'plan', 'parcel', 'datumground', 'datumother', 'note3d', 'osmnote', 'showbld', 'levels', 'notagged', 'footprint', 'unitno', 'uf', 'use'];
 const has3d = (fc) => !!(fc && fc.features && fc.features.some((f) => f.properties && f.properties.z_floor != null && f.properties.z_ceiling != null));
-async function show3d({ title, units, parent, datum, ref }) {
+async function show3d({ title, units, parent, datum, ref, buildings }) {
   let parcel = null;
   if (parent) {
     try { parcel = (C.state.selected && C.state.selected.feature_id === parent ? C.state.selected : await C.api(`/api/gazetteer/feature/${encodeURIComponent(parent)}`)).geometry; } catch { /* drawn without the parcel */ }
   }
   const imagery = { layers: C.L.s2early.getSource().getParams().LAYERS, overlay: { layers: 'parcels', params: { town: $('#town').value, valid: $('#valid').value, known: $('#known').value } } };
-  return open3d({ host: $('#map'), title, units, parcel, datum, ref, imagery, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
+  if (!buildings && parent) {
+    try { const b = await C.api(`/api/parcels/${encodeURIComponent(parent)}/buildings?around_m=120`); buildings = { type: 'FeatureCollection', features: [...b.on_parcel.features, ...b.nearby.features] }; } catch { /* no buildings */ }
+  }
+  return open3d({ host: $('#map'), title, units: units || { type: 'FeatureCollection', features: [] }, parcel, datum, ref, buildings, imagery, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
 }
 const btn3d = (attr) => `<button type="button" class="secondary b3d" ${attr}>🧊 ${s('view3d')}</button>`;
 
@@ -97,13 +112,17 @@ function reportHTML(rep) {
   const order = { fail: 0, warn: 1, pass: 2 };
   const items = [...rep.items].sort((a, b) => order[a.level] - order[b.level]);
   const z = rep.parcels.some((p) => p.z_floor != null);
+  const sched = rep.schedule && rep.schedule.length ? `<h3>${s('schedule')}</h3><table><tr><th>${s('unitno')}</th><th>${s('uf')}</th><th>${s('area')} m²</th><th>${s('use')}</th><th>${s('level')}</th></tr>
+    ${rep.schedule.map((x) => `<tr><td>${esc(x.unit_no)}${x.parts > 1 ? ` <span class="small">(${esc(x.parts)} parts)</span>` : ''}</td><td>${esc(x.unit_factor ?? '–')}</td>
+      <td>${esc(x.stated_area_m2 ?? '–')} <span class="small">(${esc(x.computed_area_m2)})</span></td><td>${esc(x.use || '–')}</td><td>${esc((x.levels || []).join(', '))}</td></tr>`).join('')}
+    <tr><td><b>Total</b></td><td><b>${esc(rep.schedule.reduce((a, x) => a + (x.unit_factor || 0), 0).toLocaleString('en-KE'))}</b></td><td colspan="3"></td></tr></table>` : '';
   return `<p><span class="pill res-${esc(rep.result)}">${esc(s(rep.result))}</span> <span class="small">${esc(rep.parcels.length)} parcel(s) · cadastre valid on ${esc(rep.checked_on)} · EPSG:${esc(rep.source_epsg)}</span></p>
     <table class="report"><tr><th></th><th>Check</th><th>Parcel</th><th>Result</th></tr>${items.map((i) => `<tr class="lv-${esc(i.level)}"><td><span class="pill res-${esc(i.level)}">${esc(s(i.level))}</span></td>
       <td>${esc(i.check)}</td><td>${esc(i.label ?? '')}</td><td>${esc(i.message)}</td></tr>`).join('')}</table>
     <details><summary>${esc(rep.parcels.length)} parcel(s): stated and computed areas</summary><table><tr><th>Parcel</th>${z ? `<th>${s('level')}</th><th>${s('zcol')}</th>` : ''}<th>Stated m²</th><th>Computed m²</th><th>Misclosure m</th></tr>
       ${rep.parcels.map((p) => `<tr><td>${esc(p.label)}${p.unit_kind === 'common' ? ` <span class="small">(${esc(s('common'))})</span>` : ''}</td>${z ? `<td>${esc(p.level ?? '–')}</td><td>${p.z_floor != null ? esc(Number(p.z_floor).toFixed(2) + '–' + Number(p.z_ceiling).toFixed(2)) : '–'}</td>` : ''}
         <td>${esc(p.stated_area_m2 ?? '–')}</td><td>${esc(p.computed_area_m2)}</td><td>${esc(p.misclosure_m)}</td></tr>`).join('')}</table></details>${rep.height_datum ? `<p class="small">${s('heightdatum')}: ${esc(s(rep.height_datum))}</p>` : ''}
-    <p class="small">${esc(rep.tolerance_note)} ${esc(rep.note)}</p>`;
+    ${sched}<p class="small">${esc(rep.tolerance_note)} ${esc(rep.note)}</p>`;
 }
 
 // ---------------- parcel panel ----------------
@@ -112,8 +131,8 @@ export async function parcelSections(f) {
   const fid = encodeURIComponent(f.feature_id), on = $('#valid').value, known = $('#known').value;
   const today = new Date().toISOString().slice(0, 10);
   const q = new URLSearchParams({ on }); if (known && known < today) q.set('known', known);
-  const [v, l, u3] = await Promise.all([C.api(`/api/parcels/${fid}/values?${q}`).catch(() => null), C.api(`/api/parcels/${fid}/lodgements`).catch(() => null),
-    C.api(`/api/parcels/${fid}/units3d`).catch(() => null)]);
+  const [v, l, u3, bd, sr] = await Promise.all([C.api(`/api/parcels/${fid}/values?${q}`).catch(() => null), C.api(`/api/parcels/${fid}/lodgements`).catch(() => null),
+    C.api(`/api/parcels/${fid}/units3d`).catch(() => null), C.api(`/api/parcels/${fid}/buildings?around_m=120&on=${encodeURIComponent(on)}`).catch(() => null), C.api(`/api/parcels/${fid}/sectional`).catch(() => null)]);
   if (!C.state.selected || C.state.selected.feature_id !== f.feature_id) return;
   let h = '';
   if (v) {
@@ -142,6 +161,23 @@ export async function parcelSections(f) {
         <label>${s('pdate')} <input name="transaction_date" type="date" max="${today}" required></label>
         <label>${s('source')} <input name="source_ref" required placeholder="transfer instrument or stamp duty assessment"></label><button id="pricego">${s('save')}</button></div></details>`;
   }
+  const near = bd ? { type: 'FeatureCollection', features: [...bd.on_parcel.features, ...bd.nearby.features] } : null;
+  if (bd) {
+    const onp = bd.on_parcel.features;
+    h += `<h2>${s('bldhead')}</h2>` + (onp.length ? `<ul>${onp.map((b, i) => { const p = b.properties;
+      return `<li>${esc(p.name || p.building)} <span class="small">· ${p.levels ? esc(p.levels) + ' ' + esc(s('levels')) : ''}${p.height_m != null ? ' · ' + esc(p.height_m) + ' m' : p.levels ? '' : esc(s('notagged'))}
+        · ${esc(s('footprint'))} ${esc(p.footprint_m2)} m²${p.also_on && p.also_on.length ? ` · <b>${esc(s('alsoon'))} ${p.also_on.map((x) => `${esc(x.parcel)} (${esc(x.m2)} m²)`).join(', ')}</b>` : ''} · <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(p.osm)}</a></span>
+        ${isSurveyor() ? `<br><button type="button" class="secondary" data-draft="${i}">${esc(s('draft'))}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="small">${s('bldnone')}</p>`)
+      + (bd.nearby.features.length ? `<p class="small">${esc(s('bldnear', { n: bd.nearby.features.length }))}</p>` : '')
+      + (near.features.length ? `<p>${btn3d('id="bld3d"')}</p>` : '') + `<p class="small">${esc(s('osmnote'))}</p>`;
+  }
+  if (sr && sr.plans.length) {
+    h += `<h2>${s('reghead')}</h2>` + sr.plans.map((p) => `<p><b>${esc(p.sp_no)}</b> · ${esc(p.tenure)} · ${esc(p.registered)}${p.status === 'test' ? ' · test' : ''}<br>
+      <span class="small">${esc(p.corporation_name)} (${esc(p.corporation_cert)}) · ${p.county_notified ? esc(s('countydone', { d: p.county_notified })) : esc(s('countydue', { d: p.county_notice_due }))}</span>
+      ${isRegistrar() && !p.county_notified ? ` <button type="button" class="secondary" data-notify="${esc(p.sp_no)}">${s('notify')}</button>` : ''}</p>
+      <table><tr><th>${s('title')}</th><th>${s('uf')}</th><th>${s('area')} m²</th><th>${s('use')}</th><th>${s('level')}</th></tr>${p.unit_register.map((x) => `<tr><td>${esc(x.title_no)}</td><td>${esc(x.unit_factor)}</td>
+        <td>${esc(x.floor_area_m2)}</td><td>${esc(x.use || '–')}</td><td>${esc((x.levels || []).join(', '))}</td></tr>`).join('')}</table>`).join('') + `<p class="small">${esc(sr.note)}</p>`;
+  }
   const plans3d = (u3 && u3.plans || []).filter((x) => has3d(x.units));
   if (plans3d.length) {
     h += `<h2>${s('units3dhead')}</h2><ul>${plans3d.map((x, i) => `<li>${esc(x.ref)}${x.plan_no ? ' · ' + esc(x.plan_no) : ''} · ${esc(x.status.replace(/_/g, ' '))}<br>
@@ -166,14 +202,28 @@ export async function parcelSections(f) {
     const note = prompt('Why is this value withdrawn? (it stays in the history)'); if (!note) return;
     try { await C.api(`/api/values/${b.dataset.vw}/withdraw`, { method: 'POST', body: JSON.stringify({ note }) }); again(); } catch (e) { C.status(e.message); } });
   box.querySelectorAll('[data-u3]').forEach((b) => b.onclick = () => { const x = plans3d[Number(b.dataset.u3)];
-    show3d({ title: `${f.feature_id} · ${x.ref}`, units: x.units, parent: f.feature_id, datum: x.height_datum, ref: x.ref }); });
+    show3d({ title: `${f.feature_id} · ${x.ref}`, units: x.units, parent: f.feature_id, datum: x.height_datum, ref: x.ref, buildings: near && { type: 'FeatureCollection', features: near.features.filter((b) => !b.properties.on_parcel) } }); });
+  if ($('#bld3d')) $('#bld3d').onclick = () => { const x = plans3d[0];
+    show3d({ title: f.feature_id + (x ? ' · ' + x.ref : ''), units: x ? x.units : null, parent: f.feature_id, datum: x ? x.height_datum : 'ground', ref: x && x.ref,
+      buildings: x ? { type: 'FeatureCollection', features: near.features.filter((b) => !b.properties.on_parcel) } : near }); };
+  box.querySelectorAll('[data-draft]').forEach((b) => b.onclick = async () => {
+    const bl = bd.on_parcel.features[Number(b.dataset.draft)].properties;
+    try {
+      const d = await C.api(`/api/buildings/${bl.building_id}/sectional-draft?fid=${encodeURIComponent(f.feature_id)}`);
+      pendingDraft = { text: JSON.stringify(d), parent: f.feature_id, name: bl.name || bl.osm, levels: d.draft.levels, warning: d.draft.warning };
+      showPlan(d); pendingParent = f.feature_id; $('#reviewtab').click();
+    } catch (e) { C.status(e.message); } });
+  box.querySelectorAll('[data-notify]').forEach((b) => b.onclick = async () => {
+    try { await C.api(`/api/sectional/${b.dataset.notify}/county-notified`, { method: 'POST', body: '{}' }); again(); } catch (e) { C.status(e.message); } });
   if ($('#lodgefor')) $('#lodgefor').onclick = () => { pendingParent = f.feature_id; $('#reviewtab').click(); };
 }
 
 // ---------------- review tab: plan checking, lodgement queue, sales statistics ----------------
-let pendingParent = null;
+let pendingParent = null, pendingDraft = null;
+let lastReview = null;
 async function reviewSections(el) {
   if (!isSurveyor()) return;
+  lastReview = el;
   const town = $('#town').value, box = document.createElement('div'); box.id = 'plansbox';
   let h = `<h2>${s('lodgehead')}</h2><p class="small">Learned from Victoria's ePlan and Singapore's LandXML pre-validation: the plan is checked against the 4D cadastre before an examiner sees it.</p>
     <div class="form" id="lodgeform">
@@ -187,6 +237,7 @@ async function reviewSections(el) {
       <label>${s('checkon')} <input id="pl_on" type="date" value="${esc($('#valid').value)}"></label>
       <p><button id="pl_check">${s('check')}</button> <button class="secondary" id="pl_lodge">${s('lodge')}</button></p></div><div id="pl_out"></div>`;
   pendingParent = null;
+  const draft = pendingDraft; pendingDraft = null;
   try {
     const rows = await C.api('/api/lodgements?' + new URLSearchParams({ town }));
     const mine = isRegistrar() ? [] : rows, queue = rows.filter((x) => ['lodged', 'under_examination'].includes(x.status));
@@ -195,6 +246,14 @@ async function reviewSections(el) {
       <td><button class="secondary" data-pl="${x.lodgement_id}">${s('show')}</button>${decide ? ` <button data-pd="${x.lodgement_id}" data-d="under_examination">${s('examine')}</button>
         <button data-pd="${x.lodgement_id}" data-d="approved">${s('approve')}</button> <button class="secondary" data-pd="${x.lodgement_id}" data-d="returned">${s('ret')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="3">none</td></tr>'}</table>`;
     if (isRegistrar()) h += `<h2>${s('queue')}</h2>${tbl(queue, true)}`;
+    const toreg = rows.filter((x) => x.plan_type === 'sectional' && x.status === 'approved' && !x.sp_no);
+    if (isRegistrar() && toreg.length) h += `<h2>${s('toregister')}</h2><table>${toreg.map((x) => `<tr><td>${esc(x.ref)}<br><span class="small">${esc((x.parents || []).join(', '))}${x.plan_no ? ' · ' + esc(x.plan_no) : ''}</span></td>
+      <td><button data-reg="${x.lodgement_id}">${s('register')}</button></td></tr>`).join('')}</table>`;
+    if (role() === 'admin') {
+      const bs = await C.api('/api/buildings/summary').catch(() => null);
+      h += `<h2>${s('bldimport')}</h2>` + (bs && bs.towns.length ? `<p class="small">${bs.towns.map((t) => `${esc(t.town)}: ${esc(t.buildings)} (${esc(t.with_levels)} with storeys, ${esc(t.with_height)} with height), ${esc(t.retrieved)}`).join('<br>')}</p>` : '')
+        + `<p><button type="button" class="secondary" id="bld_fetch">${esc(s('bldfetch', { t: town }))}</button></p><label>${s('bldfile')} <input type="file" id="bld_file" accept=".json,.geojson"></label><p class="small" id="bld_out"></p>`;
+    }
     if (mine.length) h += `<h2>${s('mine')}</h2>${tbl(mine.slice(0, 20), false)}`;
     if (isRegistrar()) {
       const st = await C.api('/api/values/statistics?' + new URLSearchParams({ town }));
@@ -204,6 +263,23 @@ async function reviewSections(el) {
   } catch (e) { h += `<p class="err">${esc(e.message)}</p>`; }
   box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove(); if (isRegistrar()) el.append(box); else el.prepend(box);
   const out = $('#pl_out');
+  if (draft) {
+    $('#pl_type').value = 'sectional'; $('#pl_sect').hidden = false; $('#pl_epsg').value = 4326;
+    out.innerHTML = `<p class="small">${esc(s('draftloaded', { b: draft.name, l: draft.levels }))}</p>` + (draft.warning ? `<p class="err">${esc(draft.warning)}</p>` : '');
+  }
+  box.querySelectorAll('[data-reg]').forEach((b) => b.onclick = async () => {
+    const tenure = prompt('Tenure of the parcel: leasehold or freehold', 'leasehold'); if (!tenure) return;
+    const r = await raw(`/api/lodgements/${b.dataset.reg}/register`, { tenure: tenure.trim().toLowerCase() });
+    if (!r.ok) { out.innerHTML = `<p class="err">${esc(detail(r.d))}</p>` + (r.d.detail && r.d.detail.items ? `<ul>${r.d.detail.items.map((i) => `<li>${esc(i.message)}</li>`).join('')}</ul>` : ''); return; }
+    C.status(s('registered', { n: r.d.sp_no })); reviewSections(el);
+  });
+  const bldGo = async (body) => {
+    $('#bld_out').textContent = 'Importing…';
+    const r = await raw('/api/buildings/import', body);
+    $('#bld_out').textContent = r.ok ? `${r.d.stored} buildings stored (${r.d.with_levels} with storeys, ${r.d.with_height} with height). ${r.d.attribution}` : detail(r.d);
+  };
+  if ($('#bld_fetch')) $('#bld_fetch').onclick = () => bldGo({ town, source: 'overpass' });
+  if ($('#bld_file')) $('#bld_file').onchange = async () => { const f = $('#bld_file').files[0]; if (f) bldGo({ town, source: 'file', content: await f.text() }); };
   $('#pl_type').onchange = () => { $('#pl_sect').hidden = $('#pl_type').value !== 'sectional'; };
   let last3d = null;
   const offer3d = (fc, title, parent, datum, ref) => {
@@ -212,8 +288,8 @@ async function reviewSections(el) {
     out.insertAdjacentHTML('afterbegin', `<p>${btn3d('id="pl_3d"')}</p>`); $('#pl_3d').onclick = () => show3d(last3d);
   };
   const body = async () => {
-    const file = $('#pl_file').files[0]; if (!file) throw new Error('choose the plan file');
-    const content = await file.text(), xml = /\.(xml|landxml)$/i.test(file.name) || content.trimStart().startsWith('<');
+    const file = $('#pl_file').files[0]; if (!file && !draft) throw new Error('choose the plan file');
+    const content = file ? await file.text() : draft.text, xml = file && (/\.(xml|landxml)$/i.test(file.name) || content.trimStart().startsWith('<'));
     return { town, plan_type: $('#pl_type').value, format: xml ? 'landxml' : 'geojson', content, epsg: Number($('#pl_epsg').value) || null,
       height_datum: $('#pl_type').value === 'sectional' ? $('#pl_datum').value : null, parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic').value || null, check_on: $('#pl_on').value || null };
   };
@@ -249,4 +325,4 @@ export function install(ctx) {
   C.extraReview = reviewSections;
   planLayer.set('title', s('plantitle'));
 }
-export function onLang() { if (C) { planLayer.set('title', s('plantitle')); } }
+export function onLang() { if (C) { planLayer.set('title', s('plantitle')); if (lastReview && $('#plansbox')) reviewSections(lastReview); } }

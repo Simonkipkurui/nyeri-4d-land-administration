@@ -445,6 +445,8 @@ intl.install(app, pool, Tx, current_user, need, audit, User, geocoder)
 import lodgement, valuation   # December 2026: survey plan lodgement with automatic checks; land value records (ISO 19152-4)
 lodgement.install(app, pool, Tx, current_user, need, audit, User)
 valuation.install(app, pool, Tx, current_user, need, audit, User)
+import buildings   # December 2026: OpenStreetMap building footprints for the 3D view and draft sectional plans
+buildings.install(app, pool, Tx, current_user, need, audit, User)
 
 from a2wsgi import WSGIMiddleware
 from processes import PROCESSES
