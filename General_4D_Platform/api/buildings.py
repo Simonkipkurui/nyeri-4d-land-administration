@@ -284,3 +284,22 @@ def install(app, pool, Tx, current_user, need, audit, User):
                                  LEFT JOIN (SELECT town, count(*) n FROM cadastre.building GROUP BY town) b USING (town)
                                  LEFT JOIN LATERAL (SELECT at, note FROM cadastre.building_import WHERE town = t.town ORDER BY at DESC LIMIT 1) i ON true""", [list(TCODE)]).fetchall()
         return dict(towns=[dict(t, loading=t['town'] in running) for t in towns], automatic=AUTO, attribution=ATTRIBUTION)
+
+    @app.get('/api/buildings')
+    def buildings_bbox(bbox: str, limit: int = 3000, u=Depends(need('citizen'))):
+        """Buildings in a map view (bbox = west,south,east,north in degrees) for the buildings layer and the map-wide 3D view."""
+        try:
+            w, s_, e, n = [float(x) for x in bbox.split(',')]
+        except ValueError: raise HTTPException(422, 'bbox must be west,south,east,north')
+        if not (-180 <= w < e <= 180 and -90 <= s_ < n <= 90): raise HTTPException(422, 'bbox is not valid')
+        if (e - w) * (n - s_) > 0.01: raise HTTPException(413, 'zoom in: the view is too large for buildings')   # about 11 x 11 km
+        limit = max(1, min(limit, 5000))
+        with Tx(u) as c:
+            rows = c.execute("""SELECT b.building_id, b.source_id, b.name, b.building, b.levels, b.height_m, b.town, ST_AsGeoJSON(b.g, 7)::json gj,
+                                       ST_Area(b.g::geography) m2
+                                FROM cadastre.building b WHERE b.g && ST_MakeEnvelope(%s, %s, %s, %s, 4326)
+                                ORDER BY ST_Area(b.g) DESC LIMIT %s""", [w, s_, e, n, limit + 1]).fetchall()
+            towns = {r['town'] for r in rows}
+            loading = [t for t in TCODE if t in running]
+        more = len(rows) > limit
+        return dict(type='FeatureCollection', features=[feature(r) for r in rows[:limit]], truncated=more, loading=loading, note=NOTE)
