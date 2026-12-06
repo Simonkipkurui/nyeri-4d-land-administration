@@ -39,6 +39,7 @@ export async function open3d(opts) {
       <label>${esc(t.showlevel)} <select id="v3dlevel"><option value="">${esc(t.alllevels)}</option></select></label>
       <label class="chk"><input type="checkbox" id="v3dspread"> ${esc(t.spread)}</label>
       ${opts.buildings && opts.buildings.features && opts.buildings.features.length ? `<label class="chk"><input type="checkbox" id="v3dbld" checked> ${esc(t.showbld)}</label>` : ''}
+      ${opts.buildings && opts.buildings.features && opts.buildings.features.some((f) => f.properties.heights) ? `<label>${esc(t.asin)} <select id="v3dyear"><option value="latest">${esc(t.latest)}</option>${[2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016].map((y) => `<option${String(y) === String(opts.year) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>` : ''}
       <button type="button" class="secondary" id="v3dclose">${esc(t.close)}</button></div>
     <div id="v3dc"><p class="v3dmsg">${esc(t.loading3d)}</p></div><p class="v3dnote small" id="v3dnote"></p>`;
   opts.host.append(box);
@@ -51,10 +52,32 @@ export async function open3d(opts) {
   const merc = new Cesium.WebMercatorTilingScheme();
   const wms = (layers, params, png) => new Cesium.WebMapServiceImageryProvider({ url: '/ogc/ms', layers, tilingScheme: merc, tileWidth: 512, tileHeight: 512,
     parameters: Object.assign({ format: png ? 'image/png' : 'image/jpeg', transparent: !!png }, params || {}) });
+  // the ground: a heightmap from the Copernicus DEM grid of the study area; everything else is placed on it
+  const T = opts.terrain && opts.terrain.available ? opts.terrain : null;
+  const ground = (lon, lat) => {
+    if (!T) return 0;
+    const [w, s0, e, n] = T.bbox;
+    let fx = (lon - w) / (e - w) * T.nx - 0.5, fy = (n - lat) / (n - s0) * T.ny - 0.5;
+    fx = Math.min(Math.max(fx, 0), T.nx - 1); fy = Math.min(Math.max(fy, 0), T.ny - 1);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(x0 + 1, T.nx - 1), y1 = Math.min(y0 + 1, T.ny - 1), dx = fx - x0, dy = fy - y0, H = T.heights;
+    const at = (x, y) => H[y * T.nx + x];
+    return (at(x0, y0) * (1 - dx) + at(x1, y0) * dx) * (1 - dy) + (at(x0, y1) * (1 - dx) + at(x1, y1) * dx) * dy;
+  };
+  let terrainProvider = new Cesium.EllipsoidTerrainProvider();
+  if (T) {
+    const W = 32;
+    terrainProvider = new Cesium.CustomHeightmapTerrainProvider({ width: W, height: W, callback: (x, y, level) => {
+      const r = terrainProvider.tilingScheme.tileXYToRectangle(x, y, level), out = new Float32Array(W * W);
+      const toD = Cesium.Math.toDegrees;
+      for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) out[j * W + i] = ground(toD(r.west + (r.east - r.west) * i / (W - 1)), toD(r.north - (r.north - r.south) * j / (W - 1)));
+      return out;
+    } });
+  }
+  const groundOf = (rings) => Math.min(...rings.flat().map(([x, y]) => ground(x, y)));
   try {
     viewer = new Cesium.Viewer(holder, {
       baseLayer: opts.imagery && opts.imagery.layers ? new Cesium.ImageryLayer(wms(opts.imagery.layers)) : false,
-      terrainProvider: new Cesium.EllipsoidTerrainProvider(), baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+      terrainProvider, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
       navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: true, selectionIndicator: true, requestRenderMode: true,
     });
   } catch (e) { holder.innerHTML = `<p class="v3dmsg err">${esc(t.nowebgl)}</p>`; return; }
@@ -64,13 +87,13 @@ export async function open3d(opts) {
 
   const feats = (opts.units && opts.units.features) || [];
   const zf = feats.map((f) => Number(f.properties.z_floor)).filter(Number.isFinite);
-  const ground = (opts.datum || 'ground') === 'ground';
-  const base = !ground && zf.length ? Math.min(...zf) : 0;     // other datums: the lowest floor is drawn at ground level
+  const groundDatum = (opts.datum || 'ground') === 'ground';
+  const base = !groundDatum && zf.length ? Math.min(...zf) : 0;     // other datums: the lowest floor is drawn at ground level
   const levels = [...new Set(feats.map((f) => f.properties.level).filter((x) => x != null))].sort((a, b) => a - b);
   const sel = box.querySelector('#v3dlevel');
   levels.forEach((l) => sel.insertAdjacentHTML('beforeend', `<option value="${esc(l)}">${esc(t.level)} ${esc(l)}</option>`));
   const blds = (opts.buildings && opts.buildings.features) || [];
-  box.querySelector('#v3dnote').textContent = (ground ? t.datumground : t.datumother.replace('{d}', opts.datum).replace('{z}', base.toFixed(2))) + ' ' + t.note3d + (blds.length ? ' ' + t.osmnote : '');
+  box.querySelector('#v3dnote').textContent = (groundDatum ? t.datumground : t.datumother.replace('{d}', opts.datum).replace('{z}', base.toFixed(2))) + ' ' + t.note3d + (blds.length ? ' ' + t.osmnote : '') + (T ? ' ' + t.terrainnote : ' ' + t.noterrain);
 
   let focus = [];
   const draw = () => {
@@ -78,26 +101,31 @@ export async function open3d(opts) {
     const spread = box.querySelector('#v3dspread').checked ? 6 : 0, only = sel.value;
     let ui = 0;
     for (const ring of polys(opts.parcel).map((p) => p[0])) {
-      focus.push(viewer.entities.add({ name: t.parcel, polyline: { positions: ring.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y, 0.15)), width: 3, material: Cesium.Color.fromCssColorString('#00bcd4') } }));
+      focus.push(viewer.entities.add({ name: t.parcel, polyline: { positions: ring.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y, ground(x, y) + 0.3)), width: 3, material: Cesium.Color.fromCssColorString('#00bcd4') } }));
     }
     if (blds.length && box.querySelector('#v3dbld').checked) {
+      const yr = box.querySelector('#v3dyear') ? box.querySelector('#v3dyear').value : 'latest';
       for (const b of blds) {
         const p = b.properties, assumed = p.height_m == null;
+        let hh = p.height_shown_m;
+        if (yr !== 'latest' && p.heights) { const v = p.heights[yr]; if (v == null || v < 2) continue; hh = v; }   // not built yet in that year
+        const g0 = groundOf(polys(b.geometry).map((q) => q[0]));
         const st = p.levels ?? (p.height_m != null ? Math.max(1, Math.round(p.height_m / 3)) : null);
         const col = opts.colourBuildings
           ? Cesium.Color.fromCssColorString(st == null ? '#b0bec5' : st <= 1 ? '#ffe0b2' : st <= 3 ? '#ffb74d' : st <= 6 ? '#f57c00' : '#bf360c').withAlpha(st == null ? 0.55 : 0.9)
           : Cesium.Color.fromCssColorString(p.on_parcel ? '#90a4ae' : '#cfd8dc').withAlpha(assumed ? 0.45 : 0.8);
-        const desc = `<table class="cesium-infoBox-defaultTable"><tr><th>OSM</th><td>${esc(p.osm)}</td></tr><tr><th>${esc(t.kind)}</th><td>${esc(p.building)}</td></tr>
+        const desc = `<table class="cesium-infoBox-defaultTable"><tr><th>ID</th><td>${esc(p.osm || p.overture || '')}</td></tr><tr><th>${esc(t.kind)}</th><td>${esc(p.building)}</td></tr>
           ${p.levels ? `<tr><th>${esc(t.levels)}</th><td>${esc(p.levels)}</td></tr>` : ''}<tr><th>${esc(t.height)}</th><td>${esc(p.height_shown_m)} m (${esc(p.height_basis)})</td></tr>
-          <tr><th>${esc(t.footprint)}</th><td>${esc(p.footprint_m2)} m²</td></tr></table>`;
+          <tr><th>${esc(t.footprint)}</th><td>${esc(p.footprint_m2)} m²</td></tr><tr><th>Source</th><td>${esc(p.dataset || 'OpenStreetMap')}</td></tr>
+          ${p.heights ? `<tr><th>${esc(t.hist)}</th><td>${Object.entries(p.heights).map(([y, v]) => `${esc(y)}: ${esc(v)} m`).join('<br>')}</td></tr>` : ''}</table>`;
         for (const poly of polys(b.geometry)) {
           const [outer, ...holes] = poly.map((r) => r.map(([x, y]) => Cesium.Cartesian3.fromDegrees(x, y)));
           const e = viewer.entities.add({ name: p.name || p.building || 'building', description: desc, polygon: { hierarchy: new Cesium.PolygonHierarchy(outer, holes.map((h) => new Cesium.PolygonHierarchy(h))),
-            height: 0, extrudedHeight: p.height_shown_m, material: col, outline: true, outlineColor: Cesium.Color.fromCssColorString('#546e7a').withAlpha(0.6) } });
+            height: g0, extrudedHeight: g0 + hh, material: col, outline: true, outlineColor: Cesium.Color.fromCssColorString('#546e7a').withAlpha(0.6) } });
           if (p.on_parcel && !feats.length) focus.push(e);
           if (p.name && (p.levels || p.height_m != null)) {
             const ring = polys(b.geometry)[0][0]; const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length, cy = ring.reduce((a, q) => a + q[1], 0) / ring.length;
-            viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(cx, cy, p.height_shown_m + 3), label: { text: `${p.name} · ${p.levels ? p.levels + ' ' + t.levels : p.height_m + ' m'}`,
+            viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(cx, cy, g0 + hh + 3), label: { text: `${p.name} · ${p.levels ? p.levels + ' ' + t.levels : p.height_m + ' m'}`,
               font: '600 12px system-ui, sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
               disableDepthTestDistance: Number.POSITIVE_INFINITY, distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2500) } });
           }
@@ -107,7 +135,8 @@ export async function open3d(opts) {
     for (const f of feats) {
       const p = f.properties, kind = p.unit_kind || p.kind || 'unit', lvl = p.level ?? 0;
       if (only !== '' && String(lvl) !== only) { if (kind === 'unit') ui += 1; continue; }
-      const z0 = Number(p.z_floor) - base + spread * lvl, z1 = Number(p.z_ceiling) - base + spread * lvl;
+      const gu = groundOf(polys(f.geometry).map((q) => q[0]));
+      const z0 = gu + Number(p.z_floor) - base + spread * lvl, z1 = gu + Number(p.z_ceiling) - base + spread * lvl;
       if (!Number.isFinite(z0) || !Number.isFinite(z1)) continue;
       const col = Cesium.Color.fromCssColorString(kind === 'common' ? '#9e9e9e' : kind === 'exclusive_use' ? '#bdbdbd' : UNIT_COLOURS[ui++ % UNIT_COLOURS.length]);   // each unit its own colour
       const desc = `<table class="cesium-infoBox-defaultTable"><tr><th>${esc(t.kind)}</th><td>${esc(kind === 'common' ? t.common : t.unit)}</td></tr>
@@ -131,8 +160,9 @@ export async function open3d(opts) {
   };
   draw();
   sel.onchange = draw; box.querySelector('#v3dspread').onchange = draw; if (box.querySelector('#v3dbld')) box.querySelector('#v3dbld').onchange = draw;
+  if (box.querySelector('#v3dyear')) box.querySelector('#v3dyear').onchange = draw;
   if (opts.view && !focus.filter((e) => e.polygon).length) {
-    viewer.camera.lookAt(Cesium.Cartesian3.fromDegrees(opts.view.lon, opts.view.lat, 0), new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-35), opts.view.range));
+    viewer.camera.lookAt(Cesium.Cartesian3.fromDegrees(opts.view.lon, opts.view.lat, ground(opts.view.lon, opts.view.lat)), new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-35), opts.view.range));
     viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY); viewer.scene.requestRender();
   } else await viewer.flyTo(focus.length ? focus : viewer.entities, { duration: 0, offset: new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-32), 0) });
   box.querySelector('#v3dclose').focus();

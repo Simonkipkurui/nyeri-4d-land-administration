@@ -1,0 +1,29 @@
+name: Open data for the 4D platform
+# Fetches Overture Maps buildings, Google Open Buildings 2.5D Temporal heights and the Copernicus DEM for the three study areas
+# and commits compact files to General_4D_Platform/data/open. The hosted service loads them when it starts.
+on:
+  push:
+    branches: ['open-data-*']
+    paths: ['General_4D_Platform/tools/open_data/**', '.github/workflows/open-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet overturemaps rasterio shapely requests
+      - run: python General_4D_Platform/tools/open_data/fetch.py General_4D_Platform/data/open
+      - name: Commit the data
+        run: |
+          git config user.name "open-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add General_4D_Platform/data/open
+          git commit -m "Open data: Overture buildings, Google 2.5D heights, Copernicus DEM ($(date -u +%F))" || exit 0
+          git pull --rebase
+          git push

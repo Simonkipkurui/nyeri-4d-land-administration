@@ -1,0 +1,134 @@
+{
+ "generated": "2026-12-06T20:31:45+00:00",
+ "areas": {
+  "Nyeri": {
+   "bbox": [
+    36.926300000000005,
+    -0.4374,
+    37.0094,
+    -0.3943
+   ],
+   "buildings": 27112,
+   "by_dataset": {
+    "Google Open Buildings": 4288,
+    "Microsoft ML Buildings": 793,
+    "OpenStreetMap": 22031
+   },
+   "with_google_heights": 27112,
+   "with_overture_height": 66
+  },
+  "Kisii": {
+   "bbox": [
+    34.7562,
+    -0.6989,
+    34.7979,
+    -0.6595
+   ],
+   "buildings": 35140,
+   "by_dataset": {
+    "Google Open Buildings": 28063,
+    "Microsoft ML Buildings": 3803,
+    "OpenStreetMap": 3274
+   },
+   "with_google_heights": 35140,
+   "with_overture_height": 12
+  },
+  "Kitale": {
+   "bbox": [
+    35.0172,
+    0.9774,
+    35.079699999999995,
+    1.0161
+   ],
+   "buildings": 17413,
+   "by_dataset": {
+    "Google Open Buildings": 9599,
+    "Microsoft ML Buildings": 1696,
+    "OpenStreetMap": 6118
+   },
+   "with_google_heights": 17413,
+   "with_overture_height": 0
+  }
+ },
+ "sources": {
+  "copernicus_dem": {
+   "name": "Copernicus DEM GLO-30 Public",
+   "licence": "Copernicus DEM licence (free use with attribution)",
+   "url": "https://registry.opendata.aws/copernicus-dem/",
+   "tiles": [
+    "Copernicus_DSM_COG_10_N00_00_E035_00_DEM",
+    "Copernicus_DSM_COG_10_N01_00_E035_00_DEM"
+   ]
+  },
+  "overture": {
+   "name": "Overture Maps Foundation buildings theme",
+   "licence": "ODbL 1.0 (includes OpenStreetMap)",
+   "url": "https://docs.overturemaps.org/guides/buildings"
+  },
+  "google_25d": {
+   "name": "Google Open Buildings 2.5D Temporal (v1)",
+   "licence": "CC BY 4.0 or ODbL 1.0",
+   "catalogue": "https://data.humdata.org/api/3/action/package_show?id=google-open-buildings-temporal",
+   "tiles_listed_for_kenya": {
+    "2017": 5171,
+    "2016": 5171,
+    "2018": 5171,
+    "2019": 5171,
+    "2021": 5171,
+    "2020": 5171,
+    "2022": 5171,
+    "2023": 5171
+   },
+   "example": [
+    "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/182d4_2017_06_30/tile_0WHqIRXxQLQ.tif",
+    "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/182d4_2017_06_30/tile_XLHWPbxYR24.tif"
+   ],
+   "tiles_used": 80
+  }
+ },
+ "steps": {
+  "overture_Nyeri": {
+   "ok": true,
+   "result": null
+  },
+  "dem_Nyeri": {
+   "ok": true,
+   "result": {
+    "nx": 299,
+    "ny": 155,
+    "min": 1639.1,
+    "max": 1918.0
+   }
+  },
+  "overture_Kisii": {
+   "ok": true,
+   "result": null
+  },
+  "dem_Kisii": {
+   "ok": true,
+   "result": {
+    "nx": 150,
+    "ny": 142,
+    "min": 1571.7,
+    "max": 1983.4
+   }
+  },
+  "overture_Kitale": {
+   "ok": true,
+   "result": null
+  },
+  "dem_Kitale": {
+   "ok": true,
+   "result": {
+    "nx": 225,
+    "ny": 139,
+    "min": 1795.6,
+    "max": 1919.3
+   }
+  },
+  "google_25d_heights": {
+   "ok": true,
+   "result": null
+  }
+ }
+}

@@ -447,6 +447,8 @@ lodgement.install(app, pool, Tx, current_user, need, audit, User)
 valuation.install(app, pool, Tx, current_user, need, audit, User)
 import buildings   # December 2026: OpenStreetMap building footprints for the 3D view and draft sectional plans
 buildings.install(app, pool, Tx, current_user, need, audit, User)
+import opendata   # December 2026: Overture buildings, Google 2.5D heights and the Copernicus DEM (data/open)
+opendata.install(app, pool, Tx, current_user, need, audit, User)
 
 from a2wsgi import WSGIMiddleware
 from processes import PROCESSES
