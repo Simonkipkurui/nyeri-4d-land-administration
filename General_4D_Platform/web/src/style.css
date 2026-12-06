@@ -93,3 +93,14 @@ header label.small, header .small { color: #fff; }
 #timesum { font-weight: 600; }
 .notice { margin: 6px 0 10px; padding: 8px 10px; border-left: 4px solid var(--warn); background: #fff6e8; font-size: 13px; }
 .notice button { display: block; margin-top: 6px; }
+
+/* additions 12 and 13: plan check reports and land values */
+.pill.res-pass { background: #e6f4ea; color: #1e6b34; }
+.pill.res-warn { background: #fff4e0; color: #8a5300; }
+.pill.res-fail { background: #fde8e8; color: #a12020; }
+table.report td { vertical-align: top; }
+tr.lv-fail td { background: #fff7f7; }
+tr.inforce td { background: #f1f8f3; }
+.form label { display: block; margin: 4px 0; }
+.form input, .form select { max-width: 100%; }
+#landbox h3 { font-size: 13px; margin: 10px 0 4px; }
