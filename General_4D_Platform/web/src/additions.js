@@ -256,7 +256,7 @@ function apiKeyUI() {
 // ---------------- install ----------------
 export function onWho() {
   if (!C) return;
-  const b = $('#reviewtab'); if (b) b.style.display = staff() ? '' : 'none';
+  const b = $('#reviewtab'); if (b) { b.style.display = staff() ? '' : 'none'; b.textContent = s('t_review'); }   // follows a language change
   if (C && C.state.token) { loadFlags(); loadPlans(); }
 }
 export function install(ctx) {
