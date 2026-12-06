@@ -7,6 +7,7 @@ self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) =
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || e.request.headers.has('Authorization')) return;
+  if (u.pathname.startsWith('/app/cesium/')) return;   // the 3D library (about 20 MB) is left to the browser's own cache
   if (u.pathname.startsWith('/app/')) {
     e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request, cp)); } return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html'))));

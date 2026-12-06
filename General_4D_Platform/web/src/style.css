@@ -104,3 +104,16 @@ tr.inforce td { background: #f1f8f3; }
 .form label { display: block; margin: 4px 0; }
 .form input, .form select { max-width: 100%; }
 #landbox h3 { font-size: 13px; margin: 10px 0 4px; }
+
+/* addition 14: 3D view of sectional units, drawn over the map */
+#v3d { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0d1b24; }
+#v3d .v3dbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+#v3d .v3dbar b { margin-right: auto; }
+#v3d .v3dbar label { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+#v3d .v3dbar select { padding: 3px; font: inherit; }
+#v3dc { flex: 1; position: relative; min-height: 0; }
+#v3dc .cesium-widget, #v3dc .cesium-viewer { position: absolute; inset: 0; }
+#v3d .v3dmsg { color: #fff; padding: 20px; margin: 0; }
+#v3d .v3dmsg.err { color: #ffb4ab; }
+#v3d .v3dnote { margin: 0; padding: 5px 10px; background: #fff; border-top: 1px solid var(--line); }
+button.b3d { padding: 3px 9px; margin-top: 3px; }

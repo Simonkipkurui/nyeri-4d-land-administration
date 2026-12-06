@@ -1,8 +1,9 @@
-// Objective 3 additions 12 and 13 (December 2026): survey plan lodgement with automatic checks, and land value records
-// after ISO 19152-4. See docs/O3_ADDITIONS.md. Nothing here changes a registered parcel.
+// Objective 3 additions 12, 13 and 14 (December 2026): survey plan lodgement with automatic checks, land value records
+// after ISO 19152-4, and sectional plans as 3D units (LADM Part 2) with a 3D view. See docs/O3_ADDITIONS.md. Nothing here changes a registered parcel.
 import VectorLayer from 'ol/layer/Vector.js';
 import VectorSource from 'ol/source/Vector.js';
 import { Style, Stroke, Fill, Text } from 'ol/style.js';
+import { open3d } from './view3d.js';
 
 let C = null;
 const $ = (s) => document.querySelector(s);
@@ -27,6 +28,13 @@ const STR = {
     examine: 'Under examination', approve: 'Approve', ret: 'Return', stats: 'Sales statistics', nosales: 'No sales recorded for this town.',
     pass: 'pass', warn: 'check', fail: 'fail', plantitle: 'Survey plans (checked or lodged)',
     subdivision: 'Subdivision', amalgamation: 'Amalgamation', resurvey: 'Resurvey', new_grant: 'New grant', boundary_correction: 'Boundary correction',
+    sectional: 'Sectional plan (3D units)', heightdatum: 'Heights are measured from', ground: 'ground level at the building', msl: 'mean sea level', ellipsoid: 'the ellipsoid (GNSS)',
+    secthint: 'Sectional plans are GeoJSON: one feature per unit or common part with level, z_floor and z_ceiling (metres) and kind "unit" or "common".',
+    units3dhead: 'Sectional units (3D)', view3d: 'View in 3D', unitsof: '{u} unit(s) on {l} level(s)', title3d: '3D view of sectional units', showlevel: 'Show',
+    alllevels: 'all levels', spread: 'Lift floors apart', close: 'Close', loading3d: 'Loading the 3D view…', nowebgl: 'This browser cannot draw 3D (WebGL is off or not supported).',
+    level: 'Level', floor: 'Floor', ceiling: 'Ceiling', height: 'Height', kind: 'Part', unit: 'unit', common: 'common property', area: 'Floor area', plan: 'Plan', parcel: 'Parcel',
+    datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
+    note3d: 'Terrain is not modelled. A plan shown here is not a registered sectional title.', zcol: 'Floor–ceiling m',
   },
   sw: {
     valhead: 'Thamani ya ardhi (ISO 19152-4)', inforce_s: 'inatumika', valnone: 'Hakuna thamani iliyorekodiwa kwa kipande hiki.', inforce: 'inatumika tarehe {d}', vdate: 'Tarehe ya thamani', vtype: 'Aina',
@@ -41,6 +49,13 @@ const STR = {
     examine: 'Inakaguliwa', approve: 'Idhinisha', ret: 'Rudisha', stats: 'Takwimu za mauzo', nosales: 'Hakuna mauzo yaliyorekodiwa kwa mji huu.',
     pass: 'imepita', warn: 'angalia', fail: 'imeshindwa', plantitle: 'Ramani za upimaji (zilizokaguliwa au kuwasilishwa)',
     subdivision: 'Ugawaji', amalgamation: 'Uunganishaji', resurvey: 'Upimaji upya', new_grant: 'Ruzuku mpya', boundary_correction: 'Marekebisho ya mpaka',
+    sectional: 'Ramani ya sehemu za jengo (3D)', heightdatum: 'Urefu unapimwa kutoka', ground: 'usawa wa ardhi kwenye jengo', msl: 'usawa wa bahari', ellipsoid: 'elipsoidi (GNSS)',
+    secthint: 'Ramani za sehemu za jengo ni GeoJSON: kipengele kimoja kwa kila sehemu au eneo la pamoja, chenye level, z_floor na z_ceiling (mita) na kind "unit" au "common".',
+    units3dhead: 'Sehemu za jengo (3D)', view3d: 'Tazama kwa 3D', unitsof: 'Sehemu {u} kwenye ghorofa {l}', title3d: 'Mwonekano wa 3D wa sehemu za jengo', showlevel: 'Onyesha',
+    alllevels: 'ghorofa zote', spread: 'Tenganisha ghorofa', close: 'Funga', loading3d: 'Inapakia mwonekano wa 3D…', nowebgl: 'Kivinjari hiki hakiwezi kuchora 3D (WebGL imezimwa au haitumiki).',
+    level: 'Ghorofa', floor: 'Sakafu', ceiling: 'Dari', height: 'Kimo', kind: 'Sehemu', unit: 'sehemu ya mtu', common: 'mali ya pamoja', area: 'Eneo la sakafu', plan: 'Ramani', parcel: 'Kipande',
+    datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
+    note3d: 'Mwinuko wa ardhi hauonyeshwi. Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', zcol: 'Sakafu–dari m',
   },
 };
 const s = (k, v = {}) => String((STR[C.getLang()] || STR.en)[k] ?? STR.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -58,6 +73,19 @@ function showPlan(fc) {
   C.map.getView().fit(planSrc.getExtent(), { padding: [60, 60, 60, 60], maxZoom: 19, duration: 400 });
 }
 
+// ---------------- 3D view of sectional units ----------------
+const T3 = ['title3d', 'showlevel', 'alllevels', 'spread', 'close', 'loading3d', 'nowebgl', 'level', 'floor', 'ceiling', 'height', 'kind', 'unit', 'common', 'area', 'plan', 'parcel', 'datumground', 'datumother', 'note3d'];
+const has3d = (fc) => !!(fc && fc.features && fc.features.some((f) => f.properties && f.properties.z_floor != null && f.properties.z_ceiling != null));
+async function show3d({ title, units, parent, datum, ref }) {
+  let parcel = null;
+  if (parent) {
+    try { parcel = (C.state.selected && C.state.selected.feature_id === parent ? C.state.selected : await C.api(`/api/gazetteer/feature/${encodeURIComponent(parent)}`)).geometry; } catch { /* drawn without the parcel */ }
+  }
+  const imagery = { layers: C.L.s2early.getSource().getParams().LAYERS, overlay: { layers: 'parcels', params: { town: $('#town').value, valid: $('#valid').value, known: $('#known').value } } };
+  return open3d({ host: $('#map'), title, units, parcel, datum, ref, imagery, t: Object.fromEntries(T3.map((k) => [k, s(k)])) });
+}
+const btn3d = (attr) => `<button type="button" class="secondary b3d" ${attr}>🧊 ${s('view3d')}</button>`;
+
 async function raw(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + C.state.token }, body: JSON.stringify(body) });
   let d = null; try { d = await r.json(); } catch { /* not JSON */ }
@@ -68,11 +96,13 @@ const detail = (d) => (d && d.detail ? (typeof d.detail === 'string' ? d.detail 
 function reportHTML(rep) {
   const order = { fail: 0, warn: 1, pass: 2 };
   const items = [...rep.items].sort((a, b) => order[a.level] - order[b.level]);
+  const z = rep.parcels.some((p) => p.z_floor != null);
   return `<p><span class="pill res-${esc(rep.result)}">${esc(s(rep.result))}</span> <span class="small">${esc(rep.parcels.length)} parcel(s) · cadastre valid on ${esc(rep.checked_on)} · EPSG:${esc(rep.source_epsg)}</span></p>
     <table class="report"><tr><th></th><th>Check</th><th>Parcel</th><th>Result</th></tr>${items.map((i) => `<tr class="lv-${esc(i.level)}"><td><span class="pill res-${esc(i.level)}">${esc(s(i.level))}</span></td>
       <td>${esc(i.check)}</td><td>${esc(i.label ?? '')}</td><td>${esc(i.message)}</td></tr>`).join('')}</table>
-    <details><summary>${esc(rep.parcels.length)} parcel(s): stated and computed areas</summary><table><tr><th>Parcel</th><th>Stated m²</th><th>Computed m²</th><th>Misclosure m</th></tr>
-      ${rep.parcels.map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(p.stated_area_m2 ?? '–')}</td><td>${esc(p.computed_area_m2)}</td><td>${esc(p.misclosure_m)}</td></tr>`).join('')}</table></details>
+    <details><summary>${esc(rep.parcels.length)} parcel(s): stated and computed areas</summary><table><tr><th>Parcel</th>${z ? `<th>${s('level')}</th><th>${s('zcol')}</th>` : ''}<th>Stated m²</th><th>Computed m²</th><th>Misclosure m</th></tr>
+      ${rep.parcels.map((p) => `<tr><td>${esc(p.label)}${p.unit_kind === 'common' ? ` <span class="small">(${esc(s('common'))})</span>` : ''}</td>${z ? `<td>${esc(p.level ?? '–')}</td><td>${p.z_floor != null ? esc(Number(p.z_floor).toFixed(2) + '–' + Number(p.z_ceiling).toFixed(2)) : '–'}</td>` : ''}
+        <td>${esc(p.stated_area_m2 ?? '–')}</td><td>${esc(p.computed_area_m2)}</td><td>${esc(p.misclosure_m)}</td></tr>`).join('')}</table></details>${rep.height_datum ? `<p class="small">${s('heightdatum')}: ${esc(s(rep.height_datum))}</p>` : ''}
     <p class="small">${esc(rep.tolerance_note)} ${esc(rep.note)}</p>`;
 }
 
@@ -82,7 +112,8 @@ export async function parcelSections(f) {
   const fid = encodeURIComponent(f.feature_id), on = $('#valid').value, known = $('#known').value;
   const today = new Date().toISOString().slice(0, 10);
   const q = new URLSearchParams({ on }); if (known && known < today) q.set('known', known);
-  const [v, l] = await Promise.all([C.api(`/api/parcels/${fid}/values?${q}`).catch(() => null), C.api(`/api/parcels/${fid}/lodgements`).catch(() => null)]);
+  const [v, l, u3] = await Promise.all([C.api(`/api/parcels/${fid}/values?${q}`).catch(() => null), C.api(`/api/parcels/${fid}/lodgements`).catch(() => null),
+    C.api(`/api/parcels/${fid}/units3d`).catch(() => null)]);
   if (!C.state.selected || C.state.selected.feature_id !== f.feature_id) return;
   let h = '';
   if (v) {
@@ -111,6 +142,12 @@ export async function parcelSections(f) {
         <label>${s('pdate')} <input name="transaction_date" type="date" max="${today}" required></label>
         <label>${s('source')} <input name="source_ref" required placeholder="transfer instrument or stamp duty assessment"></label><button id="pricego">${s('save')}</button></div></details>`;
   }
+  const plans3d = (u3 && u3.plans || []).filter((x) => has3d(x.units));
+  if (plans3d.length) {
+    h += `<h2>${s('units3dhead')}</h2><ul>${plans3d.map((x, i) => `<li>${esc(x.ref)}${x.plan_no ? ' · ' + esc(x.plan_no) : ''} · ${esc(x.status.replace(/_/g, ' '))}<br>
+      <span class="small">${esc(s('unitsof', { u: x.units.features.filter((f) => f.properties.unit_kind !== 'common').length, l: new Set(x.units.features.map((f) => f.properties.level)).size }))}</span> ${btn3d(`data-u3="${i}"`)}</li>`).join('')}</ul>
+      <p class="small">${esc(u3.note)}</p>`;
+  }
   if (l) {
     h += `<h2>${s('planhead')}</h2>` + (l.lodgements.length ? `<ul>${l.lodgements.map((x) => `<li>${esc(x.ref)} · ${esc(s(x.plan_type))} · ${esc(x.status.replace(/_/g, ' '))}
       <span class="pill res-${esc(x.result)}">${esc(s(x.result))}</span> <span class="small">${esc(x.relation === 'parent' ? 'replaces this parcel' : 'overlaps this parcel')}, ${esc(x.lodged)}</span></li>`).join('')}</ul>`
@@ -128,6 +165,8 @@ export async function parcelSections(f) {
   box.querySelectorAll('[data-vw]').forEach((b) => b.onclick = async () => {
     const note = prompt('Why is this value withdrawn? (it stays in the history)'); if (!note) return;
     try { await C.api(`/api/values/${b.dataset.vw}/withdraw`, { method: 'POST', body: JSON.stringify({ note }) }); again(); } catch (e) { C.status(e.message); } });
+  box.querySelectorAll('[data-u3]').forEach((b) => b.onclick = () => { const x = plans3d[Number(b.dataset.u3)];
+    show3d({ title: `${f.feature_id} · ${x.ref}`, units: x.units, parent: f.feature_id, datum: x.height_datum, ref: x.ref }); });
   if ($('#lodgefor')) $('#lodgefor').onclick = () => { pendingParent = f.feature_id; $('#reviewtab').click(); };
 }
 
@@ -139,7 +178,9 @@ async function reviewSections(el) {
   let h = `<h2>${s('lodgehead')}</h2><p class="small">Learned from Victoria's ePlan and Singapore's LandXML pre-validation: the plan is checked against the 4D cadastre before an examiner sees it.</p>
     <div class="form" id="lodgeform">
       <label>${s('planfile')} <input type="file" id="pl_file" accept=".geojson,.json,.xml,.landxml"></label>
-      <label>${s('plantype')} <select id="pl_type">${['subdivision', 'amalgamation', 'resurvey', 'new_grant', 'boundary_correction'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
+      <label>${s('plantype')} <select id="pl_type">${['subdivision', 'amalgamation', 'resurvey', 'new_grant', 'boundary_correction', 'sectional'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
+      <div id="pl_sect" hidden><label>${s('heightdatum')} <select id="pl_datum">${['ground', 'msl', 'ellipsoid'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
+        <p class="small">${esc(s('secthint'))}</p></div>
       <label>${s('parents')} <input id="pl_parents" value="${esc(pendingParent || (C.state.selected && C.state.selected.class === 'parcel' ? C.state.selected.feature_id : ''))}"></label>
       <label>${s('planno')} <input id="pl_no"></label><label>${s('licence')} <input id="pl_lic"></label>
       <label>${s('epsg')} <input id="pl_epsg" type="number" value="${EPSG[town] || ''}"></label>
@@ -163,11 +204,18 @@ async function reviewSections(el) {
   } catch (e) { h += `<p class="err">${esc(e.message)}</p>`; }
   box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove(); if (isRegistrar()) el.append(box); else el.prepend(box);
   const out = $('#pl_out');
+  $('#pl_type').onchange = () => { $('#pl_sect').hidden = $('#pl_type').value !== 'sectional'; };
+  let last3d = null;
+  const offer3d = (fc, title, parent, datum, ref) => {
+    if (!has3d(fc)) return;
+    last3d = { units: fc, title, parent, datum, ref };
+    out.insertAdjacentHTML('afterbegin', `<p>${btn3d('id="pl_3d"')}</p>`); $('#pl_3d').onclick = () => show3d(last3d);
+  };
   const body = async () => {
     const file = $('#pl_file').files[0]; if (!file) throw new Error('choose the plan file');
     const content = await file.text(), xml = /\.(xml|landxml)$/i.test(file.name) || content.trimStart().startsWith('<');
     return { town, plan_type: $('#pl_type').value, format: xml ? 'landxml' : 'geojson', content, epsg: Number($('#pl_epsg').value) || null,
-      parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic').value || null, check_on: $('#pl_on').value || null };
+      height_datum: $('#pl_type').value === 'sectional' ? $('#pl_datum').value : null, parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic').value || null, check_on: $('#pl_on').value || null };
   };
   const run = async (path) => {
     try {
@@ -175,14 +223,16 @@ async function reviewSections(el) {
       const r = await raw(path, await body());
       const rep = r.d && (r.d.report || (r.d.detail && r.d.detail.report) || (r.d.items ? r.d : null));
       out.innerHTML = (r.ok && r.d.ref ? `<p><b>${esc(r.d.ref)}</b> lodged (${esc(r.d.status)}).</p>` : '') + (!r.ok ? `<p class="err">${esc(detail(r.d))}</p>` : '') + (rep ? reportHTML(rep) : '');
-      if (rep && rep.geometry) showPlan(rep.geometry);
+      const b = await body(), par = b.parents[0] || null;
+      if (rep && rep.geometry) { showPlan(rep.geometry); offer3d(rep.geometry, b.plan_no || s('sectional'), par, b.height_datum); }
       if (r.ok && r.d.ref) { const d = await C.api(`/api/lodgements/${r.d.lodgement_id}`); showPlan(d.geometry); }
     } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   };
   $('#pl_check').onclick = () => run('/api/lodgements/check');
   $('#pl_lodge').onclick = () => run('/api/lodgements');
   box.querySelectorAll('[data-pl]').forEach((b) => b.onclick = async () => {
-    try { const d = await C.api(`/api/lodgements/${b.dataset.pl}`); showPlan(d.geometry); out.innerHTML = `<p><b>${esc(d.ref)}</b> · ${esc(d.status.replace(/_/g, ' '))}${d.decision_note ? ' · ' + esc(d.decision_note) : ''}</p>` + reportHTML(d.report); }
+    try { const d = await C.api(`/api/lodgements/${b.dataset.pl}`); showPlan(d.geometry); out.innerHTML = `<p><b>${esc(d.ref)}</b> · ${esc(d.status.replace(/_/g, ' '))}${d.decision_note ? ' · ' + esc(d.decision_note) : ''}</p>` + reportHTML(d.report);
+      offer3d(d.geometry, d.ref, (d.parents || [])[0], d.height_datum, d.ref); }
     catch (e) { C.status(e.message); } });
   box.querySelectorAll('[data-pd]').forEach((b) => b.onclick = async () => {
     const note = prompt('Note for the surveyor (reason for the decision)'); if (!note) return;
