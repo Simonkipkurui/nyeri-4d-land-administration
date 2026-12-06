@@ -1,0 +1,542 @@
+[
+ {
+  "area": "1 EO flags",
+  "test": "All Objective 2 change candidates that overlap a parcel are loaded (398 of 400)",
+  "passed": true,
+  "detail": "398"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Kisii flags (user-confirmed general boundaries) go to registrar review",
+  "passed": true,
+  "detail": "[{'town': 'Kisii', 'route': 'registrar_review', 'status': 'open', 'n': 79}, {'town': 'Nyeri', 'route': 'type_assessment', 'status': 'open', 'n': 319}]"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Nyeri flags (map notes only) start at boundary-type assessment; any other route was set by an assessment",
+  "passed": true,
+  "detail": "0 assessed"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Every flag carries its model signal, image dates and STAC links",
+  "passed": true,
+  "detail": "{'method': 'Sentinel-2 L2A per-band median of clear observations (>= 2 clear dates); NDVI absolute change threshold per 10 m pixel; parcel flagged when changed pixels exceed the screen', 'first_dates': ['2020-01-07', '2020-02-11', '2020-02-16'], 'second_dates': ['2025-01-05', '2025-02-19', '2025-03-"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "A surveyor cannot decide a flag on a general boundary (registrar review)",
+  "passed": true,
+  "detail": "403"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "A boundary determination needs a reference",
+  "passed": true,
+  "detail": "422"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "The registrar records the review",
+  "passed": true,
+  "detail": "{\"flag_id\":11,\"status\":\"change_confirmed\",\"legal_record_changed\":false}"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Reviewing a flag changes no legal version of the parcel",
+  "passed": true,
+  "detail": "1"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "A decided flag cannot be decided again",
+  "passed": true,
+  "detail": "409"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "A Nyeri flag cannot be decided before its boundary type is assessed",
+  "passed": true,
+  "detail": "409"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Assessing a fixed boundary routes the flag to survey verification",
+  "passed": true,
+  "detail": "{\"flag_id\":99,\"boundary_type\":\"fixed\",\"route\":\"survey_verification\"}"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Survey verification needs the survey plan or GNSS reference",
+  "passed": true,
+  "detail": "422"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "A surveyor records the verification outcome",
+  "passed": true,
+  "detail": "{\"flag_id\":99,\"status\":\"survey_not_verified\",\"legal_record_changed\":false}"
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Decisions are in the tamper-evident audit chain",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "1 EO flags",
+  "test": "Flags are served by OGC API - Features with CQL2 filters",
+  "passed": true,
+  "detail": "30"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "A real RIM scan with its world file is stored",
+  "passed": true,
+  "detail": "{\"sheet_id\":\"SHT-NY-Block_12_Sheet_1\",\"iiif\":\"/iiif/3/SHT-NY-Block_12_Sheet_1/info.json\",\"method\":\"world_file\",\"rms_m\":0.0,\"stored\":[4244,6000],\"sheet_overlap_share\":1.0}"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "The georeferenced scan covers its gazetteer sheet (share of the sheet inside the scan footprint >= 0.9)",
+  "passed": true,
+  "detail": "1.0"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "A scan with a world file is accepted for a gazetteer RIM sheet",
+  "passed": true,
+  "detail": "{\"sheet_id\":\"SHT-NY-120/4/20/6\",\"iiif\":\"/iiif/3/SHT-NY-120~4~20~6/info.json\",\"method\":\"world_file\",\"rms_m\":0.0,\"stored\":[3000,2000],\"sheet_overlap_share\":0}"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "IIIF Image API 3.0 info.json",
+  "passed": true,
+  "detail": "level1"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "IIIF region request returns the right pixels",
+  "passed": true,
+  "detail": "(250, 2, 3)"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "IIIF size, rotation and quality parameters",
+  "passed": true,
+  "detail": "(267, 400)"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Upscaling without ^ is refused",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Georeference Annotation (IIIF georef extension) with 9 control points",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Presentation 3 manifest carries the image service and the georeference annotation",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Warped overlay puts the marker within one output pixel of its true position",
+  "passed": true,
+  "detail": "0.04 m (pixel 0.38 m)"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "The overlay reports how well the reprojection is fitted",
+  "passed": true,
+  "detail": "0.001"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Control-point georeferencing reports residuals per point and the RMS (one point moved 3 m)",
+  "passed": true,
+  "detail": "0.75"
+ },
+ {
+  "area": "2 RIM scans",
+  "test": "Citizens cannot upload scans",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "3 STAC",
+  "test": "STAC catalogue root with conformance and search links",
+  "passed": true,
+  "detail": "1.1.0"
+ },
+ {
+  "area": "3 STAC",
+  "test": "Twelve dated items (Nyeri and Kisii, RGB/NDVI/land cover, 2020 and 2025)",
+  "passed": true,
+  "detail": "12"
+ },
+ {
+  "area": "3 STAC",
+  "test": "Every item has start/end datetimes, projection and links to its Sentinel-2 source scenes",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "3 STAC",
+  "test": "Each flag's STAC links resolve to an item",
+  "passed": true,
+  "detail": "['/stac/collections/sentinel2-rgb-composites/items/ks-s2-2020', '/stac/collections/sentinel2-rgb-composites/items/ks-s2-2025']"
+ },
+ {
+  "area": "3 STAC",
+  "test": "POST item search by collection, bbox and datetime",
+  "passed": true,
+  "detail": "['ks-ndvi-2025']"
+ },
+ {
+  "area": "3 STAC",
+  "test": "Assets download as GeoTIFF",
+  "passed": true,
+  "detail": "image/tiff; application=geotiff"
+ },
+ {
+  "area": "3 STAC",
+  "test": "Required STAC item fields present (type, stac_version, id, geometry, bbox, properties, links, assets)",
+  "passed": true,
+  "detail": "schema check"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "Conformance lists Processes, Records, Features Part 3 and CQL2",
+  "passed": true,
+  "detail": "21"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "The five WPS processes are offered through OGC API - Processes",
+  "passed": true,
+  "detail": "['asof_snapshot', 'reverse_geocode', 'parcel_lineage', 'boundary_distance', 'change_summary']"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "OGC API - Processes and the WPS give the same result",
+  "passed": true,
+  "detail": "149 vs 149"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "Asynchronous execution creates a job whose results can be fetched",
+  "passed": true,
+  "detail": "successful"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "Missing inputs are refused",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "4 OGC API",
+  "test": "A CQL2 filter gives the same count as the equivalent plain parameter",
+  "passed": true,
+  "detail": "1323 = 1323"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "CQL2-JSON with a temporal function on the validity interval",
+  "passed": true,
+  "detail": "1035"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "A filter cannot reach anything outside the queryables",
+  "passed": true,
+  "detail": "{\"detail\":\"filter: unknown queryable 'pg_sleep'; see the queryables of this coll"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "Queryables are published as JSON Schema",
+  "passed": true,
+  "detail": "17"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "OGC API - Records catalogue finds datasets by text",
+  "passed": true,
+  "detail": "1"
+ },
+ {
+  "area": "4 OGC API",
+  "test": "A single record by its identifier",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "The service is closed without a key in hosted mode",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "Service manifest (v0.2) with types, view and preview",
+  "passed": true,
+  "detail": "4D cadastral test platform gazetteer (Nyeri, Kisii, Kitale)"
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "A batch of written references is matched to gazetteer identifiers",
+  "passed": true,
+  "detail": "{'q0': 'P-KT-Gatua-463', 'q1': 'P-KS-III-242', 'q2': 'W-099-0488', 'q3': 'P-KT-Bikeke-463'}"
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "Scores are 0-100 and a confident unique hit is marked as a match",
+  "passed": true,
+  "detail": "{'id': 'P-KT-Gatua-463', 'name': 'Kitale Municipality/Block 13/463', 'score': 100.0, 'match': True, 'type': [{'id': 'parcel', 'name': 'Land parcel'}], 'description': 'Kitale \u00b7 retired'}"
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "Preview of a candidate",
+  "passed": true,
+  "detail": "200"
+ },
+ {
+  "area": "5 Reconciliation",
+  "test": "Reconciliation ranks candidates exactly as the platform search",
+  "passed": true,
+  "detail": "5/5"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "A W3C Verifiable Credential 2.0 is issued with a Data Integrity proof (eddsa-jcs-2022)",
+  "passed": true,
+  "detail": "did:key:z6MkgMps5ZxqzpQ3"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "The extract says it is not an official search",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "6 Extracts",
+  "test": "Anyone can verify the code without signing in",
+  "passed": true,
+  "detail": "{'valid': True, 'signature': 'signature valid', 'code': '7SV4G-PY6JA', 'issued': '2026-12-04', 'parcel': 'Kitale Municipality/Block 13/463', 'upi': '026-001-13-000463-30', 'registered': True, 'matches_register': True, 'audit_anchor': True, 'revoked': False, 'notice': 'Research extract from the 4D ca"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "Codes are read forgivingly (lower case, O for 0, no dash)",
+  "passed": true,
+  "detail": "7SV4G-PY6JA"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "The credential JSON verifies by signature",
+  "passed": true,
+  "detail": "signature valid"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "A tampered extract fails verification",
+  "passed": true,
+  "detail": "signature does not match the content (the extract was altered)"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "USSD option 6 verifies the code on a basic phone",
+  "passed": true,
+  "detail": "END Extract 7SV4G-PY6JA: VALID research extract for Kitale Municipality/Block 13/463, issued 2026-12-04. Not an official search."
+ },
+ {
+  "area": "6 Extracts",
+  "test": "USSD in Kiswahili reports an unknown code",
+  "passed": true,
+  "detail": "END Nakala ZZZZZ-ZZZZZ: SI HALALI (msimbo haujulikani)."
+ },
+ {
+  "area": "6 Extracts",
+  "test": "SMS VERIFY <code>",
+  "passed": true,
+  "detail": "{\"reply\":\"Extract 7SV4G-PY6JA: VALID research extract for Kitale Municipality/Block 13/463, issued 2"
+ },
+ {
+  "area": "6 Extracts",
+  "test": "The printable extract has a QR code and the warning band",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "6 Extracts",
+  "test": "Another citizen cannot open someone else's extract",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "6 Extracts",
+  "test": "A revoked extract no longer verifies",
+  "passed": true,
+  "detail": "automated test"
+ },
+ {
+  "area": "7 LandVoc",
+  "test": "Share of interface land terms with a LandVoc concept",
+  "passed": true,
+  "detail": "32/37 = 0.865"
+ },
+ {
+  "area": "7 LandVoc",
+  "test": "Unmatched terms are listed for review",
+  "passed": true,
+  "detail": "['registration block', 'caution (registry entry)', 'easement', 'official search', 'resurvey']"
+ },
+ {
+  "area": "7 LandVoc",
+  "test": "The mapping is published as SKOS (exactMatch / closeMatch / broadMatch)",
+  "passed": true,
+  "detail": "38"
+ },
+ {
+  "area": "7 LandVoc",
+  "test": "All LandVoc URIs are AGROVOC concept URIs",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "8 Plans",
+  "test": "A plan with plan units is recorded (ISO 19152-5 plan, block, unit)",
+  "passed": true,
+  "detail": "{\"plan_id\":\"TEST-e1acc9\",\"units\":1,\"blocks\":0}"
+ },
+ {
+  "area": "8 Plans",
+  "test": "The parcel shows the restriction in force on the date with its overlap",
+  "passed": true,
+  "detail": "[{'unit_id': 'TEST-e1acc9/U1', 'plan_id': 'TEST-e1acc9', 'plan_title': 'Test riparian reserve (not a real plan)', 'authority': 'test', 'approval_ref': None, 'label': 'Test reserve', 'function': 'riparian reserve', 'restriction_type': 'riparian_reserve', 'restriction_text': 'No building within the re"
+ },
+ {
+  "area": "8 Plans",
+  "test": "Restrictions are dated: none on a date before the plan took effect",
+  "passed": true,
+  "detail": "0"
+ },
+ {
+  "area": "8 Plans",
+  "test": "Plan units are an OGC API collection",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "8 Plans",
+  "test": "Citizens cannot record plans",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "8 Plans",
+  "test": "A test plan is removed after the test",
+  "passed": true,
+  "detail": "{'plan_id': 'TEST-e1acc9', 'result': 'deleted'}"
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "A citizen records a claim; the party is pseudonymous and the claim overlaps a parcel",
+  "passed": true,
+  "detail": "{'claim_id': 1, 'ref': 'STR-KS-000001', 'evidence_level': 'witnessed', 'overlaps_parcel': 'P-KS-I-1', 'note': 'Recorded as a social tenure relationship. It does not change any registered parcel or right.'}"
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "No name or ID is stored, only a pseudonymous reference",
+  "passed": true,
+  "detail": "PTY-8B26B8DF7210"
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "A claim cannot be verified on a witness statement alone",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "With documentary evidence a registrar can verify it; registered parcels are not changed",
+  "passed": true,
+  "detail": "{\"claim_id\":1,\"decision\":\"verified\",\"registered_parcels_changed\":false}"
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "Seasonal use needs its recurrence",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "Only surveyors make enumeration records",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "9 Tenure claims",
+  "test": "Surveyors see the evidence; the parcel view shows counts only",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "area": "10 Sketch",
+  "test": "A sketch is aligned from three matched points and ranked against parcels",
+  "passed": true,
+  "detail": "[('P-KS-I-1', '0.740'), ('P-KS-I-2', '0.028')]"
+ },
+ {
+  "area": "10 Sketch",
+  "test": "The alignment reports its residual",
+  "passed": true,
+  "detail": "2.38"
+ },
+ {
+  "area": "10 Sketch",
+  "test": "With two points the fit is exact and the response says its accuracy cannot be estimated",
+  "passed": true,
+  "detail": "Only two matched points: the fit is exact, so its accuracy cannot be estimated. Add a third point to check it."
+ },
+ {
+  "area": "10 Sketch",
+  "test": "An aligned sketch can carry a tenure claim",
+  "passed": true,
+  "detail": "{\"claim_id\":2,\"ref\":\"STR-KS-000002\",\"evidence_level\":\"claimed\",\"overlaps_parcel\""
+ },
+ {
+  "area": "11 Addresses",
+  "test": "No national addresses are loaded, and the parcel says why",
+  "passed": true,
+  "detail": "No national addresses are loaded: the National Addressing System Bill, 2025 is still before Parliament."
+ },
+ {
+  "area": "11 Addresses",
+  "test": "An address file can be loaded when one exists (test record)",
+  "passed": true,
+  "detail": "{\"imported\":1}"
+ },
+ {
+  "area": "11 Addresses",
+  "test": "Loaded addresses are found by the gazetteer search",
+  "passed": true,
+  "detail": "['ADR-TEST-e1acc9']"
+ },
+ {
+  "area": "Regression",
+  "test": "USSD parcel status still works",
+  "passed": true,
+  "detail": "END Kitale Municipality Block 13 463 UPI 026-001-13-000463-3"
+ },
+ {
+  "area": "Regression",
+  "test": "The audit chain is intact after all tests",
+  "passed": true,
+  "detail": ""
+ }
+]

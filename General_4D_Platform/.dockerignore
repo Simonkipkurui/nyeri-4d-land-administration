@@ -4,7 +4,6 @@ db/*.sql.bak
 db/make_rasters.py
 db/seed_users.py
 web/node_modules
-web/src
 *.log
 .env*
 tests

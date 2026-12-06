@@ -20,23 +20,26 @@ USSD_MAX = 182          # characters a USSD screen can carry
 PRIVACY_VERSION = '2026-12'
 
 T = {
- 'en': dict(welcome='Land information (test)', menu='1. Parcel status\n2. Parcel history\n3. Find a place\n4. Track my request\n5. SMS alerts for a parcel\n0. Exit',
+ 'en': dict(welcome='Land information (test)', menu='1. Parcel status\n2. Parcel history\n3. Find a place\n4. Track my request\n5. SMS alerts for a parcel\n6. Verify an extract\n0. Exit',
+            ask_code='Enter the extract code, e.g. 7KQ2M-9XPAH',
             ask_parcel='Enter parcel UPI or block and parcel, e.g. Gatua 463', ask_place='Enter a place name', ask_req='Enter request number, e.g. REQ-20261203-ABC123',
             not_found='No parcel found for "{q}". Check the number and try again.', no_place='No place found for "{q}".', bye='Asante. Goodbye.', invalid='Invalid choice.',
             status='{name} UPI {upi}. {state}. Area {area} m2. Versions {n}. Last change {last}.', current='In force since {d}', current_nd='In force', retired='Retired on {d}',
             history='{name}: ', hist_item='{d} {t}', no_events='no registered change',
             confirm_watch='Send SMS alerts on {name} to {phone}?\n1. Yes\n2. No', watching='Alerts on {name} will be sent to {phone}. Reply STOP {fid} to end.', cancelled='Cancelled.',
             req='Request {r}: {s}. Lodged {d}.', req_none='No request {r} for this phone number.',
-            sms_help='Commands: SEARCH <parcel>, HISTORY <parcel>, WATCH <parcel>, STOP <parcel>, LANG SW', stopped='Alerts on {fid} stopped.', lang_set='Language set to English.'),
- 'sw': dict(welcome='Taarifa za ardhi (majaribio)', menu='1. Hali ya kipande\n2. Historia ya kipande\n3. Tafuta mahali\n4. Fuatilia ombi\n5. Arifa za SMS za kipande\n0. Toka',
+            sms_help='Commands: SEARCH <parcel>, HISTORY <parcel>, WATCH <parcel>, STOP <parcel>, VERIFY <code>, LANG SW', stopped='Alerts on {fid} stopped.', lang_set='Language set to English.'),
+ 'sw': dict(welcome='Taarifa za ardhi (majaribio)', menu='1. Hali ya kipande\n2. Historia ya kipande\n3. Tafuta mahali\n4. Fuatilia ombi\n5. Arifa za SMS za kipande\n6. Thibitisha nakala\n0. Toka',
+            ask_code='Weka msimbo wa nakala, mf. 7KQ2M-9XPAH',
             ask_parcel='Weka UPI ya kipande au block na nambari, mf. Gatua 463', ask_place='Weka jina la mahali', ask_req='Weka nambari ya ombi, mf. REQ-20261203-ABC123',
             not_found='Hakuna kipande kilichopatikana kwa "{q}". Kagua nambari ujaribu tena.', no_place='Hakuna mahali palipopatikana kwa "{q}".', bye='Asante. Kwaheri.', invalid='Chaguo si sahihi.',
             status='{name} UPI {upi}. {state}. Eneo {area} m2. Matoleo {n}. Badiliko la mwisho {last}.', current='Kinatumika tangu {d}', current_nd='Kinatumika', retired='Kilifutwa {d}',
             history='{name}: ', hist_item='{d} {t}', no_events='hakuna badiliko lililosajiliwa',
             confirm_watch='Tuma arifa za SMS za {name} kwa {phone}?\n1. Ndiyo\n2. Hapana', watching='Arifa za {name} zitatumwa kwa {phone}. Jibu STOP {fid} kusitisha.', cancelled='Imesitishwa.',
             req='Ombi {r}: {s}. Liliwasilishwa {d}.', req_none='Hakuna ombi {r} kwa nambari hii ya simu.',
-            sms_help='Amri: TAFUTA <kipande>, HISTORIA <kipande>, FUATILIA <kipande>, STOP <kipande>, LANG EN', stopped='Arifa za {fid} zimesitishwa.', lang_set='Lugha imewekwa Kiswahili.'),
+            sms_help='Amri: TAFUTA <kipande>, HISTORIA <kipande>, FUATILIA <kipande>, STOP <kipande>, THIBITISHA <msimbo>, LANG EN', stopped='Arifa za {fid} zimesitishwa.', lang_set='Lugha imewekwa Kiswahili.'),
 }
+VERIFY = None   # extract verification, set by intl.install (W3C Verifiable Credentials research extracts)
 EVENT_SW = {'subdivision/creation': 'ugawaji/kuundwa', 'subdivision': 'ugawaji', 'amalgamation': 'uunganishaji', 'creation': 'kuundwa', 'replacement': 'ubadilishaji', 'resurvey': 'upimaji upya'}
 STATUS_SW = {'submitted': 'limewasilishwa', 'awaiting_payment': 'linasubiri malipo', 'paid': 'limelipiwa', 'in_review': 'linakaguliwa', 'completed': 'limekamilika', 'rejected': 'limekataliwa', 'cancelled': 'limefutwa'}
 
@@ -162,9 +165,10 @@ def install(app, pool, Tx, current_user, need, audit, User, geocoder):
         if len(p) == 1: return f"CON {t['welcome']}\n{t['menu']}"
         ch = p[1]
         if ch == '0': return 'END ' + t['bye']
-        if ch not in ('1', '2', '3', '4', '5'): return 'END ' + t['invalid']
-        if len(p) == 2: return 'CON ' + {'1': t['ask_parcel'], '2': t['ask_parcel'], '5': t['ask_parcel'], '3': t['ask_place'], '4': t['ask_req']}[ch]
+        if ch not in ('1', '2', '3', '4', '5', '6') or (ch == '6' and not VERIFY): return 'END ' + t['invalid']
+        if len(p) == 2: return 'CON ' + {'1': t['ask_parcel'], '2': t['ask_parcel'], '5': t['ask_parcel'], '3': t['ask_place'], '4': t['ask_req'], '6': t['ask_code']}[ch]
         q = p[2].strip()
+        if ch == '6': return 'END ' + VERIFY(c, q, L)
         if ch in ('1', '2', '5'):
             fid = resolve_parcel(c, q); s = parcel_summary(c, fid) if fid else None
             if not s: return 'END ' + t['not_found'].format(q=q[:40])
@@ -206,6 +210,8 @@ def install(app, pool, Tx, current_user, need, audit, User, geocoder):
             if cmd in ('HISTORY', 'HISTORIA'): return history_line(L, s, 160)
             c.execute('INSERT INTO app.sms_watch(phone, feature_id, lang) VALUES (%s,%s,%s) ON CONFLICT (phone, feature_id) DO UPDATE SET lang=EXCLUDED.lang', [phone, fid, L])
             return t['watching'].format(name=s['name'], phone=mask(phone), fid=fid)
+        if cmd in ('VERIFY', 'THIBITISHA') and VERIFY:
+            return VERIFY(c, arg, 'sw' if cmd == 'THIBITISHA' else ('en' if cmd == 'VERIFY' else L))
         if cmd in ('STOP', 'SIMAMISHA'):
             fid = resolve_parcel(c, arg) if arg else None
             if fid: c.execute('DELETE FROM app.sms_watch WHERE phone=%s AND feature_id=%s', [phone, fid])

@@ -440,6 +440,8 @@ ext.install(app, pool, Tx, current_user, need, audit, User)
 national.install(app, pool, Tx, current_user, need, audit, User, geocoder)
 hosted.install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN)
 portal.install(app, pool, Tx, User, audit, hosted.OPEN_SIGNUP)
+import intl   # additions drawn from comparable platforms (see docs/O3_ADDITIONS.md)
+intl.install(app, pool, Tx, current_user, need, audit, User, geocoder)
 
 from a2wsgi import WSGIMiddleware
 from processes import PROCESSES

@@ -17,7 +17,9 @@ OPEN_SIGNUP = (not HOSTED) or os.environ.get('O3_OPEN_SIGNUP', '1') == '1'   # s
 GATEWAY_KEY = os.environ.get('O3_GATEWAY_KEY', '')
 COOKIE = 'o3_session'
 OPEN_PATHS = ('/api/selfcheck', '/signin', '/api/auth/login', '/api/auth/cookie', '/api/auth/logout', '/api/health', '/api/config', '/privacy', '/api/privacy',
-              '/app/icon-192.png', '/app/icon-512.png', '/favicon.ico')
+              '/app/icon-192.png', '/app/icon-512.png', '/favicon.ico', '/api/extracts/verify')
+# anyone holding a research extract can check it (as with Rwanda's e-Title); the reconciliation service requires an API key itself
+OPEN_PREFIXES = ('/verify/', '/reconcile')
 API_PREFIXES = ('/api/', '/ogc/', '/oapi', '/tiles/', '/ussd', '/sms/', '/sandbox/', '/docs', '/openapi.json', '/redoc')
 
 
@@ -36,7 +38,7 @@ def install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN):
             if not GATEWAY_KEY or not secrets.compare_digest(request.headers.get('x-gateway-key', ''), GATEWAY_KEY):
                 return harden(JSONResponse({'detail': 'gateway key required'}, status_code=401))
             return await call_next(request)
-        if REQUIRE_LOGIN and not (p in OPEN_PATHS or p.startswith(('/signin', '/api/register/', '/api/password/'))):
+        if REQUIRE_LOGIN and not (p in OPEN_PATHS or p.startswith(('/signin', '/api/register/', '/api/password/') + OPEN_PREFIXES)):
             auth = request.headers.get('authorization', '')
             tok = auth[7:] if auth.lower().startswith('bearer ') else request.cookies.get(COOKIE, '')
             if not (tok and valid_token(tok)):

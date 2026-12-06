@@ -15,6 +15,7 @@ import VectorTileSource from 'ol/source/VectorTile.js';
 import MVT from 'ol/format/MVT.js';
 import { fromLonLat, toLonLat } from 'ol/proj.js';
 import { Style, Stroke, Fill } from 'ol/style.js';
+import * as additions from './additions.js';
 
 const $ = (s) => document.querySelector(s);
 const state = { token: sessionStorage.getItem('tok'), role: sessionStorage.getItem('role') || 'public', name: sessionStorage.getItem('name') || 'Public visitor', selected: null, drawn: null };
@@ -165,6 +166,7 @@ function who() {
   $('#whoami').textContent = state.token ? `${state.name} (${state.role})` : t('public'); $('#loginbtn').textContent = state.token ? t('signout') : t('signin');
   $('#admintab').style.display = ['registrar', 'admin', 'surveyor'].includes(state.role) ? '' : 'none';
   $('#bell').style.display = state.token ? '' : 'none'; if (state.token) bell();
+  additions.onWho();
 }
 async function bell() { try { const n = await api('/api/notifications?unread=true'); $('#belln').textContent = n.unread; } catch { /* signed out */ } }
 $('#bell').onclick = () => showTab('requests');
@@ -253,12 +255,12 @@ async function select(fid, zoom) {
       `<tr><td>${esc(e.type)}</td><td>${esc(e.valid_date)}</td><td>${esc(e.parents.join(', ') || '–')} → ${esc(e.children.slice(0, 12).join(', '))}${e.children.length > 12 ? ' …' : ''}</td>${h.detail === 'full' ? `<td>${esc(e.file_ref)}</td>` : ''}</tr>`).join('') || `<tr><td colspan="4">${t('noevents')}</td></tr>`}</table>
       ${h.detail !== 'full' ? '<p class="small">File references are shown to signed-in surveyors and registrars.</p>' : ''}`;
   }
-  $('#info').innerHTML = html; showTab('info');
+  $('#info').innerHTML = html; showTab('info'); additions.parcelSections(f);
   const h = $('#info h3, #info h2'); if (h && document.activeElement && document.activeElement.closest('#results')) { h.tabIndex = -1; h.focus(); }
   if ($('#watchbtn')) $('#watchbtn').onclick = async () => { try { await api(`/api/watch/${encodeURIComponent(f.feature_id)}`, { method: 'POST' }); $('#watchbtn').textContent = t('watching'); $('#watchbtn').disabled = true; status(`You will be notified about ${f.feature_id}`); } catch (err) { status(err.message); } };
 }
 map.on('singleclick', async (e) => {
-  if (drawing) return;
+  if (drawing || additions.capturing()) return;
   const [lon, lat] = toLonLat(e.coordinate);
   const r = await api(`/api/gazetteer/reverse?lon=${lon}&lat=${lat}&at=${$('#valid').value}`);
   if (r.parcel) select(r.parcel.feature_id, false);
@@ -393,4 +395,5 @@ $('#pwsave').onclick = async () => {
   } catch (err) { status(err.message); }
 };
 
+additions.install({ api, state, map, gj, draft, L, t, select, showTab, layerPanel, status, getLang: () => LANG });
 applyLang(); layerPanel(); legend(); who(); zoomTown();

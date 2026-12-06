@@ -5,10 +5,12 @@
   transaction time, serving INSPIRE Cadastral Parcels and Geographical Names property names
 - Linked Places Format (World Historical Gazetteer / Pelagios) export of gazetteer records
 - parcel watch list and notifications
+- OGC API - Features - Part 3: CQL2 filters (text and JSON) and queryables on every collection
 """
 import json, re, datetime as dt
 from fastapi import Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+import cql2
 
 ISO = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 TOWN = {'Nyeri', 'Kisii', 'Kitale'}
@@ -37,6 +39,48 @@ def _bbox(v):
         assert len(b) == 4 and b[0] <= b[2] and b[1] <= b[3]
         return b
     except Exception: raise HTTPException(422, 'bbox must be minx,miny,maxx,maxy')
+
+# OGC API - Features collections (module level so that other modules can list them in the Records catalogue)
+COLL = {
+    'cadastralparcels': dict(title='Cadastral parcels, 4D (INSPIRE CP names; datetime = valid time, recorded = transaction time)',
+                             table='inspire.cp_cadastralparcel', id='version_id', vt=('"validFrom"', '"validTo"'), geom='geometry',
+                             props=['inspireId_localId', 'inspireId_versionId', 'inspireId_namespace', 'label', 'nationalCadastralReference', 'areaValue',
+                                    'validFrom', 'validTo', 'beginLifespanVersion', 'endLifespanVersion', 'zoning', 'town', 'kind']),
+    'cadastralzoning': dict(title='Cadastral zoning: registration sections and blocks', table='inspire.cp_cadastralzoning', id='"inspireId_localId"', vt=None,
+                            geom='geometry', props=['inspireId_localId', 'label', 'level', 'levelName', 'upperLevelUnit']),
+    'namedplaces': dict(title='Gazetteer named places (INSPIRE GN), excluding parcels', table='inspire.gn_namedplace', id='"inspireId_localId"',
+                        vt=('"validFrom"', '"validTo"'), geom='geometry', props=['inspireId_localId', 'localType', 'name', 'validFrom', 'validTo', 'status']),
+    'discrepancyflags': dict(title='EO discrepancy flags from Objective 2 and their review route (general: registrar review; fixed: survey verification)',
+                             table='cadastre.eo_flag_v', id='flag_id', vt=None, geom='geometry',
+                             props=['o2_uid', 'town', 'feature_id', 'parcel', 'source_note', 'boundary_type', 'route', 'status', 'changed_fraction', 'mean_ndvi_change',
+                                    'valid_pixels', 'overlap_o2', 'overlap_o3', 'decided_on']),
+    'planunits': dict(title='Spatial plan units and the restrictions they place on land (ISO 19152-5)', table='ladm.sp_planunit_v', id='unit_id',
+                      vt=('"validFrom"', '"validTo"'), geom='geometry',
+                      props=['plan_id', 'plan_title', 'plan_level', 'authority', 'approval_ref', 'plan_status', 'label', 'function', 'restriction_type', 'restriction_text',
+                             'min_plot_m2', 'max_coverage', 'max_floors', 'validFrom', 'validTo']),
+}
+# property types for the queryables (OGC API - Features - Part 3); anything not listed is a string
+QTYPE = {'areaValue': 'number', 'validFrom': 'date', 'validTo': 'date', 'level': 'number', 'changed_fraction': 'number', 'mean_ndvi_change': 'number',
+         'valid_pixels': 'number', 'overlap_o2': 'number', 'overlap_o3': 'number', 'decided_on': 'date', 'min_plot_m2': 'number', 'max_coverage': 'number', 'max_floors': 'number',
+         'beginLifespanVersion': 'date', 'endLifespanVersion': 'date'}
+CONFORMANCE = ['http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core', 'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson',
+               'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30',
+               'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/queryables', 'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/queryables-query-parameters',
+               'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/filter', 'http://www.opengis.net/spec/ogcapi-features-3/1.0/conf/features-filter',
+               'http://www.opengis.net/spec/cql2/1.0/conf/cql2-text', 'http://www.opengis.net/spec/cql2/1.0/conf/cql2-json', 'http://www.opengis.net/spec/cql2/1.0/conf/basic-cql2',
+               'http://www.opengis.net/spec/cql2/1.0/conf/advanced-comparison-operators', 'http://www.opengis.net/spec/cql2/1.0/conf/basic-spatial-functions',
+               'http://www.opengis.net/spec/cql2/1.0/conf/basic-spatial-functions-plus']
+LANDING_LINKS = []      # (path under /oapi, rel, title) added by other modules
+CUSTOM = {}             # collections served by other modules (e.g. the Records catalogue): {cid: dict(doc=, items=, item=)}
+
+def queryables(cid):
+    m = COLL[cid]; q = {}
+    for p in m['props']:
+        if p in ('beginLifespanVersion', 'endLifespanVersion'): continue
+        q[p] = (f'"{p}"', QTYPE.get(p, 'string'))
+    q['geometry'] = (m['geom'], 'geometry')
+    if m['vt']: q['validity'] = (m['vt'], 'interval')
+    return q
 
 def install(app, pool, Tx, current_user, need, audit, User):
 
@@ -82,26 +126,17 @@ def install(app, pool, Tx, current_user, need, audit, User):
         return dict(town=town, date_from=a, date_to=b, created=r[0], retired=r[1], parcels_at_from=r[2], parcels_at_to=r[3])
 
     # ---------------- OGC API - Features (bitemporal) ----------------
-    COLL = {
-        'cadastralparcels': dict(title='Cadastral parcels, 4D (INSPIRE CP names; datetime = valid time, recorded = transaction time)',
-                                 table='inspire.cp_cadastralparcel', id='version_id', vt=('"validFrom"', '"validTo"'), geom='geometry',
-                                 props=['inspireId_localId', 'inspireId_versionId', 'inspireId_namespace', 'label', 'nationalCadastralReference', 'areaValue',
-                                        'validFrom', 'validTo', 'beginLifespanVersion', 'endLifespanVersion', 'zoning', 'town', 'kind']),
-        'cadastralzoning': dict(title='Cadastral zoning: registration sections and blocks', table='inspire.cp_cadastralzoning', id='"inspireId_localId"', vt=None,
-                                geom='geometry', props=['inspireId_localId', 'label', 'level', 'levelName', 'upperLevelUnit']),
-        'namedplaces': dict(title='Gazetteer named places (INSPIRE GN), excluding parcels', table='inspire.gn_namedplace', id='"inspireId_localId"',
-                            vt=('"validFrom"', '"validTo"'), geom='geometry', props=['inspireId_localId', 'localType', 'name', 'validFrom', 'validTo', 'status']),
-    }
-
     def coll_doc(cid, b):
+        if cid in CUSTOM: return CUSTOM[cid]['doc'](b)
         m = COLL[cid]
         with pool.connection() as c:
             ext = c.execute(f"SELECT ST_XMin(e), ST_YMin(e), ST_XMax(e), ST_YMax(e) FROM (SELECT ST_Extent({m['geom']}) e FROM {m['table']}) x").fetchone()
             tmin = c.execute(f"SELECT min({m['vt'][0]}) FROM {m['table']}").fetchone()[0] if m['vt'] else None
         d = dict(id=cid, title=m['title'], itemType='feature', crs=['http://www.opengis.net/def/crs/OGC/1.3/CRS84'],
-                 extent=dict(spatial=dict(bbox=[[round(x, 6) for x in ext]], crs='http://www.opengis.net/def/crs/OGC/1.3/CRS84')),
+                 extent=dict(spatial=dict(bbox=[[round(x, 6) for x in ext] if ext[0] is not None else [33.9, -4.7, 41.9, 5.0]], crs='http://www.opengis.net/def/crs/OGC/1.3/CRS84')),
                  links=[dict(href=f'{b}/oapi/collections/{cid}/items', rel='items', type='application/geo+json', title='Items'),
-                        dict(href=f'{b}/oapi/collections/{cid}', rel='self', type='application/json')])
+                        dict(href=f'{b}/oapi/collections/{cid}', rel='self', type='application/json'),
+                        dict(href=f'{b}/oapi/collections/{cid}/queryables', rel='http://www.opengis.net/def/rel/ogc/1.0/queryables', type='application/schema+json', title='Queryables')])
         if m['vt']: d['extent']['temporal'] = dict(interval=[[str(tmin) + 'T00:00:00Z' if tmin else None, None]], trs='http://www.opengis.net/def/uom/ISO-8601/0/Gregorian')
         return d
 
@@ -113,25 +148,36 @@ def install(app, pool, Tx, current_user, need, audit, User):
                            dict(href=f'{b}/openapi.json', rel='service-desc', type='application/vnd.oai.openapi+json;version=3.0', title='API definition'),
                            dict(href=f'{b}/docs', rel='service-doc', type='text/html', title='API documentation'),
                            dict(href=f'{b}/oapi/conformance', rel='conformance', type='application/json', title='Conformance'),
-                           dict(href=f'{b}/oapi/collections', rel='data', type='application/json', title='Collections')])
+                           dict(href=f'{b}/oapi/collections', rel='data', type='application/json', title='Collections')] +
+                          [dict(href=f'{b}/oapi/{p}', rel=r, type='application/json', title=t) for p, r, t in LANDING_LINKS])
 
     @app.get('/oapi/conformance')
     def oapi_conf():
-        return dict(conformsTo=['http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/core', 'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson',
-                                'http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/oas30'])
+        return dict(conformsTo=CONFORMANCE)
 
     @app.get('/oapi/collections')
     def oapi_colls(request: Request):
         b = base(request)
-        return dict(links=[dict(href=f'{b}/oapi/collections', rel='self', type='application/json')], collections=[coll_doc(c, b) for c in COLL])
+        return dict(links=[dict(href=f'{b}/oapi/collections', rel='self', type='application/json')], collections=[coll_doc(c, b) for c in list(COLL) + list(CUSTOM)])
 
     @app.get('/oapi/collections/{cid}')
     def oapi_coll(cid: str, request: Request):
-        if cid not in COLL: raise HTTPException(404, 'no such collection')
+        if cid not in COLL and cid not in CUSTOM: raise HTTPException(404, 'no such collection')
         return coll_doc(cid, base(request))
 
-    def _where(m, bbox, datetime, recorded, town):
+    @app.get('/oapi/collections/{cid}/queryables')
+    def oapi_queryables(cid: str, request: Request):
+        if cid not in COLL: raise HTTPException(404, 'no such collection')
+        return JSONResponse(cql2.queryables_doc(cid, COLL[cid]['title'], queryables(cid), base(request)), media_type='application/schema+json')
+
+    def _where(m, bbox, datetime, recorded, town, cid=None, filt=None, flang='cql2-text', fcrs=None):
         w, args = ['TRUE'], {}
+        if filt:
+            if fcrs and fcrs not in ('http://www.opengis.net/def/crs/OGC/1.3/CRS84', 'http://www.opengis.net/def/crs/EPSG/0/4326'):
+                raise HTTPException(400, 'filter-crs must be CRS84')
+            try: fs, fa = cql2.to_sql(filt, queryables(cid), flang)
+            except cql2.CQLError as e: raise HTTPException(400, f'filter: {e}')
+            w.append(fs); args.update(fa)
         if bbox: w.append(f"{m['geom']} && ST_MakeEnvelope(%(x0)s, %(y0)s, %(x1)s, %(y1)s, 4326)"); args.update(x0=bbox[0], y0=bbox[1], x1=bbox[2], y1=bbox[3])
         a, z, interval = _datetime(datetime)
         if m['vt'] and (a or z):
@@ -158,17 +204,27 @@ def install(app, pool, Tx, current_user, need, audit, User):
 
     @app.get('/oapi/collections/{cid}/items')
     def oapi_items(cid: str, request: Request, bbox: str | None = None, datetime: str | None = None, recorded: str | None = None,
-                   town: str | None = None, limit: int = Query(100, ge=1, le=5000), offset: int = Query(0, ge=0)):
+                   town: str | None = None, limit: int = Query(100, ge=1, le=5000), offset: int = Query(0, ge=0),
+                   filter: str | None = None, filter_lang: str = Query('cql2-text', alias='filter-lang'), filter_crs: str | None = Query(None, alias='filter-crs'),
+                   q: str | None = None, type: str | None = None):
+        if cid in CUSTOM: return CUSTOM[cid]['items'](request, bbox=bbox, datetime=datetime, q=q, type=type, limit=limit, offset=offset)
         if cid not in COLL: raise HTTPException(404, 'no such collection')
         m = COLL[cid]; b = base(request)
-        where, args = _where(m, _bbox(bbox), datetime, recorded, town)
+        where, args = _where(m, _bbox(bbox), datetime, recorded, town, cid, filter, filter_lang, filter_crs)
+        # queryables as plain query parameters (Part 3, queryables-query-parameters): ?status=open&route=registrar_review
+        qp = queryables(cid)
+        for k, v in request.query_params.items():
+            if k in qp and qp[k][1] in ('string', 'number', 'date') and k not in ('town',):
+                n = f'qp{len(args)}'; w_ = f"{qp[k][0]}::text = %({n})s"; where += ' AND ' + w_; args[n] = v
         cols = ', '.join(f'"{p}"' for p in m['props'])
         with pool.connection() as c:
             n = c.execute(f"SELECT count(*) FROM {m['table']} WHERE {where}", args).fetchone()[0]
             rows = c.execute(f"SELECT {m['id']}, ST_AsGeoJSON({m['geom']}, 7), {cols} FROM {m['table']} WHERE {where} ORDER BY 1 LIMIT %(lim)s OFFSET %(off)s",
                              dict(args, lim=limit, off=offset)).fetchall()
-        q = {k: v for k, v in dict(bbox=bbox, datetime=datetime, recorded=recorded, town=town, limit=limit).items() if v is not None}
-        qs = lambda o: '&'.join(f'{k}={v}' for k, v in dict(q, offset=o).items())
+        q = {k: v for k, v in dict(bbox=bbox, datetime=datetime, recorded=recorded, town=town, limit=limit, filter=filter).items() if v is not None}
+        if filter: q['filter-lang'] = filter_lang
+        from urllib.parse import quote
+        qs = lambda o: '&'.join(f'{k}={quote(str(v), safe=",:/")}' for k, v in dict(q, offset=o).items())
         links = [dict(href=f'{b}/oapi/collections/{cid}/items?{qs(offset)}', rel='self', type='application/geo+json')]
         if offset + len(rows) < n: links.append(dict(href=f'{b}/oapi/collections/{cid}/items?{qs(offset + limit)}', rel='next', type='application/geo+json'))
         if offset > 0: links.append(dict(href=f'{b}/oapi/collections/{cid}/items?{qs(max(0, offset - limit))}', rel='prev', type='application/geo+json'))
@@ -178,6 +234,7 @@ def install(app, pool, Tx, current_user, need, audit, User):
 
     @app.get('/oapi/collections/{cid}/items/{fid}')
     def oapi_item(cid: str, fid: str, request: Request):
+        if cid in CUSTOM: return CUSTOM[cid]['item'](request, fid)
         if cid not in COLL: raise HTTPException(404, 'no such collection')
         m = COLL[cid]; cols = ', '.join(f'"{p}"' for p in m['props'])
         with pool.connection() as c:

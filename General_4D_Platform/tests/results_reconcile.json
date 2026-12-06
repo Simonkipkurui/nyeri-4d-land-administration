@@ -1,0 +1,16 @@
+{
+ "queries": 630,
+ "search": {
+  "n": 630,
+  "top1": 0.933,
+  "mrr": 0.966
+ },
+ "reconcile": {
+  "n": 630,
+  "top1": 0.933,
+  "mrr": 0.966
+ },
+ "identical_rankings": 630,
+ "matches_flagged": 492,
+ "false_matches": 2
+}
