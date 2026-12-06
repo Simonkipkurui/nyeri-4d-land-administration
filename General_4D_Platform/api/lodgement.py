@@ -14,9 +14,9 @@ RANK = {'public': 0, 'citizen': 1, 'surveyor': 2, 'registrar': 3, 'admin': 4}
 TCODE = {'Nyeri': 'NY', 'Kisii': 'KS', 'Kitale': 'KT'}
 UTM = {'Nyeri': 32737, 'Kisii': 32736, 'Kitale': 32636}
 PARCEL_RE = re.compile(r'^P-(NY|KS|KT)-(\w+)-(\d+)$')
-NEEDS_PARENTS = {'subdivision', 'amalgamation', 'resurvey', 'boundary_correction'}
+NEEDS_PARENTS = {'subdivision', 'amalgamation', 'resurvey', 'boundary_correction', 'sectional'}
 TOL = dict(misclosure_m=0.05, area_rel=0.01, area_abs_m2=5.0, internal_overlap_m2=0.5, overlap_warn_m2=1.0, overlap_fail_m2=10.0,
-           overlap_fail_share=0.05, cover_abs_m2=1.0, cover_rel=0.005, outside_m2=1.0)
+           overlap_fail_share=0.05, cover_abs_m2=1.0, cover_rel=0.005, outside_m2=1.0, z_overlap_m=0.05, storey_min_m=2.1, storey_max_m=8.0)
 TOL_NOTE = ('Screening tolerances set by the platform for automatic checks. They are not the tolerances of the Survey Regulations; '
             'the examiner decides. Overlaps with the existing cadastre are measured against boundaries digitised from RIM sheets, '
             'which have known sheet-join gaps and overlaps.')
@@ -71,7 +71,25 @@ def parse_geojson(text, epsg):
         stated = next((p[k] for k in ('stated_area_m2', 'area_m2', 'area') if p.get(k) not in (None, '')), None)
         try: stated = float(stated) if stated is not None else None
         except ValueError: stated = None
-        out.append(dict(label=label[:60], stated=stated, geometry=dict(type='MultiPolygon', coordinates=fixed), misclosure_m=mis, perimeter_m=per, gaps_m=0.0))
+        rec = dict(label=label[:60], stated=stated, geometry=dict(type='MultiPolygon', coordinates=fixed), misclosure_m=mis, perimeter_m=per, gaps_m=0.0)
+        # sectional units: level, floor and ceiling heights (m), from properties or from the Z of the outline
+        def num(*keys):
+            for k in keys:
+                if p.get(k) not in (None, ''):
+                    try: return float(p[k])
+                    except (TypeError, ValueError): return None
+            return None
+        zf, zc, h = num('z_floor', 'floor_height', 'z_min'), num('z_ceiling', 'ceiling_height', 'z_max'), num('height', 'storey_height')
+        if zf is None and len(first) > 2:
+            try: zf = float(first[2])
+            except (TypeError, ValueError): pass
+        if zc is None and zf is not None and h is not None: zc = zf + h
+        lv = num('level', 'floor', 'storey')
+        stated_floor = num('floor_area_m2', 'unit_area_m2')
+        if stated_floor is not None: rec['stated'] = stated_floor
+        rec.update(z_floor=zf, z_ceiling=zc, level=int(lv) if lv is not None else None,
+                   unit_kind='common' if str(p.get('kind') or p.get('type') or '').lower() in ('common', 'common_property', 'common property') else 'unit')
+        out.append(rec)
     return out, epsg
 
 def parse_landxml(text, epsg):
@@ -178,8 +196,22 @@ def run_checks(c, town, plan_type, parents, on, parcels, epsg):
     ov = c.execute(f"""WITH {PP} SELECT a.label la, b.label lb, ST_Area(ST_Transform(ST_Intersection(a.g, b.g), %(utm)s)) m2
                        FROM pp a JOIN pp b ON a.seq < b.seq AND ST_Intersects(a.g, b.g)""", P).fetchall()
     bad = [r for r in ov if r['m2'] > TOL['internal_overlap_m2']]
-    for r in bad: add('internal overlap', 'fail', f"overlaps parcel {r['lb']} of the same plan by {r['m2']:,.1f} m²", r['la'], round(r['m2'], 1))
-    if not bad and len(parcels) > 1: add('internal overlap', 'pass', 'the new parcels do not overlap each other')
+    if plan_type == 'sectional':
+        # units are prisms: two units clash only if their outlines overlap AND their floor-to-ceiling ranges overlap
+        z = {p['label']: (p.get('z_floor'), p.get('z_ceiling')) for p in parcels}
+        clash = []
+        for r in bad:
+            (fa, ca), (fb, cb) = z.get(r['la'], (None, None)), z.get(r['lb'], (None, None))
+            if None in (fa, ca, fb, cb): continue
+            dz = min(ca, cb) - max(fa, fb)
+            if dz > TOL['z_overlap_m']: clash.append((r, dz))
+        for r, dz in clash: add('3D overlap', 'fail', f"shares {r['m2'] * dz:,.1f} m³ with unit {r['lb']} ({r['m2']:,.1f} m² of floor over {dz:.2f} m of height)", r['la'], round(r['m2'] * dz, 1))
+        if not clash: add('3D overlap', 'pass', f'no two of the {len(parcels)} units share space in 3D')
+    else:
+        for r in bad: add('internal overlap', 'fail', f"overlaps parcel {r['lb']} of the same plan by {r['m2']:,.1f} m²", r['la'], round(r['m2'], 1))
+        if not bad and len(parcels) > 1: add('internal overlap', 'pass', 'the new parcels do not overlap each other')
+    if plan_type == 'sectional':
+        sectional_checks(c, parcels, add, P, PP)
 
     # 4 municipality and registration block
     out = c.execute(f"""WITH {PP} SELECT pp.label, ST_Area(ST_Transform(ST_Difference(pp.g, m.geom), %(utm)s)) m2,
@@ -211,7 +243,14 @@ def run_checks(c, town, plan_type, parents, on, parcels, epsg):
                             SELECT ST_Area(ST_Transform(par.g, %(utm)s)) pa, ST_Area(ST_Transform(ST_Difference(par.g, ch.g), %(utm)s)) left_out,
                                    ST_Area(ST_Transform(ST_Difference(ch.g, par.g), %(utm)s)) added FROM par, ch""", dict(P, vids=found)).fetchone()
         lim = max(TOL['cover_abs_m2'], TOL['cover_rel'] * cov['pa'])
-        if plan_type in ('subdivision', 'amalgamation'):
+        if plan_type == 'sectional':
+            out_m2 = c.execute(f"""WITH {PP}, par AS (SELECT ST_Union(g) g FROM cadastre.la_spatialunit_version WHERE version_id = ANY(%(vids)s))
+                                 SELECT ST_Area(ST_Transform(ST_Difference(ST_Union(pp.g), par.g), %(utm)s)) m2, ST_Area(ST_Transform(ST_Union(pp.g), %(utm)s)) fp, ST_Area(ST_Transform(par.g, %(utm)s)) pa
+                                 FROM pp, par GROUP BY par.g""", dict(P, vids=found)).fetchone()
+            if out_m2['m2'] > TOL['outside_m2']: add('containment', 'fail', f"{out_m2['m2']:,.1f} m² of the unit outlines lie outside the parcel {parents[0]}", value=round(out_m2['m2'], 1))
+            else: add('containment', 'pass', f"all units lie within the parcel {parents[0]} (building footprint {out_m2['fp']:,.1f} m² of {out_m2['pa']:,.1f} m²)")
+            P['_coverage_ratio'] = out_m2['fp'] / out_m2['pa'] if out_m2['pa'] else None
+        elif plan_type in ('subdivision', 'amalgamation'):
             if cov['left_out'] > lim or cov['added'] > lim:
                 add('coverage', 'fail', f"the new parcels do not match the parent area of {cov['pa']:,.1f} m²: {cov['left_out']:,.1f} m² left out, {cov['added']:,.1f} m² added",
                     value=dict(left_out=round(cov['left_out'], 1), added=round(cov['added'], 1)))
@@ -239,17 +278,50 @@ def run_checks(c, town, plan_type, parents, on, parcels, epsg):
         add('EO flags', 'warn', f"{f['feature_id']} has {f['n']} open image-change flag(s) (route: {f['route'].replace('_', ' ')})", f['feature_id'])
     cl = c.execute(f"""WITH {PP} SELECT pp.label, count(*) n FROM pp JOIN ladm.st_claim s ON ST_Intersects(s.g, pp.g) AND s.status NOT IN ('withdrawn', 'test') GROUP BY 1""", P).fetchall()
     for r in cl: add('tenure claims', 'warn', f"{r['n']} non-formal tenure claim(s) overlap this parcel", r['label'], r['n'])
-    pu = c.execute(f"""WITH {PP} SELECT pp.label, ST_Area(ST_Transform(pp.g, %(utm)s)) ca, u.label ul, u.restriction_type, u.restriction_text, u.min_plot_m2, u.plan_title,
+    pu = c.execute(f"""WITH {PP} SELECT pp.label, ST_Area(ST_Transform(pp.g, %(utm)s)) ca, u.label ul, u.restriction_type, u.restriction_text, u.min_plot_m2, u.max_floors, u.max_coverage, u.plan_title,
                            ST_Area(ST_Transform(ST_Intersection(u.geometry, pp.g), %(utm)s)) m2
                          FROM pp JOIN ladm.sp_planunit_v u ON u.plan_status = 'approved' AND ST_Intersects(u.geometry, pp.g)
                            AND (u."validFrom" IS NULL OR u."validFrom" <= %(on)s::date) AND (u."validTo" IS NULL OR u."validTo" > %(on)s::date)""", P).fetchall()
     for r in pu:
         if r['m2'] <= 1: continue
         if r['restriction_type']: add('planning', 'warn', f"{r['m2']:,.1f} m² fall in {r['ul']} ({r['restriction_type']}: {r['restriction_text'] or ''}, {r['plan_title']})", r['label'])
-        if r['min_plot_m2'] and r['ca'] < float(r['min_plot_m2']):
+        if plan_type != 'sectional' and r['min_plot_m2'] and r['ca'] < float(r['min_plot_m2']):
             add('planning', 'warn', f"{r['ca']:,.1f} m² is below the minimum plot size of {float(r['min_plot_m2']):,.0f} m² in {r['ul']} ({r['plan_title']})", r['label'])
+    if plan_type == 'sectional' and pu:
+        floors = len({p['level'] for p in parcels if p.get('level') is not None and p['level'] >= 0})
+        for u in {r['ul']: r for r in pu}.values():
+            if u.get('max_floors') and floors > int(u['max_floors']):
+                add('planning', 'warn', f"{floors} floors above ground; {u['ul']} allows {u['max_floors']} ({u['plan_title']})")
+            cov = P.get('_coverage_ratio')
+            if u.get('max_coverage') and cov is not None:
+                limit = float(u['max_coverage']); limit = limit / 100 if limit > 1 else limit
+                if cov > limit: add('planning', 'warn', f"building footprint covers {cov:.0%} of the parcel; {u['ul']} allows {limit:.0%} ({u['plan_title']})")
     if not pu: add('planning', 'pass', 'no approved plan unit with restrictions overlaps the plan')
     return items, [r['area'] for r in rows], [r['gj4326'] for r in rows]
+
+def sectional_checks(c, parcels, add, P, PP):
+    """Sectional Properties Act 2020 / LADM Part 2: every unit needs a level and a floor and ceiling height."""
+    bad_h = bad_l = False
+    for p in parcels:
+        zf, zc = p.get('z_floor'), p.get('z_ceiling')
+        if zf is None or zc is None:
+            add('heights', 'fail', 'no floor and ceiling height (give z_floor and z_ceiling, or z_floor and height, in metres)', p['label']); bad_h = True; continue
+        h = zc - zf
+        if h <= 0: add('heights', 'fail', f'the ceiling ({zc} m) is not above the floor ({zf} m)', p['label']); bad_h = True
+        elif not TOL['storey_min_m'] <= h <= TOL['storey_max_m']: add('heights', 'warn', f'floor-to-ceiling height {h:.2f} m is unusual', p['label'], round(h, 2)); bad_h = True
+        if p.get('level') is None: add('levels', 'warn', 'no level (floor number) given', p['label']); bad_l = True
+    if not bad_h: add('heights', 'pass', f'{len(parcels)} part(s) with floor and ceiling heights')
+    # levels must stack: a higher level should not start below the floor of a lower level
+    by = {}
+    for p in parcels:
+        if p.get('level') is not None and p.get('z_floor') is not None: by.setdefault(p['level'], []).append(p['z_floor'])
+    lv = sorted(by)
+    for lo, hi in zip(lv, lv[1:]):
+        if min(by[hi]) < max(by[lo]): add('levels', 'warn', f'a unit on level {hi} starts lower ({min(by[hi]):.2f} m) than a unit on level {lo} ({max(by[lo]):.2f} m)'); bad_l = True
+    if lv and not bad_l: add('levels', 'pass', f"{len(lv)} level(s): {', '.join(str(x) for x in lv)}")
+    units = [p for p in parcels if p.get('unit_kind') != 'common']
+    add('units', 'pass' if units else 'fail', f'{len(units)} unit(s) and {len(parcels) - len(units)} common property part(s)' if units else 'the plan has no units, only common property')
+    add('geo-reference', 'pass', f"geo-referenced in EPSG:{P['ep'][0]}, as the Sectional Properties Act 2020 requires")
 
 def summarise(items):
     lv = {i['level'] for i in items}
@@ -258,7 +330,8 @@ def summarise(items):
 # ---------------- API ----------------
 class LodgeIn(BaseModel):
     town: str = Field(pattern='^(Nyeri|Kisii|Kitale)$')
-    plan_type: str = Field(pattern='^(subdivision|amalgamation|resurvey|new_grant|boundary_correction)$')
+    plan_type: str = Field(pattern='^(subdivision|amalgamation|resurvey|new_grant|boundary_correction|sectional)$')
+    height_datum: str | None = Field(default=None, pattern='^(ground|msl|ellipsoid)$')
     format: str = Field(pattern='^(geojson|landxml)$')
     content: str = Field(min_length=20, max_length=2_000_000)
     epsg: int | None = Field(default=None, ge=1024, le=999999)
@@ -282,6 +355,7 @@ def install(app, pool, Tx, current_user, need, audit, User):
         except ValueError: raise HTTPException(422, 'check_on must be YYYY-MM-DD')
 
     def evaluate(c, b):
+        if b.plan_type == 'sectional' and b.format != 'geojson': raise HTTPException(422, 'sectional plans are read from GeoJSON (unit outlines with level, z_floor and z_ceiling)')
         parcels, epsg = (parse_geojson if b.format == 'geojson' else parse_landxml)(b.content, b.epsg)
         if len(parcels) > MAX_PARCELS: raise HTTPException(422, f'a plan may hold at most {MAX_PARCELS} parcels')
         on = check_date(b.check_on); parents = sorted({p.strip() for p in b.parents if p.strip()})
@@ -289,7 +363,9 @@ def install(app, pool, Tx, current_user, need, audit, User):
         for p, a in zip(parcels, areas): p['computed'] = a
         report = dict(result=summarise(items), checked_on=on, cadastre_as_recorded=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
                       source_epsg=epsg, parcels=[dict(label=p['label'], stated_area_m2=p['stated'], computed_area_m2=round(p['computed'], 2),
-                                                     misclosure_m=round(p['misclosure_m'], 3)) for p in parcels],
+                                                     misclosure_m=round(p['misclosure_m'], 3), level=p.get('level'), z_floor=p.get('z_floor'), z_ceiling=p.get('z_ceiling'),
+                                                     unit_kind=p.get('unit_kind') if b.plan_type == 'sectional' else None) for p in parcels],
+                      height_datum=(b.height_datum or 'ground') if b.plan_type == 'sectional' else None,
                       items=items, tolerances=TOL, tolerance_note=TOL_NOTE, note=NOTE)
         return report, parcels, g4326, epsg, parents, on
 
@@ -298,8 +374,8 @@ def install(app, pool, Tx, current_user, need, audit, User):
         """Pre-validation: run every check without lodging anything."""
         with Tx(u) as c:
             report, _, g4326, *_ = evaluate(c, b)
-        report['geometry'] = dict(type='FeatureCollection', features=[dict(type='Feature', geometry=json.loads(g), properties=dict(label=p['label']))
-                                                                      for g, p in zip(g4326, report['parcels'])])
+        report['geometry'] = dict(type='FeatureCollection', features=[dict(type='Feature', geometry=json.loads(g), properties=dict(
+            label=p['label'], unit_kind=p['unit_kind'], level=p['level'], z_floor=p['z_floor'], z_ceiling=p['z_ceiling'])) for g, p in zip(g4326, report['parcels'])])
         return report
 
     @app.post('/api/lodgements', status_code=201)
@@ -311,15 +387,24 @@ def install(app, pool, Tx, current_user, need, audit, User):
             n = c.execute("SELECT nextval('cadastre.plan_lodgement_ref_seq')").fetchone()['nextval']
             ref = f"PL-{TCODE[b.town]}-{n:06d}"
             lid = c.execute("""INSERT INTO cadastre.plan_lodgement(ref, town, plan_type, plan_no, surveyor_licence, format, source_epsg, parents, checked_on, result, report,
-                                 status, submitted_by, file_sha256) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING lodgement_id""",
+                                 status, submitted_by, file_sha256, height_datum) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING lodgement_id""",
                             [ref, b.town, b.plan_type, b.plan_no, b.surveyor_licence, b.format, epsg, parents, on, report['result'], json.dumps(report),
-                             'test' if b.test else 'lodged', u.user_id, hashlib.sha256(b.content.encode()).hexdigest()]).fetchone()['lodgement_id']
+                             'test' if b.test else 'lodged', u.user_id, hashlib.sha256(b.content.encode()).hexdigest(), report['height_datum']]).fetchone()['lodgement_id']
             for i, (p, g) in enumerate(zip(parcels, g4326), 1):
-                c.execute('INSERT INTO cadastre.plan_parcel(lodgement_id, seq, label, stated_area_m2, computed_area_m2, g) VALUES (%s,%s,%s,%s,%s,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s),4326)))',
-                          [lid, i, p['label'], p['stated'], round(p['computed'], 2), g])
+                sec = b.plan_type == 'sectional'
+                c.execute('''INSERT INTO cadastre.plan_parcel(lodgement_id, seq, label, stated_area_m2, computed_area_m2, g, unit_kind, level, z_floor, z_ceiling)
+                             VALUES (%s,%s,%s,%s,%s,ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(%s),4326)),%s,%s,%s,%s)''',
+                          [lid, i, p['label'], p['stated'], round(p['computed'], 2), g, p.get('unit_kind') if sec else None, p.get('level') if sec else None,
+                           p.get('z_floor') if sec else None, p.get('z_ceiling') if sec else None])
             c.execute('INSERT INTO cadastre.plan_lodgement_event(lodgement_id, actor, action, to_value, note) VALUES (%s,%s,%s,%s,%s)', [lid, u.user_id, 'lodge', report['result'], b.plan_no])
             audit(c, u, 'plan.lodge', 'plan_lodgement', ref, dict(plan_type=b.plan_type, result=report['result'], parcels=len(parcels), parents=parents))
         return dict(lodgement_id=lid, ref=ref, result=report['result'], status='test' if b.test else 'lodged', report=report)
+
+    def unit_features(c, lid):
+        return dict(type='FeatureCollection', features=[dict(type='Feature', geometry=x['gj'], properties=dict(
+            label=x['label'], stated_area_m2=x['stated_area_m2'], computed_area_m2=x['computed_area_m2'], unit_kind=x['unit_kind'], level=x['level'],
+            z_floor=float(x['z_floor']) if x['z_floor'] is not None else None, z_ceiling=float(x['z_ceiling']) if x['z_ceiling'] is not None else None))
+            for x in c.execute('SELECT label, stated_area_m2, computed_area_m2, unit_kind, level, z_floor, z_ceiling, ST_AsGeoJSON(g, 8)::json gj FROM cadastre.plan_parcel WHERE lodgement_id = %s ORDER BY seq', [lid]).fetchall()])
 
     SEL = """SELECT l.*, a.username AS surveyor, e.username AS examiner_name, (SELECT count(*) FROM cadastre.plan_parcel p WHERE p.lodgement_id = l.lodgement_id) n_parcels
              FROM cadastre.plan_lodgement l LEFT JOIN app.account a ON a.user_id = l.submitted_by LEFT JOIN app.account e ON e.user_id = l.examiner"""
@@ -345,8 +430,8 @@ def install(app, pool, Tx, current_user, need, audit, User):
     def lodgement_get(lid: int, u=Depends(need('surveyor'))):
         with Tx(u) as c:
             r = load(c, lid, u); d = doc(r); d['report'] = r['report']
-            d['geometry'] = dict(type='FeatureCollection', features=[dict(type='Feature', geometry=x['gj'], properties=dict(label=x['label'], stated_area_m2=x['stated_area_m2'], computed_area_m2=x['computed_area_m2']))
-                for x in c.execute('SELECT label, stated_area_m2, computed_area_m2, ST_AsGeoJSON(g, 8)::json gj FROM cadastre.plan_parcel WHERE lodgement_id = %s ORDER BY seq', [lid]).fetchall()])
+            d['height_datum'] = r['height_datum']
+            d['geometry'] = unit_features(c, lid)
             d['events'] = c.execute('SELECT e.at, a.username AS actor, e.action, e.from_value, e.to_value, e.note FROM cadastre.plan_lodgement_event e LEFT JOIN app.account a ON a.user_id = e.actor WHERE lodgement_id = %s ORDER BY event_id', [lid]).fetchall()
         return d
 
@@ -358,8 +443,10 @@ def install(app, pool, Tx, current_user, need, audit, User):
             recheck = None
             if b.decision == 'approved':
                 # the cadastre may have changed since lodgement: approval re-runs the spatial checks on today's cadastre
-                ps = c.execute('SELECT label, stated_area_m2, ST_AsGeoJSON(g, 9) gj FROM cadastre.plan_parcel WHERE lodgement_id = %s ORDER BY seq', [lid]).fetchall()
-                parcels = [dict(label=p['label'], stated=float(p['stated_area_m2']) if p['stated_area_m2'] is not None else None, geometry=json.loads(p['gj']), misclosure_m=0.0, perimeter_m=0.0) for p in ps]
+                ps = c.execute('SELECT label, stated_area_m2, ST_AsGeoJSON(g, 9) gj, unit_kind, level, z_floor, z_ceiling FROM cadastre.plan_parcel WHERE lodgement_id = %s ORDER BY seq', [lid]).fetchall()
+                fl = lambda v: float(v) if v is not None else None
+                parcels = [dict(label=p['label'], stated=fl(p['stated_area_m2']), geometry=json.loads(p['gj']), misclosure_m=0.0, perimeter_m=0.0,
+                                unit_kind=p['unit_kind'], level=p['level'], z_floor=fl(p['z_floor']), z_ceiling=fl(p['z_ceiling'])) for p in ps]
                 items, *_ = run_checks(c, r['town'], r['plan_type'], r['parents'], dt.date.today().isoformat(), parcels, 4326)
                 recheck = summarise(items)
                 if recheck == 'fail':
@@ -393,3 +480,16 @@ def install(app, pool, Tx, current_user, need, audit, User):
                                   WHERE p.lodgement_id = l.lodgement_id AND ST_Area(ST_Transform(ST_Intersection(p.g, v.g), %(utm)s)) > 1))
                                 ORDER BY l.created DESC LIMIT 50""", dict(f=fid, t=town, b=m.group(2), n=int(m.group(3)), utm=UTM[town])).fetchall()
         return dict(feature_id=fid, lodgements=rows, note=NOTE)
+
+    @app.get('/api/parcels/{fid}/units3d')
+    def parcel_units3d(fid: str, u=Depends(need('citizen'))):
+        """Sectional plans of a parcel as 3D units. Citizens see approved plans; surveyors and registrars also lodged ones."""
+        if not PARCEL_RE.match(fid): raise HTTPException(404, 'not a parcel id')
+        staff = RANK[u.role] >= RANK['surveyor']
+        with Tx(u) as c:
+            ls = c.execute("""SELECT lodgement_id, ref, status, plan_no, height_datum, created::date AS lodged, decided_at::date AS decided FROM cadastre.plan_lodgement
+                              WHERE plan_type = 'sectional' AND %s = ANY(parents) AND status = ANY(%s) ORDER BY created DESC LIMIT 5""",
+                           [fid, ['approved', 'lodged', 'under_examination'] if staff else ['approved']]).fetchall()
+            for l in ls: l['units'] = unit_features(c, l['lodgement_id'])
+        return dict(feature_id=fid, plans=ls, note='Units of sectional plans lodged on the platform. Heights are metres above the plan\'s height datum; '
+                    'the 3D view does not model terrain. An approved plan here is not a registered sectional title.')

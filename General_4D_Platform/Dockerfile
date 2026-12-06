@@ -6,7 +6,8 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/src ./src
 RUN mkdir -p dist && npx esbuild src/main.js --bundle --minify --outfile=dist/main.js \
- && cp src/*.html src/*.css src/*.png src/sw.js src/signin.js src/manifest.webmanifest dist/ && cp node_modules/ol/ol.css dist/
+ && cp src/*.html src/*.css src/*.png src/sw.js src/signin.js src/manifest.webmanifest dist/ && cp node_modules/ol/ol.css dist/ \
+ && mkdir -p dist/cesium && cp -r node_modules/cesium/Build/Cesium/. dist/cesium/   # CesiumJS for the 3D view, loaded only when it is opened
 
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH=/opt/venv/bin:$PATH
