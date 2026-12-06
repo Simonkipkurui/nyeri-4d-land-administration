@@ -1,0 +1,202 @@
+// Objective 3 additions 12 and 13 (December 2026): survey plan lodgement with automatic checks, and land value records
+// after ISO 19152-4. See docs/O3_ADDITIONS.md. Nothing here changes a registered parcel.
+import VectorLayer from 'ol/layer/Vector.js';
+import VectorSource from 'ol/source/Vector.js';
+import { Style, Stroke, Fill, Text } from 'ol/style.js';
+
+let C = null;
+const $ = (s) => document.querySelector(s);
+const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kes = (v) => (v == null ? '–' : Number(v).toLocaleString('en-KE', { maximumFractionDigits: 0 }));
+const role = () => C.state.role || 'public';
+const isSurveyor = () => ['surveyor', 'registrar', 'admin'].includes(role());
+const isRegistrar = () => ['registrar', 'admin'].includes(role());
+const EPSG = { Nyeri: 21037, Kisii: 21036, Kitale: 21096 };   // Arc 1960 / UTM, the usual grid of survey plans in each town
+
+const STR = {
+  en: {
+    valhead: 'Land value (ISO 19152-4)', inforce_s: 'in force', valnone: 'No value has been recorded for this parcel.', inforce: 'in force on {d}', vdate: 'Value date', vtype: 'Type',
+    amount: 'Amount (KES)', perm2: 'KES per m²', method: 'Method', source: 'Source', market: 'Market value', rating: 'Rating value', compensation: 'Compensation',
+    land_value_index: 'Land value index', pricehead: 'Transaction prices', pricehidden: '{n} transaction price(s) recorded; they are shown to registrars.',
+    pdate: 'Date', ptype: 'Transaction', price: 'Price (KES)', recval: 'Record a value', recprice: 'Record a transaction price', withdraw: 'Withdraw', save: 'Save',
+    valnote: 'Values are copied from the source documents named with them; the platform does not estimate values.',
+    planhead: 'Survey plans', plannone: 'No survey plan has been lodged for this parcel.', lodgefor: 'Check or lodge a plan for this parcel',
+    lodgehead: 'Check or lodge a survey plan', planfile: 'Plan file (GeoJSON or LandXML)', plantype: 'Plan type', parents: 'Parcels replaced (ids, comma separated)',
+    planno: 'Plan number', licence: 'Surveyor licence no.', epsg: 'EPSG code if the file does not name one', checkon: 'Check against the cadastre valid on',
+    check: 'Check only', lodge: 'Lodge', mine: 'My lodgements', queue: 'Plans lodged for examination', show: 'Show on map', report: 'Report',
+    examine: 'Under examination', approve: 'Approve', ret: 'Return', stats: 'Sales statistics', nosales: 'No sales recorded for this town.',
+    pass: 'pass', warn: 'check', fail: 'fail', plantitle: 'Survey plans (checked or lodged)',
+    subdivision: 'Subdivision', amalgamation: 'Amalgamation', resurvey: 'Resurvey', new_grant: 'New grant', boundary_correction: 'Boundary correction',
+  },
+  sw: {
+    valhead: 'Thamani ya ardhi (ISO 19152-4)', inforce_s: 'inatumika', valnone: 'Hakuna thamani iliyorekodiwa kwa kipande hiki.', inforce: 'inatumika tarehe {d}', vdate: 'Tarehe ya thamani', vtype: 'Aina',
+    amount: 'Kiasi (KES)', perm2: 'KES kwa m²', method: 'Mbinu', source: 'Chanzo', market: 'Thamani ya soko', rating: 'Thamani ya ukadiriaji', compensation: 'Fidia',
+    land_value_index: 'Fahirisi ya thamani ya ardhi', pricehead: 'Bei za miamala', pricehidden: 'Bei {n} za miamala zimerekodiwa; zinaonyeshwa kwa wasajili.',
+    pdate: 'Tarehe', ptype: 'Muamala', price: 'Bei (KES)', recval: 'Rekodi thamani', recprice: 'Rekodi bei ya muamala', withdraw: 'Ondoa', save: 'Hifadhi',
+    valnote: 'Thamani zimenakiliwa kutoka kwa hati za chanzo zilizotajwa; jukwaa halikadirii thamani.',
+    planhead: 'Ramani za upimaji', plannone: 'Hakuna ramani ya upimaji iliyowasilishwa kwa kipande hiki.', lodgefor: 'Kagua au wasilisha ramani ya kipande hiki',
+    lodgehead: 'Kagua au wasilisha ramani ya upimaji', planfile: 'Faili ya ramani (GeoJSON au LandXML)', plantype: 'Aina ya ramani', parents: 'Vipande vinavyobadilishwa (namba, zikitenganishwa kwa koma)',
+    planno: 'Namba ya ramani', licence: 'Namba ya leseni ya mpima', epsg: 'Namba ya EPSG ikiwa faili haina', checkon: 'Kagua dhidi ya kadastra halali tarehe',
+    check: 'Kagua tu', lodge: 'Wasilisha', mine: 'Ramani nilizowasilisha', queue: 'Ramani zilizowasilishwa kwa ukaguzi', show: 'Onyesha kwenye ramani', report: 'Ripoti',
+    examine: 'Inakaguliwa', approve: 'Idhinisha', ret: 'Rudisha', stats: 'Takwimu za mauzo', nosales: 'Hakuna mauzo yaliyorekodiwa kwa mji huu.',
+    pass: 'imepita', warn: 'angalia', fail: 'imeshindwa', plantitle: 'Ramani za upimaji (zilizokaguliwa au kuwasilishwa)',
+    subdivision: 'Ugawaji', amalgamation: 'Uunganishaji', resurvey: 'Upimaji upya', new_grant: 'Ruzuku mpya', boundary_correction: 'Marekebisho ya mpaka',
+  },
+};
+const s = (k, v = {}) => String((STR[C.getLang()] || STR.en)[k] ?? STR.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+
+// ---------------- map layer for plans being checked or examined ----------------
+const planSrc = new VectorSource();
+const planLayer = new VectorLayer({
+  source: planSrc, visible: true, properties: { title: 'Survey plans (checked or lodged)', group: 'over' },
+  style: (f) => new Style({ stroke: new Stroke({ color: '#d95f02', width: 2.5, lineDash: [8, 5] }), fill: new Fill({ color: 'rgba(217,95,2,0.12)' }),
+    text: new Text({ text: String(f.get('label') ?? ''), font: '600 12px system-ui, sans-serif', fill: new Fill({ color: '#7a3300' }), stroke: new Stroke({ color: '#fff', width: 3 }) }) }),
+});
+function showPlan(fc) {
+  planSrc.clear(); if (!fc || !fc.features || !fc.features.length) return;
+  planSrc.addFeatures(C.gj.readFeatures(fc)); planLayer.setVisible(true); C.layerPanel();
+  C.map.getView().fit(planSrc.getExtent(), { padding: [60, 60, 60, 60], maxZoom: 19, duration: 400 });
+}
+
+async function raw(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + C.state.token }, body: JSON.stringify(body) });
+  let d = null; try { d = await r.json(); } catch { /* not JSON */ }
+  return { ok: r.ok, status: r.status, d };
+}
+const detail = (d) => (d && d.detail ? (typeof d.detail === 'string' ? d.detail : d.detail.message || JSON.stringify(d.detail)) : 'request failed');
+
+function reportHTML(rep) {
+  const order = { fail: 0, warn: 1, pass: 2 };
+  const items = [...rep.items].sort((a, b) => order[a.level] - order[b.level]);
+  return `<p><span class="pill res-${esc(rep.result)}">${esc(s(rep.result))}</span> <span class="small">${esc(rep.parcels.length)} parcel(s) · cadastre valid on ${esc(rep.checked_on)} · EPSG:${esc(rep.source_epsg)}</span></p>
+    <table class="report"><tr><th></th><th>Check</th><th>Parcel</th><th>Result</th></tr>${items.map((i) => `<tr class="lv-${esc(i.level)}"><td><span class="pill res-${esc(i.level)}">${esc(s(i.level))}</span></td>
+      <td>${esc(i.check)}</td><td>${esc(i.label ?? '')}</td><td>${esc(i.message)}</td></tr>`).join('')}</table>
+    <details><summary>${esc(rep.parcels.length)} parcel(s): stated and computed areas</summary><table><tr><th>Parcel</th><th>Stated m²</th><th>Computed m²</th><th>Misclosure m</th></tr>
+      ${rep.parcels.map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(p.stated_area_m2 ?? '–')}</td><td>${esc(p.computed_area_m2)}</td><td>${esc(p.misclosure_m)}</td></tr>`).join('')}</table></details>
+    <p class="small">${esc(rep.tolerance_note)} ${esc(rep.note)}</p>`;
+}
+
+// ---------------- parcel panel ----------------
+export async function parcelSections(f) {
+  if (!f || f.class !== 'parcel' || !C.state.token) return;
+  const fid = encodeURIComponent(f.feature_id), on = $('#valid').value, known = $('#known').value;
+  const today = new Date().toISOString().slice(0, 10);
+  const q = new URLSearchParams({ on }); if (known && known < today) q.set('known', known);
+  const [v, l] = await Promise.all([C.api(`/api/parcels/${fid}/values?${q}`).catch(() => null), C.api(`/api/parcels/${fid}/lodgements`).catch(() => null)]);
+  if (!C.state.selected || C.state.selected.feature_id !== f.feature_id) return;
+  let h = '';
+  if (v) {
+    const live = new Set(Object.values(v.in_force));
+    h += `<h2>${s('valhead')}</h2>` + (v.valuations.length ? `<table><tr><th>${s('vdate')}</th><th>${s('vtype')}</th><th>${s('amount')}</th><th>${s('perm2')}</th><th>${s('source')}</th></tr>
+      ${v.valuations.map((x) => `<tr${live.has(x.valuation_id) ? ' class="inforce"' : ''}><td>${esc(x.valuation_date)}</td>
+        <td>${esc(s(x.value_type))}${live.has(x.valuation_id) ? ` <span class="pill res-pass" title="${esc(s('inforce', { d: v.on }))}">${esc(s('inforce_s'))}</span>` : ''}<br><span class="small">${esc(x.method.replace(/_/g, ' '))}${x.basis !== 'whole_parcel' ? ' · ' + esc(x.basis.replace(/_/g, ' ')) : ''}</span></td>
+        <td>${kes(x.amount_kes)}</td><td>${kes(x.per_m2_kes)}</td><td>${esc(x.source_ref)}${x.valuer ? `<br><span class="small">${esc(x.valuer)}</span>` : ''}
+        ${isRegistrar() && !x.recorded_to ? `<br><button class="secondary" data-vw="${x.valuation_id}">${s('withdraw')}</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="small">${s('valnone')}</p>`);
+    if (v.transaction_prices) {
+      if (v.transaction_prices.length) h += `<h3>${s('pricehead')}</h3><table><tr><th>${s('pdate')}</th><th>${s('ptype')}</th><th>${s('price')}</th><th>${s('source')}</th></tr>
+        ${v.transaction_prices.map((x) => `<tr><td>${esc(x.transaction_date)}</td><td>${esc(x.transaction_type.replace(/_/g, ' '))}</td><td>${kes(x.price_kes)}</td><td>${esc(x.source_ref)}</td></tr>`).join('')}</table>`;
+    } else if (v.transaction_count) h += `<p class="small">${s('pricehidden', { n: v.transaction_count })}</p>`;
+    h += `<p class="small">${v.valuations.length ? s('inforce', { d: v.on }) + ': ' + s('inforce_s') + '. ' : ''}${s('valnote')}${v.parcel_area_m2 ? ` Parcel area ${kes(v.parcel_area_m2)} m².` : ''}</p>`;
+    if (isRegistrar()) h += `<details><summary>${s('recval')}</summary><div class="form" id="valform">
+        <label>${s('vtype')} <select name="value_type">${['market', 'rating', 'compensation', 'land_value_index'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
+        <label>${s('amount')} <input name="amount_kes" type="number" min="1" step="1" required></label>
+        <label>Basis <select name="basis"><option value="whole_parcel">whole parcel</option><option value="per_m2">per m²</option><option value="per_hectare">per hectare</option><option value="per_acre">per acre</option></select></label>
+        <label>${s('vdate')} <input name="valuation_date" type="date" max="${today}" required></label>
+        <label>${s('method')} <select name="method">${['comparable_sales', 'income', 'cost', 'residual', 'mass_valuation', 'index'].map((x) => `<option value="${x}">${x.replace(/_/g, ' ')}</option>`).join('')}</select></label>
+        <label>${s('source')} <input name="source_ref" required placeholder="valuation report, roll or gazette notice"></label>
+        <label>Valuer <input name="valuer"></label><button id="valgo">${s('save')}</button></div></details>
+      <details><summary>${s('recprice')}</summary><div class="form" id="priceform">
+        <label>${s('ptype')} <select name="transaction_type"><option value="sale">sale</option><option value="lease_premium">lease premium</option><option value="compensation_award">compensation award</option></select></label>
+        <label>${s('price')} <input name="price_kes" type="number" min="1" step="1" required></label>
+        <label>${s('pdate')} <input name="transaction_date" type="date" max="${today}" required></label>
+        <label>${s('source')} <input name="source_ref" required placeholder="transfer instrument or stamp duty assessment"></label><button id="pricego">${s('save')}</button></div></details>`;
+  }
+  if (l) {
+    h += `<h2>${s('planhead')}</h2>` + (l.lodgements.length ? `<ul>${l.lodgements.map((x) => `<li>${esc(x.ref)} · ${esc(s(x.plan_type))} · ${esc(x.status.replace(/_/g, ' '))}
+      <span class="pill res-${esc(x.result)}">${esc(s(x.result))}</span> <span class="small">${esc(x.relation === 'parent' ? 'replaces this parcel' : 'overlaps this parcel')}, ${esc(x.lodged)}</span></li>`).join('')}</ul>`
+      : `<p class="small">${s('plannone')}</p>`);
+    if (isSurveyor()) h += `<p><button class="secondary" id="lodgefor">${s('lodgefor')}</button></p>`;
+  }
+  const box = document.createElement('div'); box.id = 'landbox'; box.innerHTML = h;
+  const old = $('#landbox'); if (old) old.remove(); $('#info').appendChild(box);
+  const form = (id) => Object.fromEntries([...document.querySelectorAll(`#${id} [name]`)].map((e) => [e.name, e.type === 'number' ? Number(e.value) : e.value]));
+  const again = () => parcelSections(f);
+  if ($('#valgo')) $('#valgo').onclick = async () => {
+    try { await C.api('/api/values', { method: 'POST', body: JSON.stringify(Object.assign(form('valform'), { feature_id: f.feature_id })) }); C.status('Value recorded'); again(); } catch (e) { C.status(e.message); } };
+  if ($('#pricego')) $('#pricego').onclick = async () => {
+    try { await C.api('/api/prices', { method: 'POST', body: JSON.stringify(Object.assign(form('priceform'), { feature_id: f.feature_id })) }); C.status('Price recorded'); again(); } catch (e) { C.status(e.message); } };
+  box.querySelectorAll('[data-vw]').forEach((b) => b.onclick = async () => {
+    const note = prompt('Why is this value withdrawn? (it stays in the history)'); if (!note) return;
+    try { await C.api(`/api/values/${b.dataset.vw}/withdraw`, { method: 'POST', body: JSON.stringify({ note }) }); again(); } catch (e) { C.status(e.message); } });
+  if ($('#lodgefor')) $('#lodgefor').onclick = () => { pendingParent = f.feature_id; $('#reviewtab').click(); };
+}
+
+// ---------------- review tab: plan checking, lodgement queue, sales statistics ----------------
+let pendingParent = null;
+async function reviewSections(el) {
+  if (!isSurveyor()) return;
+  const town = $('#town').value, box = document.createElement('div'); box.id = 'plansbox';
+  let h = `<h2>${s('lodgehead')}</h2><p class="small">Learned from Victoria's ePlan and Singapore's LandXML pre-validation: the plan is checked against the 4D cadastre before an examiner sees it.</p>
+    <div class="form" id="lodgeform">
+      <label>${s('planfile')} <input type="file" id="pl_file" accept=".geojson,.json,.xml,.landxml"></label>
+      <label>${s('plantype')} <select id="pl_type">${['subdivision', 'amalgamation', 'resurvey', 'new_grant', 'boundary_correction'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
+      <label>${s('parents')} <input id="pl_parents" value="${esc(pendingParent || (C.state.selected && C.state.selected.class === 'parcel' ? C.state.selected.feature_id : ''))}"></label>
+      <label>${s('planno')} <input id="pl_no"></label><label>${s('licence')} <input id="pl_lic"></label>
+      <label>${s('epsg')} <input id="pl_epsg" type="number" value="${EPSG[town] || ''}"></label>
+      <label>${s('checkon')} <input id="pl_on" type="date" value="${esc($('#valid').value)}"></label>
+      <p><button id="pl_check">${s('check')}</button> <button class="secondary" id="pl_lodge">${s('lodge')}</button></p></div><div id="pl_out"></div>`;
+  pendingParent = null;
+  try {
+    const rows = await C.api('/api/lodgements?' + new URLSearchParams({ town }));
+    const mine = isRegistrar() ? [] : rows, queue = rows.filter((x) => ['lodged', 'under_examination'].includes(x.status));
+    const tbl = (list, decide) => `<table><tr><th>Plan</th><th>Status</th><th></th></tr>${list.map((x) => `<tr><td>${esc(x.ref)}<br><span class="small">${esc(s(x.plan_type))} · ${esc(x.parcels)} parcel(s)${x.plan_no ? ' · ' + esc(x.plan_no) : ''}${decide ? ' · ' + esc(x.surveyor || '') : ''}</span></td>
+      <td>${esc(x.status.replace(/_/g, ' '))} <span class="pill res-${esc(x.result)}">${esc(s(x.result))}</span></td>
+      <td><button class="secondary" data-pl="${x.lodgement_id}">${s('show')}</button>${decide ? ` <button data-pd="${x.lodgement_id}" data-d="under_examination">${s('examine')}</button>
+        <button data-pd="${x.lodgement_id}" data-d="approved">${s('approve')}</button> <button class="secondary" data-pd="${x.lodgement_id}" data-d="returned">${s('ret')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="3">none</td></tr>'}</table>`;
+    if (isRegistrar()) h += `<h2>${s('queue')}</h2>${tbl(queue, true)}`;
+    if (mine.length) h += `<h2>${s('mine')}</h2>${tbl(mine.slice(0, 20), false)}`;
+    if (isRegistrar()) {
+      const st = await C.api('/api/values/statistics?' + new URLSearchParams({ town }));
+      h += `<h2>${s('stats')} · ${esc(town)}</h2>` + (st.blocks.length ? `<table><tr><th>Block</th><th>Sales</th><th>Median price (KES)</th><th>${s('perm2')}</th></tr>
+        ${st.blocks.map((b) => `<tr><td>${esc(b.block)}</td><td>${esc(b.sales)}</td><td>${kes(b.median_price_kes)}</td><td>${kes(b.median_per_m2_kes)}</td></tr>`).join('')}</table>` : `<p class="small">${s('nosales')}</p>`) + `<p class="small">${esc(st.note)}</p>`;
+    }
+  } catch (e) { h += `<p class="err">${esc(e.message)}</p>`; }
+  box.innerHTML = h; const old = $('#plansbox'); if (old) old.remove(); if (isRegistrar()) el.append(box); else el.prepend(box);
+  const out = $('#pl_out');
+  const body = async () => {
+    const file = $('#pl_file').files[0]; if (!file) throw new Error('choose the plan file');
+    const content = await file.text(), xml = /\.(xml|landxml)$/i.test(file.name) || content.trimStart().startsWith('<');
+    return { town, plan_type: $('#pl_type').value, format: xml ? 'landxml' : 'geojson', content, epsg: Number($('#pl_epsg').value) || null,
+      parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic').value || null, check_on: $('#pl_on').value || null };
+  };
+  const run = async (path) => {
+    try {
+      out.innerHTML = '<p class="small">Checking…</p>';
+      const r = await raw(path, await body());
+      const rep = r.d && (r.d.report || (r.d.detail && r.d.detail.report) || (r.d.items ? r.d : null));
+      out.innerHTML = (r.ok && r.d.ref ? `<p><b>${esc(r.d.ref)}</b> lodged (${esc(r.d.status)}).</p>` : '') + (!r.ok ? `<p class="err">${esc(detail(r.d))}</p>` : '') + (rep ? reportHTML(rep) : '');
+      if (rep && rep.geometry) showPlan(rep.geometry);
+      if (r.ok && r.d.ref) { const d = await C.api(`/api/lodgements/${r.d.lodgement_id}`); showPlan(d.geometry); }
+    } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  };
+  $('#pl_check').onclick = () => run('/api/lodgements/check');
+  $('#pl_lodge').onclick = () => run('/api/lodgements');
+  box.querySelectorAll('[data-pl]').forEach((b) => b.onclick = async () => {
+    try { const d = await C.api(`/api/lodgements/${b.dataset.pl}`); showPlan(d.geometry); out.innerHTML = `<p><b>${esc(d.ref)}</b> · ${esc(d.status.replace(/_/g, ' '))}${d.decision_note ? ' · ' + esc(d.decision_note) : ''}</p>` + reportHTML(d.report); }
+    catch (e) { C.status(e.message); } });
+  box.querySelectorAll('[data-pd]').forEach((b) => b.onclick = async () => {
+    const note = prompt('Note for the surveyor (reason for the decision)'); if (!note) return;
+    const r = await raw(`/api/lodgements/${b.dataset.pd}/decide`, { decision: b.dataset.d, note });
+    if (!r.ok) { out.innerHTML = `<p class="err">${esc(detail(r.d))}</p>` + (r.d.detail && r.d.detail.items ? `<ul>${r.d.detail.items.map((i) => `<li>${esc(i.label || '')} ${esc(i.message)}</li>`).join('')}</ul>` : ''); return; }
+    C.status(`${r.d.ref}: ${r.d.status.replace(/_/g, ' ')}`); reviewSections(el);
+  });
+}
+
+export function install(ctx) {
+  C = ctx;
+  Object.assign(C.L, { plans: planLayer });
+  C.map.getLayers().insertAt(C.map.getLayers().getLength() - 1, planLayer);
+  C.extraReview = reviewSections;
+  planLayer.set('title', s('plantitle'));
+}
+export function onLang() { if (C) { planLayer.set('title', s('plantitle')); } }

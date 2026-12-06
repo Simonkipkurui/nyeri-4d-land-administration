@@ -16,6 +16,7 @@ import MVT from 'ol/format/MVT.js';
 import { fromLonLat, toLonLat } from 'ol/proj.js';
 import { Style, Stroke, Fill } from 'ol/style.js';
 import * as additions from './additions.js';
+import * as landops from './landops.js';
 
 const $ = (s) => document.querySelector(s);
 const state = { token: sessionStorage.getItem('tok'), role: sessionStorage.getItem('role') || 'public', name: sessionStorage.getItem('name') || 'Public visitor', selected: null, drawn: null };
@@ -292,7 +293,7 @@ async function select(fid, zoom) {
       `<tr><td>${esc(e.type)}</td><td>${esc(e.valid_date)}</td><td>${esc(e.parents.join(', ') || '–')} → ${esc(e.children.slice(0, 12).join(', '))}${e.children.length > 12 ? ' …' : ''}</td>${h.detail === 'full' ? `<td>${esc(e.file_ref)}</td>` : ''}</tr>`).join('') || `<tr><td colspan="4">${t('noevents')}</td></tr>`}</table>
       ${h.detail !== 'full' ? '<p class="small">File references are shown to signed-in surveyors and registrars.</p>' : ''}`;
   }
-  $('#info').innerHTML = html; showTab('info'); additions.parcelSections(f);
+  $('#info').innerHTML = html; showTab('info'); additions.parcelSections(f); landops.parcelSections(f);
   if ($('#gotovalid')) $('#gotovalid').onclick = () => {
     const d = $('#gotovalid').dataset.date; $('#valid').value = d; if ($('#known').value < d) $('#known').value = d;
     $('#year').value = d.slice(0, 4); $('#yearlabel').textContent = d.slice(0, 4); refreshTime(); select(f.feature_id, false);
@@ -396,7 +397,7 @@ async function loadAdmin() {
 }
 
 $('#saver').onchange = () => { const on = $('#saver').checked; mvt.setVisible(on); L.parcels.setVisible(!on); if (on) { L.s2early.setVisible(false); L.s2late.setVisible(false); L.osm.setVisible(false); mvt.getSource().setUrl(mvtUrl()); } else L.s2early.setVisible(true); layerPanel(); legend(); };
-$('#langbtn').onclick = () => { LANG = LANG === 'en' ? 'sw' : 'en'; try { localStorage.setItem('lang', LANG); } catch { /* ignore */ } applyLang(); layerPanel(); who(); if (state.selected) select(state.selected.feature_id, false); };
+$('#langbtn').onclick = () => { LANG = LANG === 'en' ? 'sw' : 'en'; try { localStorage.setItem('lang', LANG); } catch { /* ignore */ } applyLang(); landops.onLang(); layerPanel(); who(); if (state.selected) select(state.selected.feature_id, false); };
 
 // ---------------- account: registration with consent, phone for SMS, access to one's data (Data Protection Act 2019) ----------------
 $('#doreg').onclick = async () => {
@@ -436,5 +437,6 @@ $('#pwsave').onclick = async () => {
   } catch (err) { status(err.message); }
 };
 
-additions.install({ api, state, map, gj, draft, L, t, select, showTab, layerPanel, status, getLang: () => LANG });
+const ctx = { api, state, map, gj, draft, L, t, select, showTab, layerPanel, status, getLang: () => LANG };
+additions.install(ctx); landops.install(ctx); layerPanel();
 applyLang(); layerPanel(); legend(); who(); zoomTown();

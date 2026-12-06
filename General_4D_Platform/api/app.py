@@ -442,6 +442,9 @@ hosted.install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN
 portal.install(app, pool, Tx, User, audit, hosted.OPEN_SIGNUP)
 import intl   # additions drawn from comparable platforms (see docs/O3_ADDITIONS.md)
 intl.install(app, pool, Tx, current_user, need, audit, User, geocoder)
+import lodgement, valuation   # December 2026: survey plan lodgement with automatic checks; land value records (ISO 19152-4)
+lodgement.install(app, pool, Tx, current_user, need, audit, User)
+valuation.install(app, pool, Tx, current_user, need, audit, User)
 
 from a2wsgi import WSGIMiddleware
 from processes import PROCESSES

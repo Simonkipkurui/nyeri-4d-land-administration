@@ -148,6 +148,7 @@ export async function loadReview() {
     } catch (err) { h += `<p class="err">${esc(err.message)}</p>`; }
   }
   el.innerHTML = h;
+  if (C.extraReview) C.extraReview(el).catch((e) => C.status(e.message));   // survey plan lodgement and sales statistics (landops.js)
   ['#rv_town', '#rv_route', '#rv_status'].forEach((id) => { $(id).onchange = loadReview; });
   el.querySelectorAll('[data-sel]').forEach((b) => b.onclick = () => C.select(b.dataset.sel, true));
   el.querySelectorAll('[data-assess]').forEach((b) => b.onclick = async () => {
