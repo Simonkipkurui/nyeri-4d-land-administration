@@ -21,7 +21,7 @@ async def main():
         txt = await ct.inner_text('#landbox')
         check('Muitungu building listed with 5 storeys', 'Muitungu building' in txt and '5 storeys' in txt)
         check('building spans P-NY-II-234', 'also on P-NY-II-234' in txt)
-        check('citizen has no draft button', await ct.locator('[data-draft]').count() == 0)
+        check('citizen can draft from a building', await ct.locator('[data-draft]').count() >= 1)
         await ct.locator('#landbox h2', has_text='Buildings').scroll_into_view_if_needed(); await ct.screenshot(path=S+'50_buildings_panel.png')
         await ct.click('#bld3d'); await ct.wait_for_selector('#v3dc canvas', timeout=60000); await ct.wait_for_timeout(7000)
         check('3D view of real buildings', await canvas(ct)); check('OSM attribution in 3D note', 'OpenStreetMap' in await ct.inner_text('#v3dnote'))

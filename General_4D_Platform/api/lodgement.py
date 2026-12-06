@@ -445,8 +445,8 @@ def install(app, pool, Tx, current_user, need, audit, User):
         return report, parcels, g4326, epsg, parents, on
 
     @app.post('/api/lodgements/check')
-    def lodgement_check(b: LodgeIn, u=Depends(need('surveyor'))):
-        """Pre-validation: run every check without lodging anything."""
+    def lodgement_check(b: LodgeIn, u=Depends(need('citizen'))):
+        """Pre-validation: run every check without lodging anything. Open to every signed-in user; only a surveyor can lodge."""
         with Tx(u) as c:
             report, _, g4326, *_ = evaluate(c, b)
         report['geometry'] = dict(type='FeatureCollection', features=[dict(type='Feature', geometry=json.loads(g), properties=dict(

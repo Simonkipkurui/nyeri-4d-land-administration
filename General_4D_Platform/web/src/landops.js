@@ -11,6 +11,7 @@ const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const kes = (v) => (v == null ? '–' : Number(v).toLocaleString('en-KE', { maximumFractionDigits: 0 }));
 const role = () => C.state.role || 'public';
 const isSurveyor = () => ['surveyor', 'registrar', 'admin'].includes(role());
+const signedIn = () => !!C.state.token;
 const isRegistrar = () => ['registrar', 'admin'].includes(role());
 const EPSG = { Nyeri: 21037, Kisii: 21036, Kitale: 21096 };   // Arc 1960 / UTM, the usual grid of survey plans in each town
 
@@ -35,7 +36,8 @@ const STR = {
     level: 'Level', floor: 'Floor', ceiling: 'Ceiling', height: 'Height', kind: 'Part', unit: 'unit', common: 'common property', area: 'Floor area', plan: 'Plan', parcel: 'Parcel',
     datumground: 'Heights in metres above ground level at the building.', datumother: 'Heights are above {d}; the lowest floor ({z} m) is drawn at ground level.',
     note3d: 'Terrain is not modelled. A plan shown here is not a registered sectional title.', zcol: 'Floor–ceiling m',
-    alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
+    checkfor: 'Check a plan for this parcel (3D)', checkhead: 'Check a survey or sectional plan', checknote: 'Anyone signed in can check a plan against the 4D cadastre and see it in 3D. Only a licensed surveyor can lodge a plan, and only a registrar can approve or register one.',
+    bldloading: 'Buildings are being loaded from OpenStreetMap for this town; open the parcel again in a few minutes.', alsoon: 'also on', bldhead: 'Buildings (OpenStreetMap)', bldnone: 'No mapped building stands on this parcel.', bldnear: '{n} mapped building(s) nearby.', levels: 'storeys', notagged: 'height not tagged',
     footprint: 'footprint', draft: 'Draft a sectional plan from this building', draftloaded: 'Draft sectional plan from {b} loaded ({l} storey(s), one unit per storey). Divide the floors into units, add the common property and the uses, and replace assumed heights with measured ones before lodging.',
     osmnote: 'Building footprints © OpenStreetMap contributors (ODbL). Heights are drawn as tagged; untagged buildings are drawn 3 m high (assumed).', showbld: 'Buildings',
     reghead: 'Sectional plan register', regunits: 'Unit registers', title: 'Title', uf: 'Unit factor', use: 'Use', countydue: 'county to be notified by {d}', countydone: 'county notified on {d}',
@@ -62,7 +64,8 @@ const STR = {
     level: 'Ghorofa', floor: 'Sakafu', ceiling: 'Dari', height: 'Kimo', kind: 'Sehemu', unit: 'sehemu ya mtu', common: 'mali ya pamoja', area: 'Eneo la sakafu', plan: 'Ramani', parcel: 'Kipande',
     datumground: 'Urefu kwa mita juu ya usawa wa ardhi kwenye jengo.', datumother: 'Urefu ni juu ya {d}; sakafu ya chini kabisa ({z} m) imechorwa kwenye usawa wa ardhi.',
     note3d: 'Mwinuko wa ardhi hauonyeshwi. Ramani inayoonyeshwa hapa si hatimiliki ya sehemu iliyosajiliwa.', zcol: 'Sakafu–dari m',
-    alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
+    checkfor: 'Kagua ramani ya kipande hiki (3D)', checkhead: 'Kagua ramani ya upimaji au ya sehemu za jengo', checknote: 'Yeyote aliyeingia anaweza kukagua ramani dhidi ya kadastra ya 4D na kuiona kwa 3D. Mpima mwenye leseni pekee ndiye anaweza kuwasilisha ramani, na msajili pekee ndiye anaweza kuidhinisha au kuisajili.',
+    bldloading: 'Majengo yanapakiwa kutoka OpenStreetMap kwa mji huu; fungua kipande tena baada ya dakika chache.', alsoon: 'pia kwenye', bldhead: 'Majengo (OpenStreetMap)', bldnone: 'Hakuna jengo lililochorwa kwenye kipande hiki.', bldnear: 'Majengo {n} yaliyochorwa karibu.', levels: 'ghorofa', notagged: 'kimo hakijawekwa',
     footprint: 'eneo la msingi', draft: 'Andaa rasimu ya ramani ya sehemu kutoka jengo hili', draftloaded: 'Rasimu ya ramani ya sehemu kutoka {b} imepakiwa (ghorofa {l}, sehemu moja kwa kila ghorofa). Gawanya ghorofa kuwa sehemu, ongeza mali ya pamoja na matumizi, na weka vipimo halisi vya urefu kabla ya kuwasilisha.',
     osmnote: 'Majengo © wachangiaji wa OpenStreetMap (ODbL). Kimo kinachorwa kama kilivyowekwa; majengo yasiyo na kimo yanachorwa mita 3 (makadirio).', showbld: 'Majengo',
     reghead: 'Rejista ya ramani za sehemu', regunits: 'Rejista za sehemu', title: 'Hatimiliki', uf: 'Kipimo cha sehemu', use: 'Matumizi', countydue: 'kaunti ijulishwe kabla ya {d}', countydone: 'kaunti ilijulishwa tarehe {d}',
@@ -167,9 +170,9 @@ export async function parcelSections(f) {
     h += `<h2>${s('bldhead')}</h2>` + (onp.length ? `<ul>${onp.map((b, i) => { const p = b.properties;
       return `<li>${esc(p.name || p.building)} <span class="small">· ${p.levels ? esc(p.levels) + ' ' + esc(s('levels')) : ''}${p.height_m != null ? ' · ' + esc(p.height_m) + ' m' : p.levels ? '' : esc(s('notagged'))}
         · ${esc(s('footprint'))} ${esc(p.footprint_m2)} m²${p.also_on && p.also_on.length ? ` · <b>${esc(s('alsoon'))} ${p.also_on.map((x) => `${esc(x.parcel)} (${esc(x.m2)} m²)`).join(', ')}</b>` : ''} · <a href="https://www.openstreetmap.org/${esc(p.osm)}" target="_blank" rel="noopener">${esc(p.osm)}</a></span>
-        ${isSurveyor() ? `<br><button type="button" class="secondary" data-draft="${i}">${esc(s('draft'))}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="small">${s('bldnone')}</p>`)
+        ${signedIn() ? `<br><button type="button" class="secondary" data-draft="${i}">${esc(s('draft'))}</button>` : ''}</li>`; }).join('')}</ul>` : `<p class="small">${s('bldnone')}</p>`)
       + (bd.nearby.features.length ? `<p class="small">${esc(s('bldnear', { n: bd.nearby.features.length }))}</p>` : '')
-      + (near.features.length ? `<p>${btn3d('id="bld3d"')}</p>` : '') + `<p class="small">${esc(s('osmnote'))}</p>`;
+      + `<p>${btn3d('id="bld3d"')}</p>` + (bd.loading ? `<p class="small">${esc(s('bldloading'))}</p>` : '') + `<p class="small">${esc(s('osmnote'))}</p>`;
   }
   if (sr && sr.plans.length) {
     h += `<h2>${s('reghead')}</h2>` + sr.plans.map((p) => `<p><b>${esc(p.sp_no)}</b> · ${esc(p.tenure)} · ${esc(p.registered)}${p.status === 'test' ? ' · test' : ''}<br>
@@ -188,7 +191,7 @@ export async function parcelSections(f) {
     h += `<h2>${s('planhead')}</h2>` + (l.lodgements.length ? `<ul>${l.lodgements.map((x) => `<li>${esc(x.ref)} · ${esc(s(x.plan_type))} · ${esc(x.status.replace(/_/g, ' '))}
       <span class="pill res-${esc(x.result)}">${esc(s(x.result))}</span> <span class="small">${esc(x.relation === 'parent' ? 'replaces this parcel' : 'overlaps this parcel')}, ${esc(x.lodged)}</span></li>`).join('')}</ul>`
       : `<p class="small">${s('plannone')}</p>`);
-    if (isSurveyor()) h += `<p><button class="secondary" id="lodgefor">${s('lodgefor')}</button></p>`;
+    if (signedIn()) h += `<p><button class="secondary" id="lodgefor">${s(isSurveyor() ? 'lodgefor' : 'checkfor')}</button></p>`;
   }
   const box = document.createElement('div'); box.id = 'landbox'; box.innerHTML = h;
   const old = $('#landbox'); if (old) old.remove(); $('#info').appendChild(box);
@@ -222,24 +225,24 @@ export async function parcelSections(f) {
 let pendingParent = null, pendingDraft = null;
 let lastReview = null;
 async function reviewSections(el) {
-  if (!isSurveyor()) return;
+  if (!signedIn()) return;
   lastReview = el;
   const town = $('#town').value, box = document.createElement('div'); box.id = 'plansbox';
-  let h = `<h2>${s('lodgehead')}</h2><p class="small">Learned from Victoria's ePlan and Singapore's LandXML pre-validation: the plan is checked against the 4D cadastre before an examiner sees it.</p>
+  let h = `<h2>${s(isSurveyor() ? 'lodgehead' : 'checkhead')}</h2>${isSurveyor() ? '' : `<p class="small">${esc(s('checknote'))}</p>`}<p class="small">Learned from Victoria's ePlan and Singapore's LandXML pre-validation: the plan is checked against the 4D cadastre before an examiner sees it.</p>
     <div class="form" id="lodgeform">
       <label>${s('planfile')} <input type="file" id="pl_file" accept=".geojson,.json,.xml,.landxml"></label>
       <label>${s('plantype')} <select id="pl_type">${['subdivision', 'amalgamation', 'resurvey', 'new_grant', 'boundary_correction', 'sectional'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
       <div id="pl_sect" hidden><label>${s('heightdatum')} <select id="pl_datum">${['ground', 'msl', 'ellipsoid'].map((x) => `<option value="${x}">${esc(s(x))}</option>`).join('')}</select></label>
         <p class="small">${esc(s('secthint'))}</p></div>
       <label>${s('parents')} <input id="pl_parents" value="${esc(pendingParent || (C.state.selected && C.state.selected.class === 'parcel' ? C.state.selected.feature_id : ''))}"></label>
-      <label>${s('planno')} <input id="pl_no"></label><label>${s('licence')} <input id="pl_lic"></label>
+      <label>${s('planno')} <input id="pl_no"></label>${isSurveyor() ? `<label>${s('licence')} <input id="pl_lic"></label>` : ''}
       <label>${s('epsg')} <input id="pl_epsg" type="number" value="${EPSG[town] || ''}"></label>
       <label>${s('checkon')} <input id="pl_on" type="date" value="${esc($('#valid').value)}"></label>
-      <p><button id="pl_check">${s('check')}</button> <button class="secondary" id="pl_lodge">${s('lodge')}</button></p></div><div id="pl_out"></div>`;
+      <p><button id="pl_check">${s('check')}</button>${isSurveyor() ? ` <button class="secondary" id="pl_lodge">${s('lodge')}</button>` : ''}</p></div><div id="pl_out"></div>`;
   pendingParent = null;
   const draft = pendingDraft; pendingDraft = null;
   try {
-    const rows = await C.api('/api/lodgements?' + new URLSearchParams({ town }));
+    const rows = isSurveyor() ? await C.api('/api/lodgements?' + new URLSearchParams({ town })) : [];
     const mine = isRegistrar() ? [] : rows, queue = rows.filter((x) => ['lodged', 'under_examination'].includes(x.status));
     const tbl = (list, decide) => `<table><tr><th>Plan</th><th>Status</th><th></th></tr>${list.map((x) => `<tr><td>${esc(x.ref)}<br><span class="small">${esc(s(x.plan_type))} · ${esc(x.parcels)} parcel(s)${x.plan_no ? ' · ' + esc(x.plan_no) : ''}${decide ? ' · ' + esc(x.surveyor || '') : ''}</span></td>
       <td>${esc(x.status.replace(/_/g, ' '))} <span class="pill res-${esc(x.result)}">${esc(s(x.result))}</span></td>
@@ -291,7 +294,7 @@ async function reviewSections(el) {
     const file = $('#pl_file').files[0]; if (!file && !draft) throw new Error('choose the plan file');
     const content = file ? await file.text() : draft.text, xml = file && (/\.(xml|landxml)$/i.test(file.name) || content.trimStart().startsWith('<'));
     return { town, plan_type: $('#pl_type').value, format: xml ? 'landxml' : 'geojson', content, epsg: Number($('#pl_epsg').value) || null,
-      height_datum: $('#pl_type').value === 'sectional' ? $('#pl_datum').value : null, parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic').value || null, check_on: $('#pl_on').value || null };
+      height_datum: $('#pl_type').value === 'sectional' ? $('#pl_datum').value : null, parents: $('#pl_parents').value.split(',').map((x) => x.trim()).filter(Boolean), plan_no: $('#pl_no').value || null, surveyor_licence: $('#pl_lic') ? $('#pl_lic').value || null : null, check_on: $('#pl_on').value || null };
   };
   const run = async (path) => {
     try {
@@ -305,7 +308,7 @@ async function reviewSections(el) {
     } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   };
   $('#pl_check').onclick = () => run('/api/lodgements/check');
-  $('#pl_lodge').onclick = () => run('/api/lodgements');
+  if ($('#pl_lodge')) $('#pl_lodge').onclick = () => run('/api/lodgements');
   box.querySelectorAll('[data-pl]').forEach((b) => b.onclick = async () => {
     try { const d = await C.api(`/api/lodgements/${b.dataset.pl}`); showPlan(d.geometry); out.innerHTML = `<p><b>${esc(d.ref)}</b> · ${esc(d.status.replace(/_/g, ' '))}${d.decision_note ? ' · ' + esc(d.decision_note) : ''}</p>` + reportHTML(d.report);
       offer3d(d.geometry, d.ref, (d.parents || [])[0], d.height_datum, d.ref); }

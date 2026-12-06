@@ -43,7 +43,8 @@ body = lambda f, **k: dict(dict(town='Nyeri', plan_type='sectional', format='geo
 items = lambda r: r.json().get('items', [])
 has = lambda r, chk, lvl: any(i['check'] == chk and i['level'] == lvl for i in items(r))
 
-r = api(cit, 'POST', '/api/lodgements/check', json=body(fc)); check('citizens cannot check sectional plans', r.status_code == 403)
+r = api(cit, 'POST', '/api/lodgements/check', json=body(fc)); check('every signed-in user can check a plan', r.status_code == 200)
+r = api(cit, 'POST', '/api/lodgements', json=body(fc)); check('only surveyors lodge', r.status_code == 403)
 r = api(sur, 'POST', '/api/lodgements/check', json=body(fc)); rep = r.json()
 check('demo sectional plan is not failed', r.status_code == 200 and rep['result'] in ('pass', 'warn'), json.dumps([i for i in rep.get('items', []) if i['level'] == 'fail'])[:400])
 check('no 3D overlap between stacked units', has(r, '3D overlap', 'pass'))
@@ -110,7 +111,7 @@ r = api(cit, 'GET', f'/api/parcels/{fid}/buildings?around_m=50'); BD = r.json()
 tb = [f for f in BD['on_parcel']['features'] if f['properties']['osm'] == 'way/999000001']
 check('the building is listed on its parcel with its storeys', len(tb) == 1 and tb[0]['properties']['levels'] == 4 and tb[0]['properties']['height_shown_m'] == 12.0)
 check('OSM attribution given', 'OpenStreetMap' in BD['note'])
-r = api(cit, 'GET', f"/api/buildings/{tb[0]['properties']['building_id']}/sectional-draft?fid={fid}"); check('citizens cannot draft sectional plans', r.status_code == 403)
+r = api(cit, 'GET', f"/api/buildings/{tb[0]['properties']['building_id']}/sectional-draft?fid={fid}"); check('every signed-in user can draft from a building', r.status_code == 200)
 r = api(sur, 'GET', f"/api/buildings/{tb[0]['properties']['building_id']}/sectional-draft?fid={fid}"); D = r.json()
 check('draft: one unit per storey, factors add up to 10,000', r.status_code == 200 and len(D['features']) == 4 and sum(f['properties']['unit_factor'] for f in D['features']) == 10000)
 r = api(sur, 'POST', '/api/lodgements/check', json=body(D)); check('the draft passes the 3D checks and asks for common property and uses',

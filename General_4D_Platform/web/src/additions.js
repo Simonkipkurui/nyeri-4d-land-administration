@@ -11,7 +11,7 @@ import { toLonLat } from 'ol/proj.js';
 let C = null;
 const $ = (s) => document.querySelector(s);
 const STR = {
-  en: { t_review: 'Review', flaghead: 'EO discrepancy flag', flagnone: 'No change flag from the Objective 2 image screen.', route_registrar_review: 'Registrar review (general boundary)',
+  en: { t_review: 'Review', t_check: 'Check a plan', flaghead: 'EO discrepancy flag', flagnone: 'No change flag from the Objective 2 image screen.', route_registrar_review: 'Registrar review (general boundary)',
     route_survey_verification: 'Professional survey verification (fixed boundary)', route_type_assessment: 'Boundary type to be assessed first', changed: 'Changed pixels',
     images: 'Image dates', flagnote: 'A flag asks for review. It is not a legal change and reviewing it never changes the registered parcel.', reshead: 'Plan restrictions (ISO 19152-5)',
     resnone: 'None in the loaded plans.', sheethead: 'Source RIM sheet scan', sheetnone: 'No scan of this sheet has been uploaded.', overlay: 'Overlay the scan', hide: 'Hide the scan',
@@ -22,7 +22,7 @@ const STR = {
     sketchhelp: 'Draw the plot as you remember it (click the corners), close it, then match two or three corners to the map: click a corner in the sketch, then the same place on the map.',
     close: 'Close the shape', clear: 'Start again', align: 'Fit the sketch to the map', match: 'Now click the same place on the map', apihead: 'API key for OpenRefine (reconciliation)',
     apinew: 'Create a key', apirevoke: 'Revoke my keys' },
-  sw: { t_review: 'Ukaguzi', flaghead: 'Alama ya tofauti (picha za setilaiti)', flagnone: 'Hakuna alama ya mabadiliko kutoka uchunguzi wa picha wa Lengo la Pili.',
+  sw: { t_review: 'Ukaguzi', t_check: 'Kagua ramani', flaghead: 'Alama ya tofauti (picha za setilaiti)', flagnone: 'Hakuna alama ya mabadiliko kutoka uchunguzi wa picha wa Lengo la Pili.',
     route_registrar_review: 'Ukaguzi wa msajili (mpaka wa jumla)', route_survey_verification: 'Uthibitisho wa upimaji wa kitaalamu (mpaka maalum)', route_type_assessment: 'Aina ya mpaka itathminiwe kwanza',
     changed: 'Pikseli zilizobadilika', images: 'Tarehe za picha', flagnote: 'Alama inaomba ukaguzi. Si badiliko la kisheria na ukaguzi wake haubadilishi kipande kilichosajiliwa.',
     reshead: 'Vikwazo vya mipango (ISO 19152-5)', resnone: 'Hakuna katika mipango iliyopakiwa.', sheethead: 'Nakala ya ramani ya RIM', sheetnone: 'Hakuna nakala ya ramani hii iliyopakiwa.',
@@ -114,7 +114,10 @@ export async function parcelSections(f) {
 // ---------------- review tab (surveyors and registrars) ----------------
 export async function loadReview() {
   const el = $('#review'); if (!el) return;
-  if (!staff()) { el.innerHTML = '<p class="hint">Sign in as a surveyor or registrar.</p>'; return; }
+  if (!staff()) {     // every signed-in user can check a survey or sectional plan and see it in 3D; only staff see the review queues
+    if (!C.state.token) { el.innerHTML = '<p class="hint">Sign in to check a survey plan.</p>'; return; }
+    el.innerHTML = ''; if (C.extraReview) C.extraReview(el).catch((e) => C.status(e.message)); return;
+  }
   const town = $('#rv_town') ? $('#rv_town').value : $('#town').value, route = $('#rv_route') ? $('#rv_route').value : '', st = $('#rv_status') ? $('#rv_status').value : 'open';
   let h = `<h2>${s('flaghead')}s</h2><p class="small">From the Objective 2 change screen, routed as in the methodology flowchart. Decisions never change the registered parcel.</p>
     <label>Town <select id="rv_town">${['Nyeri', 'Kisii'].map((x) => `<option${x === town ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -257,7 +260,7 @@ function apiKeyUI() {
 // ---------------- install ----------------
 export function onWho() {
   if (!C) return;
-  const b = $('#reviewtab'); if (b) { b.style.display = staff() ? '' : 'none'; b.textContent = s('t_review'); }   // follows a language change
+  const b = $('#reviewtab'); if (b) { b.style.display = C.state.token ? '' : 'none'; b.textContent = staff() ? s('t_review') : s('t_check'); }   // follows a language change
   if (C && C.state.token) { loadFlags(); loadPlans(); }
 }
 export function install(ctx) {

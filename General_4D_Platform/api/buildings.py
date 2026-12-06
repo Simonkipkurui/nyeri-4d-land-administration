@@ -5,16 +5,17 @@ or uploaded as Overpass JSON or GeoJSON. Levels and heights are kept exactly as 
 draws it at an assumed 3 m and says so. A draft sectional plan made from a building is a starting point for a licensed surveyor,
 not a survey.
 """
-import json, re, datetime as dt
+import json, re, os, time, threading, logging, datetime as dt
 import requests
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
+from psycopg.rows import tuple_row
 
 RANK = {'public': 0, 'citizen': 1, 'surveyor': 2, 'registrar': 3, 'admin': 4}
 TCODE = {'Nyeri': 'NY', 'Kisii': 'KS', 'Kitale': 'KT'}
 UTM = {'Nyeri': 32737, 'Kisii': 32736, 'Kitale': 32636}
 PARCEL_RE = re.compile(r'^P-(NY|KS|KT)-(\w+)-(\d+)$')
-OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+OVERPASS = [u for u in os.environ.get('O3_OVERPASS', 'https://overpass-api.de/api/interpreter,https://maps.mail.ru/osm/tools/overpass/api/interpreter,https://overpass.kumi.systems/api/interpreter').split(',') if u]
 ATTRIBUTION = 'Building footprints © OpenStreetMap contributors (ODbL 1.0)'
 STOREY_M = 3.0          # assumed storey height where a building has levels but no height tag, and for draft sectional plans
 CEILING_M = 2.8         # assumed floor-to-ceiling height in a draft sectional plan
@@ -61,6 +62,22 @@ def parse_geojson(d):
         out.append((sid, p, g if g['type'] == 'MultiPolygon' else dict(type='MultiPolygon', coordinates=[g['coordinates']]), None))
     return out, skipped
 
+
+def overpass(bbox):
+    """Buildings in a bbox (south, west, north, east) from the first Overpass server that answers with JSON."""
+    q = f'[out:json][timeout:180];(way["building"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]});relation["building"]["type"="multipolygon"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}););out geom tags;'
+    err = None
+    for url in OVERPASS:
+        try:
+            r = requests.post(url, data={'data': q}, timeout=240, headers={'User-Agent': '4D-Land-Administration-research-platform'})
+            if r.ok: return r.json()
+            err = f'{url}: HTTP {r.status_code}'
+        except (requests.RequestException, ValueError) as e: err = f'{url}: {e}'
+    raise RuntimeError(err)
+
+AUTO = os.environ.get('O3_AUTO_BUILDINGS', '1') == '1'      # load OpenStreetMap buildings without an administrator having to
+TILE_DEG = float(os.environ.get('O3_OSM_TILE_DEG', '0.025'))                                             # about 2.8 km: one Overpass request per tile keeps memory low
+log = logging.getLogger('o3.buildings')
 
 class ImportIn(BaseModel):
     town: str = Field(pattern='^(Nyeri|Kisii|Kitale)$')
@@ -112,15 +129,8 @@ def install(app, pool, Tx, current_user, need, audit, User):
             else:
                 bbox = b.bbox or list(c.execute("""SELECT ST_YMin(e) s, ST_XMin(e) w, ST_YMax(e) n, ST_XMax(e) e FROM (SELECT ST_Extent(geom)::geometry e FROM gaz.feature WHERE feature_id = %s) x""",
                                                 [f'MUN-{TCODE[b.town]}']).fetchone().values())
-                q = f'[out:json][timeout:240];(way["building"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]});relation["building"]["type"="multipolygon"]({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}););out geom tags;'
-                d, err = None, None
-                for url in OVERPASS:
-                    try:
-                        r = requests.post(url, data={'data': q}, timeout=300, headers={'User-Agent': '4D-Land-Administration-research-platform'})
-                        if r.ok: d = r.json(); break
-                        err = f'{url}: HTTP {r.status_code}'
-                    except (requests.RequestException, ValueError) as e: err = f'{url}: {e}'
-                if d is None: raise HTTPException(502, f'OpenStreetMap (Overpass) could not be reached: {err}')
+                try: d = overpass(bbox)
+                except RuntimeError as e: raise HTTPException(502, f'OpenStreetMap (Overpass) could not be reached: {e}')
                 rows, skipped = parse_overpass(d)
             n, lv, ht = store(c, b.town, rows, u, b.source, bbox)
         return dict(town=b.town, source=b.source, read=len(rows), skipped=skipped, stored=n, with_levels=lv, with_height=ht, attribution=ATTRIBUTION)
@@ -161,6 +171,8 @@ def install(app, pool, Tx, current_user, need, audit, User):
             try: town, v = parcel_geom(c, fid, on)
             except HTTPException:    # the parcel is not in force on that date: no buildings to place on it
                 return dict(feature_id=fid, parcel_area_m2=None, on_parcel=empty, nearby=empty, note=NOTE)
+            has_any = bool(c.execute('SELECT 1 FROM cadastre.building WHERE town = %s LIMIT 1', [town]).fetchone())
+            if AUTO and not has_any and town not in running: start(town)
             rows = c.execute("""SELECT b.building_id, b.source_id, b.name, b.building, b.levels, b.height_m, ST_AsGeoJSON(b.g, 7)::json gj,
                                        ST_Area(ST_Transform(b.g, %(utm)s)) m2,
                                        ST_Area(ST_Transform(ST_Intersection(b.g, %(pg)s), %(utm)s)) / NULLIF(ST_Area(ST_Transform(b.g, %(utm)s)), 0) share,
@@ -175,11 +187,11 @@ def install(app, pool, Tx, current_user, need, audit, User):
         is_on = lambda r: (r['share'] or 0) > 0.5 or (r['cover'] or 0) > 0.5     # most of the building, or a building covering most of the parcel
         on_p = [feature(r, True) for r in rows if is_on(r)]
         near = [feature(r, False) for r in rows if not is_on(r)]
-        return dict(feature_id=fid, parcel_area_m2=round(v['area'], 1), on_parcel=dict(type='FeatureCollection', features=on_p),
+        return dict(feature_id=fid, parcel_area_m2=round(v['area'], 1), loading=AUTO and (not has_any or town in running), on_parcel=dict(type='FeatureCollection', features=on_p),
                     nearby=dict(type='FeatureCollection', features=near), note=NOTE)
 
     @app.get('/api/buildings/{bid}/sectional-draft')
-    def sectional_draft(bid: int, fid: str, u=Depends(need('surveyor'))):
+    def sectional_draft(bid: int, fid: str, u=Depends(need('citizen'))):
         """A draft sectional plan made from a mapped building: one unit per storey, clipped to the parcel, unit factors in proportion
         to floor area and adding up to 10,000. Uses, unit divisions, common property and measured heights are for the surveyor to complete."""
         with Tx(u) as c:
@@ -207,3 +219,68 @@ def install(app, pool, Tx, current_user, need, audit, User):
                                note=f'Draft from an OpenStreetMap footprint ({ATTRIBUTION}). One unit per storey, storeys of {STOREY_M:.0f} m with {CEILING_M} m ceilings assumed. '
                                     'Divide the floors into units, add the common property and exclusive use areas, state the uses, and replace the heights '
                                     'and outlines with measured ones before lodging.'))
+
+    # ---------------- automatic loading, so that every user sees buildings without an administrator importing them ----------------
+    SYSTEM = User(user_id=None, username='system', role='admin')
+    running = set(); guard = threading.Lock()
+
+    def auto_town(town):
+        """Fetch a municipality tile by tile (each tile stored in its own transaction) unless it was loaded in the last 30 days.
+        A PostgreSQL advisory lock keeps two workers from loading the same town at once."""
+        with guard:
+            if town in running: return
+            running.add(town)
+        try:
+            with pool.connection() as lc:
+                lc.row_factory = tuple_row
+                if not lc.execute("SELECT pg_try_advisory_lock(hashtext('o3-osm-' || %s))", [town]).fetchone()[0]: return
+                try:
+                    with Tx(SYSTEM) as c:
+                        done = c.execute("""SELECT 1 FROM cadastre.building_import WHERE town = %s AND source = 'overpass-auto' AND note LIKE 'complete%%'
+                                            AND at > now() - interval '30 days'""", [town]).fetchone()
+                        if done: return
+                        e = c.execute("SELECT ST_YMin(e) s, ST_XMin(e) w, ST_YMax(e) n, ST_XMax(e) e FROM (SELECT ST_Extent(geom)::geometry e FROM gaz.feature WHERE feature_id = %s) x",
+                                      [f'MUN-{TCODE[town]}']).fetchone()
+                    if not e or e['s'] is None: return
+                    tiles, y = [], e['s']
+                    while y < e['n']:
+                        x = e['w']
+                        while x < e['e']:
+                            tiles.append([round(y, 5), round(x, 5), round(min(y + TILE_DEG, e['n']), 5), round(min(x + TILE_DEG, e['e']), 5)]); x += TILE_DEG
+                        y += TILE_DEG
+                    total = failed = 0
+                    log.warning('buildings: loading %s from OpenStreetMap in %d tiles', town, len(tiles))
+                    for t in tiles:
+                        try:
+                            rows, _ = parse_overpass(overpass(t))
+                            if rows:
+                                with Tx(SYSTEM) as c: total += store(c, town, rows, SYSTEM, 'overpass-auto-tile', t)[0]
+                        except Exception as ex:      # one tile failing does not stop the others; the next start tries again
+                            failed += 1; log.warning('buildings: %s tile %s failed: %s', town, t, str(ex)[:200])
+                        time.sleep(2)                # be gentle with the public Overpass servers
+                    with Tx(SYSTEM) as c:
+                        c.execute('INSERT INTO cadastre.building_import(town, source, buildings, note) VALUES (%s, %s, %s, %s)',
+                                  [town, 'overpass-auto', total, ('complete' if not failed else f'partial: {failed} of {len(tiles)} tiles failed') + '. ' + ATTRIBUTION])
+                    log.warning('buildings: %s loaded, %d buildings, %d tiles failed', town, total, failed)
+                finally:
+                    lc.execute("SELECT pg_advisory_unlock(hashtext('o3-osm-' || %s))", [town]); lc.commit()
+        except Exception as ex:
+            log.warning('buildings: automatic load of %s stopped: %s', town, str(ex)[:300])
+        finally:
+            with guard: running.discard(town)
+
+    def start(town): threading.Thread(target=auto_town, args=(town,), daemon=True, name=f'osm-{town}').start()
+
+    if AUTO:
+        def first_load():
+            time.sleep(float(os.environ.get('O3_OSM_DELAY_S', '60')))   # let the service answer its health check first
+            for town in TCODE: auto_town(town)
+        threading.Thread(target=first_load, daemon=True, name='osm-first-load').start()
+
+    @app.get('/api/buildings/status')
+    def buildings_status(u=Depends(need('citizen'))):
+        with Tx(u) as c:
+            towns = c.execute("""SELECT t.town, coalesce(b.n, 0) buildings, i.at last_load, i.note FROM unnest(%s::text[]) t(town)
+                                 LEFT JOIN (SELECT town, count(*) n FROM cadastre.building GROUP BY town) b USING (town)
+                                 LEFT JOIN LATERAL (SELECT at, note FROM cadastre.building_import WHERE town = t.town ORDER BY at DESC LIMIT 1) i ON true""", [list(TCODE)]).fetchall()
+        return dict(towns=[dict(t, loading=t['town'] in running) for t in towns], automatic=AUTO, attribution=ATTRIBUTION)
