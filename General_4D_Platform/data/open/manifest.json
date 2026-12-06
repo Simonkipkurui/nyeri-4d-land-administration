@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T20:00:14+00:00",
+ "generated": "2026-12-06T20:31:45+00:00",
  "areas": {
   "Nyeri": {
    "bbox": [
@@ -7,7 +7,15 @@
     -0.4374,
     37.0094,
     -0.3943
-   ]
+   ],
+   "buildings": 27112,
+   "by_dataset": {
+    "Google Open Buildings": 4288,
+    "Microsoft ML Buildings": 793,
+    "OpenStreetMap": 22031
+   },
+   "with_google_heights": 27112,
+   "with_overture_height": 66
   },
   "Kisii": {
    "bbox": [
@@ -22,7 +30,7 @@
     "Microsoft ML Buildings": 3803,
     "OpenStreetMap": 3274
    },
-   "with_google_heights": 0,
+   "with_google_heights": 35140,
    "with_overture_height": 12
   },
   "Kitale": {
@@ -31,7 +39,15 @@
     0.9774,
     35.079699999999995,
     1.0161
-   ]
+   ],
+   "buildings": 17413,
+   "by_dataset": {
+    "Google Open Buildings": 9599,
+    "Microsoft ML Buildings": 1696,
+    "OpenStreetMap": 6118
+   },
+   "with_google_heights": 17413,
+   "with_overture_height": 0
   }
  },
  "sources": {
@@ -53,22 +69,35 @@
    "name": "Google Open Buildings 2.5D Temporal (v1)",
    "licence": "CC BY 4.0 or ODbL 1.0",
    "catalogue": "https://data.humdata.org/api/3/action/package_show?id=google-open-buildings-temporal",
-   "tiles_listed_for_kenya": 0,
-   "example": []
+   "tiles_listed_for_kenya": {
+    "2017": 5171,
+    "2016": 5171,
+    "2018": 5171,
+    "2019": 5171,
+    "2021": 5171,
+    "2020": 5171,
+    "2022": 5171,
+    "2023": 5171
+   },
+   "example": [
+    "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/182d4_2017_06_30/tile_0WHqIRXxQLQ.tif",
+    "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/182d4_2017_06_30/tile_XLHWPbxYR24.tif"
+   ],
+   "tiles_used": 80
   }
  },
  "steps": {
   "overture_Nyeri": {
-   "ok": false,
-   "error": "Command '['overturemaps', 'download', '--bbox=36.926300000000005,-0.4374,37.0094,-0.3943', '-f', 'geojson', '--type=building', '-o', 'General_4D_Platform/data/open/_overture_Nyeri.geojson']' returned non-zero exit status 1."
+   "ok": true,
+   "result": null
   },
   "dem_Nyeri": {
    "ok": true,
    "result": {
     "nx": 299,
     "ny": 155,
-    "min": 0.0,
-    "max": 1917.959228515625
+    "min": 1639.1,
+    "max": 1918.0
    }
   },
   "overture_Kisii": {
@@ -80,26 +109,26 @@
    "result": {
     "nx": 150,
     "ny": 142,
-    "min": 1571.727294921875,
-    "max": 1983.4117431640625
+    "min": 1571.7,
+    "max": 1983.4
    }
   },
   "overture_Kitale": {
-   "ok": false,
-   "error": "Command '['overturemaps', 'download', '--bbox=35.0172,0.9774,35.079699999999995,1.0161', '-f', 'geojson', '--type=building', '-o', 'General_4D_Platform/data/open/_overture_Kitale.geojson']' returned non-zero exit status 1."
+   "ok": true,
+   "result": null
   },
   "dem_Kitale": {
    "ok": true,
    "result": {
     "nx": 225,
     "ny": 139,
-    "min": 1795.634033203125,
-    "max": 1919.3260498046875
+    "min": 1795.6,
+    "max": 1919.3
    }
   },
   "google_25d_heights": {
-   "ok": false,
-   "error": "no Kenya tile URLs found on HDX"
+   "ok": true,
+   "result": null
   }
  }
 }
