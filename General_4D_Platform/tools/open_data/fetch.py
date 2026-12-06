@@ -68,75 +68,100 @@ def overture(town):
 
 # ---------------- 2 Google Open Buildings 2.5D Temporal heights ----------------
 def google_tiles():
-    """URLs of the Kenya GeoTIFF tiles, from the list Google publishes on HDX (one .txt of URLs per country)."""
+    """{year: [tile URLs]} for Kenya, from the per-country URL lists Google publishes on HDX (urls/KEN_<year>.txt)."""
     meta = requests.get(HDX, timeout=60).json()['result']
-    res = [r for r in meta['resources'] if r.get('url')]
-    log('HDX resources:', [(r.get('name'), r['url'][-60:]) for r in res])
-    urls = []
+    res = [r for r in meta['resources'] if r.get('url', '').lower().endswith('.zip')]
+    by_year = {}
     for r in res:
-        if not r['url'].lower().endswith('.zip'): continue
         z = zipfile.ZipFile(io.BytesIO(requests.get(r['url'], timeout=300).content))
-        allnames = z.namelist()
-        log('zip members (sample):', allnames[:12])
-        names = [x for x in allnames if re.search(r'(^|[/_\-. ])(ken|kenya)([/_\-. ]|$)', x, re.I)]
-        log('zip members for Kenya:', names[:10], 'of', len(allnames))
-        for nm in names:
+        for nm in z.namelist():
+            m = re.search(r'(?:^|/)KEN_(\d{4})\.txt$', nm, re.I)
+            if not m: continue
+            urls = []
             for u in z.read(nm).decode(errors='replace').splitlines():
                 u = u.strip().strip('"').strip(',')
                 if u.startswith('gs://'): u = 'https://storage.googleapis.com/' + u[5:]
-                if u.startswith('http') and u.lower().split('?')[0].endswith(('.tif', '.tiff')): urls.append(u)
-    manifest['sources']['google_25d'] = dict(name='Google Open Buildings 2.5D Temporal (v1)', licence='CC BY 4.0 or ODbL 1.0',
-                                             catalogue=HDX, tiles_listed_for_kenya=len(urls), example=urls[:2])
-    return urls
+                if u.startswith('http'): urls.append(u)
+            by_year[int(m.group(1))] = urls
+    log('Google tile lists for Kenya:', {y: len(v) for y, v in sorted(by_year.items())}, 'example:', next(iter(by_year.values()), [''])[:2])
+    manifest['sources']['google_25d'] = dict(name='Google Open Buildings 2.5D Temporal (v1)', licence='CC BY 4.0 or ODbL 1.0', catalogue=HDX,
+                                             tiles_listed_for_kenya={y: len(v) for y, v in by_year.items()}, example=next(iter(by_year.values()), [])[:2])
+    return by_year
 
 def google_heights(towns_feats):
     import rasterio
+    from concurrent.futures import ThreadPoolExecutor
     from rasterio.warp import transform as wtransform, transform_bounds
     from shapely.geometry import shape
-    urls = google_tiles()
-    if not urls: raise RuntimeError('no Kenya tile URLs found on HDX')
-    # tile footprints: read only the GeoTIFF headers (COG), then keep the tiles that touch a study area
-    env = rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif,.tiff', GDAL_HTTP_MAX_RETRY='4', GDAL_HTTP_RETRY_DELAY='2')
-    wanted = {}
-    with env:
-        for i, u in enumerate(urls):
-            try:
-                with rasterio.open(u) as src:
-                    b = transform_bounds(src.crs, 'EPSG:4326', *src.bounds)
-                    hit = [t for t in AREAS if not (b[2] < box(t)[0] or b[0] > box(t)[2] or b[3] < box(t)[1] or b[1] > box(t)[3])]
-                    if hit:
-                        yr = next((y for y in YEARS if str(y) in u.rsplit('/', 1)[-1]), None) or next((y for y in YEARS if f'/{y}' in u or f'_{y}' in u), None)
-                        wanted[u] = dict(towns=hit, year=yr, bands=src.count, desc=src.descriptions, crs=str(src.crs))
-            except Exception as ex:
-                if i < 3: log('header failed', u[-80:], str(ex)[:120])
-            if i % 200 == 0: log('scanned', i, 'of', len(urls), 'tiles; matching', len(wanted))
-    log('tiles over the study areas:', len(wanted), list(wanted.values())[:3])
+    by_year = google_tiles()
+    if not by_year: raise RuntimeError('no Kenya tile lists found on HDX')
+    ref_year = max(by_year)
+    envopts = dict(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif,.tiff', GDAL_HTTP_MAX_RETRY='4', GDAL_HTTP_RETRY_DELAY='2', VSI_CACHE='TRUE')
+
+    def towns_of(u):     # read the header only (COG) and say which study areas the tile touches
+        try:
+            with rasterio.Env(**envopts), rasterio.open(u) as src:
+                b = transform_bounds(src.crs, 'EPSG:4326', *src.bounds)
+            return [t for t in AREAS if not (b[2] < box(t)[0] or b[0] > box(t)[2] or b[3] < box(t)[1] or b[1] > box(t)[3])]
+        except Exception: return None
+
+    # 1 find the tiles over the study areas in the latest year, 48 headers at a time
+    t0 = time.time(); found = {}
+    with ThreadPoolExecutor(48) as ex:
+        for i, (u, hit) in enumerate(zip(by_year[ref_year], ex.map(towns_of, by_year[ref_year]))):
+            if hit: found[u] = hit
+            if i % 1000 == 0: log('scanned', i, 'of', len(by_year[ref_year]), 'tiles of', ref_year, '- matching', len(found), f'({time.time() - t0:.0f} s)')
+    log('tiles over the study areas in', ref_year, ':', len(found), list(found)[:3])
+    # 2 the same tiles in the other years: the URL with the year changed, if Google lists it; otherwise the same file name stem
+    wanted = []
+    for y, urls in by_year.items():
+        have = set(urls); stems = {u.rsplit('/', 1)[-1].replace(str(y), '{Y}'): u for u in urls}
+        for u, hit in found.items():
+            cand = u.replace(str(ref_year), str(y))
+            if cand in have: wanted.append((y, cand, hit)); continue
+            st = u.rsplit('/', 1)[-1].replace(str(ref_year), '{Y}')
+            if st in stems: wanted.append((y, stems[st], hit))
+    log('tiles to sample:', len(wanted), 'over', len({y for y, _, _ in wanted}), 'years')
     manifest['sources']['google_25d']['tiles_used'] = len(wanted)
-    with env:
-        for u, info in wanted.items():
-            if not info['year']: continue
-            with rasterio.open(u) as src:
+
+    # building sample points (centre and four inner points), per study area
+    pts = {}
+    for town, feats in towns_feats.items():
+        P, I = [], []
+        for k, f in enumerate(feats):
+            try: g = shape(f['geometry'])
+            except Exception: continue
+            if g.is_empty: continue
+            c = g.representative_point(); minx, miny, maxx, maxy = g.bounds
+            for x, y in ((c.x, c.y), ((c.x + minx) / 2, c.y), ((c.x + maxx) / 2, c.y), (c.x, (c.y + miny) / 2), (c.x, (c.y + maxy) / 2)):
+                if g.contains(type(c)(x, y)) or (x, y) == (c.x, c.y): P.append((x, y)); I.append(k)
+        pts[town] = (P, I)
+
+    def sample_tile(item):
+        y, u, hit = item; out = []
+        try:
+            with rasterio.Env(**envopts), rasterio.open(u) as src:
                 hb = next((i + 1 for i, d in enumerate(src.descriptions or []) if d and 'height' in d.lower()), 2)
-                for town in info['towns']:
-                    feats = towns_feats.get(town, [])
-                    pts, idx = [], []
-                    for k, f in enumerate(feats):
-                        g = shape(f['geometry'])
-                        if g.is_empty: continue
-                        c = g.representative_point(); minx, miny, maxx, maxy = g.bounds
-                        for x, y in ((c.x, c.y), ((c.x + minx) / 2, c.y), ((c.x + maxx) / 2, c.y), (c.x, (c.y + miny) / 2), (c.x, (c.y + maxy) / 2)):
-                            pts.append((x, y)); idx.append(k)
-                    if not pts: continue
-                    xs, ys = wtransform('EPSG:4326', src.crs, [p[0] for p in pts], [p[1] for p in pts])
-                    l, b_, r, t = src.bounds
-                    vals = {}
-                    inside = [(i, x, y) for i, (x, y) in enumerate(zip(xs, ys)) if l <= x <= r and b_ <= y <= t]
-                    for (i, x, y), v in zip(inside, src.sample([(x, y) for _, x, y in inside], indexes=hb)):
+                l, b_, r, t = src.bounds
+                for town in hit:
+                    P, I = pts.get(town, ([], []))
+                    if not P: continue
+                    xs, ys = wtransform('EPSG:4326', src.crs, [p[0] for p in P], [p[1] for p in P])
+                    inside = [(i, x, yy) for i, (x, yy) in enumerate(zip(xs, ys)) if l <= x <= r and b_ <= yy <= t]
+                    for (i, _, _), v in zip(inside, src.sample([(x, yy) for _, x, yy in inside], indexes=hb)):
                         h = float(v[0])
-                        if math.isfinite(h) and 0 <= h < 200: vals.setdefault(idx[i], []).append(h)
-                    for k, hs in vals.items():
-                        feats[k]['properties'][f"h{info['year']}"] = round(statistics.median(hs), 1)
-            log('sampled', u[-60:], info['year'])
+                        if math.isfinite(h) and 0 <= h < 200: out.append((town, I[i], y, h))
+        except Exception as ex:
+            log('sample failed', y, u[-70:], str(ex)[:150])
+        return out
+
+    acc = {}
+    with ThreadPoolExecutor(16) as ex:
+        for res in ex.map(sample_tile, wanted):
+            for town, k, y, h in res: acc.setdefault((town, k, y), []).append(h)
+    for (town, k, y), hs in acc.items():
+        towns_feats[town][k]['properties'][f'h{y}'] = round(statistics.median(hs), 1)
+    log('heights sampled for', len({(t, k) for t, k, _ in acc}), 'buildings')
 
 # ---------------- 3 Copernicus DEM GLO-30 ----------------
 def dem(town):
@@ -180,12 +205,16 @@ for town in AREAS:
         feats[town] = r; manifest['areas'][town]['buildings'] = len(r)
         manifest['areas'][town]['by_dataset'] = {k: sum(1 for f in r if f['properties']['dataset'] == k) for k in sorted({f['properties']['dataset'] or 'unknown' for f in r})}
     step(f'dem_{town}', dem, town)
+def write_buildings():
+    for town, fs in feats.items():
+        with gzip.open(os.path.join(OUT, f'buildings_{town}.geojson.gz'), 'wt') as f:
+            json.dump(dict(type='FeatureCollection', features=fs), f, separators=(',', ':'))
+write_buildings()      # saved now, so that a failure in the height step cannot lose the footprints
 manifest['sources']['overture'] = dict(name='Overture Maps Foundation buildings theme', licence='ODbL 1.0 (includes OpenStreetMap)', url='https://docs.overturemaps.org/guides/buildings')
 step('google_25d_heights', google_heights, feats)
 for town, fs in feats.items():
     manifest['areas'][town]['with_google_heights'] = sum(1 for f in fs if any(f"h{y}" in f['properties'] for y in YEARS))
     manifest['areas'][town]['with_overture_height'] = sum(1 for f in fs if f['properties'].get('height') or f['properties'].get('num_floors'))
-    with gzip.open(os.path.join(OUT, f'buildings_{town}.geojson.gz'), 'wt') as f:
-        json.dump(dict(type='FeatureCollection', features=fs), f, separators=(',', ':'))
+write_buildings()
 json.dump(manifest, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
 log(json.dumps(manifest, indent=1)[:4000])
