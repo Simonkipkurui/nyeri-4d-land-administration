@@ -329,7 +329,7 @@ t0 = time.time()
 s20, gbox = composite('2020-01-01/2020-03-31')
 s25, _ = composite('2025-01-01/2025-03-31')
 wc_items = cat.search(collections=['esa-worldcover'], bbox=BBOX, datetime='2020-01-01/2020-12-31').item_collection()
-wc = odc.stac.load(wc_items, bands=['map'], geobox=gbox, resampling='nearest').map.max('time').values
+wc = odc.stac.load(wc_items, bands=['map'], geobox=gbox, resampling='nearest')['map'].max('time').values
 print(f'Imagery ready in {time.time() - t0:.0f} s; grid {wc.shape[1]} × {wc.shape[0]} pixels')
 """)
 
