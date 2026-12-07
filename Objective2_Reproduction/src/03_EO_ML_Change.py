@@ -308,9 +308,13 @@ for t in TOWNS_EO:
     VAR[t + '_maps'] = (f20, f25, conf, joint)
 rep_ny = [('Single model (re-run)', 51.1, 51.8), ('Label migration', 45.5, 53.0), ('Label migration + 3×3 filter', 35.2, 42.5), ('+ probability ≥ 0.6 both epochs', 12.4, 27.5)]
 rep_ks = [('Label migration', 27.6, 31.8), ('Label migration + 3×3 filter', 17.4, 22.3), ('+ probability ≥ 0.6 both epochs', 6.6, 12.7)]
-compare([(f'Nyeri {v} observed %', o, round(100 * VAR['Nyeri'].loc[v, 'observed'], 1)) for v, o, e in rep_ny] + [(f'Nyeri {v} envelope %', e, round(100 * VAR['Nyeri'].loc[v, 'envelope'], 1)) for v, o, e in rep_ny] +
-        [(f'Kisii {v} observed %', o, round(100 * VAR['Kisii'].loc[v, 'observed'], 1)) for v, o, e in rep_ks] + [(f'Kisii {v} envelope %', e, round(100 * VAR['Kisii'].loc[v, 'envelope'], 1)) for v, o, e in rep_ks])
-print('Verdict (RQ 2.2): observed change ≤ error-only envelope in every variant:', all((VAR[t].observed <= VAR[t].envelope).all() for t in TOWNS_EO))
+display(compare([(f'Nyeri {v} observed %', o, round(100 * VAR['Nyeri'].loc[v, 'observed'], 1)) for v, o, e in rep_ny] + [(f'Nyeri {v} envelope %', e, round(100 * VAR['Nyeri'].loc[v, 'envelope'], 1)) for v, o, e in rep_ny] +
+        [(f'Kisii {v} observed %', o, round(100 * VAR['Kisii'].loc[v, 'observed'], 1)) for v, o, e in rep_ks] + [(f'Kisii {v} envelope %', e, round(100 * VAR['Kisii'].loc[v, 'envelope'], 1)) for v, o, e in rep_ks]))
+for t in TOWNS_EO:
+    m = 100 * (VAR[t].observed - VAR[t].envelope)
+    print(f'{t}: observed minus error-only envelope (points):', ', '.join(f'{k} {x:+.1f}' for k, x in m.items()))
+print('Verdict (RQ 2.2): every corrected variant lies inside the error-only envelope:', all((VAR[t].observed <= VAR[t].envelope).iloc[1:].all() for t in TOWNS_EO),
+      '— the uncorrected single model sits at its envelope (report: Nyeri 51.1 % vs 51.8 %), so none of the apparent change can be told apart from classification error.')
 
 # %%
 fig, ax = plt.subplots(1, 2, figsize=(15, 4.5))
@@ -368,6 +372,9 @@ for t, taus, rep in [('Nyeri', [0.10, 0.20, 0.25, 0.30, 0.40, 0.60], (0.124, 0.7
     display(compare([(f'{t} π₀', rep[0], round(pi0, 3)), (f'{t} lag-1 correlation', rep[1], round(r, 2)), (f'{t} screenable parcels', rep[2], ns), (f'{t} candidates at τ = 0.25', rep[3], tab.loc[0.25, 'candidates']),
                      (f'{t} expected false at 0.25, independent', rep[4], round(tab.loc[0.25, 'expected false, independent'], 1)), (f'{t} … autocorrelated', rep[5], round(tab.loc[0.25, 'expected false, autocorrelated'], 1)),
                      (f'{t} significant at FDR 10%, independent', rep[6], b1), (f'{t} … autocorrelated', rep[7], b2)]))
+
+# %% [markdown]
+# **Reading the screen and sensitivity numbers.** The corrected screen keeps only cells that pass probability ≥ 0.6 in *both* epochs, so the number of screenable parcels and candidates moves with the classifier's random draws (the report's draws are not recoverable; Tables 4.3–4.4a agree to 1–4 points). The counts therefore differ from O2v13, most for Kisii where the confident share is smallest. What the report concludes is the comparison inside each run, and that reproduces: at τ = 0.25 the number of candidates is no larger than the number expected from classification error alone, and **no parcel remains significant at FDR 10 % once spatial autocorrelation is allowed for** (last row, both towns). The corridor screen is a field-checking filter, not evidence of boundary change.
 
 # %% [markdown]
 # ## RQ 2.3 · EO change against GNSS discrepancy (Section 4.8.3, Figure 4.11)

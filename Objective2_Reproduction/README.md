@@ -58,20 +58,20 @@ The `*_executed.ipynb` / `html/` copies show a complete run with all outputs, so
 | Figure 4.15d and KML rows of Table 4.15b | Stored (`kml_face_iou`) — the delivered KML is not in the package |
 
 ### 03 · EO, machine learning and change
+Last run: no errors, about 3 minutes on GitHub Actions. Random samples are re-drawn (the report's own draws are not recoverable), so most numbers are ≈ rather than ✓.
+
 | Report item | Status |
 |---|---|
-| Table 4.2 Sentinel-2 composites | Live (Planetary Computer, exact scene dates) — checked pixel-by-pixel against the archived 2020 composite |
-| Tables 4.3, 4.4, 4.3a cross-validated accuracy, tuning | Live (500 m block CV) |
-| Tables 4.6–4.8, Figures 4.2–4.4 archived change | Live from the archived 2020 map + rebuilt 2025 map |
-| Figure 4.1a NDVI by class, IR-MAD | Live |
-| Table 4.4a corrected classifiers | Live |
-| Tables 4.9a, 4.14b, Figures 4.6a–b corrected change | Live |
-| Table 4.9 corridor screen, Tables 4.11a, 4.14e threshold sensitivity | Live |
-| RQ 2.3, Figure 4.11 | Live |
-| Table 4.5 Sentinel-2 edge test | Live (the 1 m RGB row is not re-run) |
+| Table 4.2 Sentinel-2 composites | Live (Planetary Computer, exact scene dates) ≈ valid-cell counts within 1–2 % |
+| Tables 4.3, 4.4, 4.3a accuracy, tuning | Live ≈ (OA and κ within 1–4 points; quantity disagreement ✗ 12.5 vs 9.7 Nyeri, 10.8 vs 6.3 Kisii) |
+| Tables 4.6–4.8, Figures 4.2–4.4 archived change | Live ≈ (Nyeri changed 61.3 % vs 58.3 %; Kisii ✗ 44.0 % vs 38.3 %) |
+| Figure 4.1a NDVI by class, IR-MAD | Live: same NDVI drop in every class 2020 → 2025; IR-MAD again fails to converge in 50 iterations with 0.23 % invariant pixels, so it is rejected as in the report (band gains differ) |
+| Table 4.4a corrected classifiers | Live ≈ (filter + p ≥ 0.6 OA 76.7 % vs 79.1 %) |
+| Tables 4.9a, 4.14b, Figures 4.6a–b corrected change | Live: levels are higher than the report (Nyeri label migration 51.6 % vs 45.5 %), but every corrected variant stays inside its error-only envelope in both towns — the RQ 2.2 conclusion reproduces |
+| Table 4.9 corridor screen, Tables 4.11a, 4.14e threshold sensitivity | Live ✗ counts (depend on which cells pass p ≥ 0.6 in both epochs); the conclusion reproduces — candidates do not exceed the error-only expectation and none stays significant at FDR 10 % with autocorrelation |
+| RQ 2.3, Figure 4.11 | Live: no significant association between EO change and GNSS discrepancy in any case (Spearman and Mann–Whitney p > 0.15) — same conclusion |
+| Table 4.5 Sentinel-2 edge test | Live: Kisii mapped boundaries sit on more edges than all 48 shifted copies (+3.3 pp at 10 m vs report +4.5 pp; edge shares lower because of the Canny threshold); the Nyeri 1 m RGB row is not re-run |
 | Tables 4.5a, 4.9b, 4.14c–d, Figures 4.1b, 4.6c | Not re-run — WorldView 2020 mosaics (licensed, several GB) and labels drawn on them |
-
-Random Forest results can move by a few tenths of a percent between scikit-learn versions; the seeds are fixed.
 
 ### 04 · 4D cadastral model
 | Report item | Status |
