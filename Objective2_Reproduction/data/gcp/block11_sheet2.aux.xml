@@ -1,0 +1,70 @@
+<PAMDataset>
+  <Metadata domain="xml:ESRI" format="xml">
+    <GeodataXform xsi:type="typens:PolynomialXform" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:typens="http://www.esri.com/schemas/ArcGIS/3.5.0">
+      <PolynomialOrder>1</PolynomialOrder>
+      <SpatialReference xsi:type="typens:ProjectedCoordinateSystem">
+        <WKT>PROJCS["Arc_1960_UTM_Zone_37S",GEOGCS["GCS_Arc_1960",DATUM["D_Arc_1960",SPHEROID["Clarke_1880_RGS",6378249.145,293.465]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",39.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0],AUTHORITY["EPSG",21037]]</WKT>
+        <XOrigin>-5121100</XOrigin>
+        <YOrigin>2000</YOrigin>
+        <XYScale>450450052.74759901</XYScale>
+        <ZOrigin>-100000</ZOrigin>
+        <ZScale>10000</ZScale>
+        <MOrigin>-100000</MOrigin>
+        <MScale>10000</MScale>
+        <XYTolerance>0.001</XYTolerance>
+        <ZTolerance>0.001</ZTolerance>
+        <MTolerance>0.001</MTolerance>
+        <HighPrecision>true</HighPrecision>
+        <WKID>21037</WKID>
+        <LatestWKID>21037</LatestWKID>
+      </SpatialReference>
+      <SourceGCPs xsi:type="typens:ArrayOfDouble">
+        <Double>4051.0359929783954</Double>
+        <Double>-2362.6785562323112</Double>
+        <Double>7594.3218198746035</Double>
+        <Double>-2305.4846110645185</Double>
+        <Double>7653.996201693546</Double>
+        <Double>-5852.0349518656731</Double>
+        <Double>4110.1218351854477</Double>
+        <Double>-5909.273293569684</Double>
+      </SourceGCPs>
+      <TargetGCPs xsi:type="typens:ArrayOfDouble">
+        <Double>276994.01000000001</Double>
+        <Double>9955695.7280000001</Double>
+        <Double>277744.23800000001</Double>
+        <Double>9955695.9220000003</Double>
+        <Double>277744.43199999997</Double>
+        <Double>9954945.6940000001</Double>
+        <Double>276994.20299999998</Double>
+        <Double>9954945.5</Double>
+      </TargetGCPs>
+      <Name />
+    </GeodataXform>
+  </Metadata>
+  <PAMRasterBand band="1">
+    <Histograms>
+      <HistItem>
+        <HistMin>-0.5</HistMin>
+        <HistMax>255.5</HistMax>
+        <BucketCount>256</BucketCount>
+        <IncludeOutOfRange>1</IncludeOutOfRange>
+        <Approximate>0</Approximate>
+        <HistCounts>149|21|19|23|39|31|32|29|33|45|60|44|78|65|80|80|98|105|121|121|153|188|175|212|212|259|292|319|316|361|432|471|514|570|607|655|764|811|913|1005|1125|1201|1347|1385|1456|1665|1842|1891|2118|2250|2452|2613|2846|3053|3420|3568|3879|4251|4507|5010|5444|5586|6111|6567|6774|7288|7946|8435|8872|9292|9720|10424|10909|11225|12013|12280|12833|13236|13485|13886|14168|14362|14485|14737|14375|14411|13984|13923|13650|13286|12651|12154|11574|11063|10337|9676|9263|8547|7784|7379|6957|6492|6143|5830|5623|5400|5160|5137|5064|4923|4930|5140|5066|5257|5391|5490|5582|5972|6029|5932|6288|6505|6554|6496|6702|6833|6899|7011|7053|6991|7089|7088|7061|7051|6943|6987|6775|6763|6647|6694|6686|6587|6658|6931|6910|7077|7541|7604|8097|8419|8694|9111|9737|10035|10818|11532|12330|12818|13554|13989|14787|15548|16776|17668|18437|19821|21199|22454|23956|25596|27381|29249|30740|32912|35185|37075|40116|43601|47257|52035|57422|64373|71274|79661|87958|97306|107857|118715|131856|145098|160990|180364|203251|231623|266292|306727|355334|409212|472481|541587|617305|696527|783581|872774|967082|1067670|1174920|1289919|1419292|1567715|1734725|1925070|2143111|2386041|2655156|2934993|3212003|3478666|3709065|3876462|3961055|3935443|3805323|3570134|3244190|2874693|2487445|2120977|1787998|1510382|1284603|1108850|978977|877665|802979|742338|695550|654442|620683|590564|564976|546191|529027|511043|492323|468953|437885|398215|350736|301633|254453|209386|169160|132974|98997|52266033</HistCounts>
+      </HistItem>
+    </Histograms>
+    <Metadata>
+      <MDI key="STATISTICS_COUNT">139489119.000000</MDI>
+      <MDI key="STATISTICS_COVARIANCES">512.2075134443559</MDI>
+      <MDI key="STATISTICS_MAXIMUM">255</MDI>
+      <MDI key="STATISTICS_MEAN">231.87458022445</MDI>
+      <MDI key="STATISTICS_MEDIAN">227.000000</MDI>
+      <MDI key="STATISTICS_MINIMUM">0</MDI>
+      <MDI key="STATISTICS_SKIPFACTORX">1</MDI>
+      <MDI key="STATISTICS_SKIPFACTORY">1</MDI>
+      <MDI key="STATISTICS_STDDEV">22.632001976059</MDI>
+    </Metadata>
+    <Metadata domain="IMAGE_STRUCTURE">
+      <MDI key="COMPRESSION">JPEG</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>

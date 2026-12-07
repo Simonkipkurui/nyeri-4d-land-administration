@@ -1,0 +1,31 @@
+name: Objective Two live workbench
+# Runs the whole Objective Two notebook on a clean Ubuntu machine (as Colab would) and commits the executed copy,
+# so the results can be shown on GitHub without running anything.
+on:
+  push:
+    branches: ['o2-workbench-*']
+    paths: ['Objective2_Workbench/Objective2_Live.ipynb', 'Objective2_Workbench/data/**', '.github/workflows/o2-workbench.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet jupyter nbconvert ipykernel
+      - name: Execute the notebook
+        working-directory: Objective2_Workbench
+        run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=1800 Objective2_Live.ipynb --output Objective2_Live_executed.ipynb
+      - name: Commit the executed copy
+        run: |
+          git config user.name "o2-workbench-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Objective2_Workbench/Objective2_Live_executed.ipynb
+          git commit -m "Objective Two workbench: executed copy ($(date -u +%F))" || exit 0
+          git pull --rebase
+          git push
