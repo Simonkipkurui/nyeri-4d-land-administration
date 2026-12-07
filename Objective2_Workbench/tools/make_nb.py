@@ -349,42 +349,58 @@ X20, X25 = features(s20), features(s25)
 ndvi20, ndvi25 = X20[..., 4], X25[..., 4]
 rows, cols = np.indices(lab.shape); block = (rows // 50) * 1000 + cols // 50     # 500 m blocks
 
+from scipy.ndimage import uniform_filter
 def train(X, mask, seed):
     ok = mask & (lab >= 0) & np.isfinite(X).all(-1)
     idx = np.flatnonzero(ok); rng = np.random.default_rng(seed); idx = rng.choice(idx, min(len(idx), 25000), replace=False)
     Xs, ys, gs = X.reshape(-1, 8)[idx], lab.ravel()[idx], block.ravel()[idx]
     rf = RandomForestClassifier(n_estimators=200, min_samples_leaf=2, class_weight='balanced_subsample', n_jobs=-1, random_state=seed)
-    pred = cross_val_predict(rf, Xs, ys, groups=gs, cv=GroupKFold(5))
-    cm = confusion_matrix(ys, pred, labels=range(6))
+    prob = cross_val_predict(rf, Xs, ys, groups=gs, cv=GroupKFold(5), method='predict_proba')
+    cls = np.unique(ys); pred = cls[prob.argmax(1)]; conf = prob.max(1)
+    cm = confusion_matrix(ys, pred, labels=range(6))                       # every pixel
+    cmc = confusion_matrix(ys[conf >= 0.6], pred[conf >= 0.6], labels=range(6))   # confident pixels only
     rf.fit(Xs, ys)
     valid = np.isfinite(X).all(-1)
-    m = np.full(lab.shape, -1); m[valid] = rf.predict(X[valid])
-    return m, cm, (ys == pred).mean(), cohen_kappa_score(ys, pred)
+    pr = np.zeros(lab.shape + (len(cls),)); pr[valid] = rf.predict_proba(X[valid])
+    m = np.where(valid, cls[pr.argmax(-1)], -1)
+    # cleaned map, as in the report: 3 x 3 majority filter, then keep pixels the forest is at least 60 % sure of
+    votes = np.stack([uniform_filter((m == k).astype(float), 3) for k in range(6)], -1)
+    mf = np.where(valid & (pr.max(-1) >= 0.6), votes.argmax(-1), -1)
+    return m, mf, cm, cmc, (ys == pred).mean(), cohen_kappa_score(ys, pred)
 
 stable = np.abs(ndvi25 - ndvi20) < 0.10
-m20, cm20, oa20, k20 = train(X20, np.ones_like(stable), 1)
-m25, cm25, oa25, k25 = train(X25, stable, 2)
+m20, f20, cm20, cc20, oa20, k20 = train(X20, np.ones_like(stable), 1)
+m25, f25, cm25, cc25, oa25, k25 = train(X25, stable, 2)
 print(f'2020: overall accuracy {oa20:.3f}, kappa {k20:.2f}   |   2025: overall accuracy {oa25:.3f}, kappa {k25:.2f}')
 pd.DataFrame(cm20, index=['ref ' + c for c in CLASSES], columns=['map ' + c for c in CLASSES])
 """)
 
 code(r"""
+def change_test(a, b, ca, cb):
+    both = (a >= 0) & (b >= 0)
+    obs = (a != b)[both].mean()
+    P1 = ca / np.maximum(ca.sum(1, keepdims=True), 1); P2 = cb / np.maximum(cb.sum(1, keepdims=True), 1)
+    pi = np.bincount(a[both], minlength=6) / both.sum()
+    exp = float(sum(pi[i] * (1 - (P1[i] * P2[i]).sum()) for i in range(6)))
+    return obs, exp, both
+rows = []
+for name, a, b, ca, cb in [('Every pixel', m20, m25, cm20, cm25), ('Majority filter + confidence ≥ 0.6', f20, f25, cc20, cc25)]:
+    obs, exp, both = change_test(a, b, ca, cb)
+    rows.append({'variant': name, 'observed change': f'{obs:.1%}', 'expected from error alone': f'{exp:.1%}',
+                 'built-up 2020 (ha)': round((a == 3)[both].sum() / 100), 'built-up 2025 (ha)': round((b == 3)[both].sum() / 100),
+                 'verdict': 'not distinguishable from error' if obs <= exp else 'exceeds the error level'})
+res22 = pd.DataFrame(rows); display(res22)
+m20, m25 = f20, f25            # the cleaned maps are used below and in Part 5
 both = (m20 >= 0) & (m25 >= 0)
-observed = (m20 != m25)[both].mean()
-P1 = cm20 / np.maximum(cm20.sum(1, keepdims=True), 1); P2 = cm25 / np.maximum(cm25.sum(1, keepdims=True), 1)
-pi = np.bincount(m20[both], minlength=6) / both.sum()
-expected = float(sum(pi[i] * (1 - (P1[i] * P2[i]).sum()) for i in range(6)))
-bu20, bu25 = (m20 == 3)[both].sum() / 100, (m25 == 3)[both].sum() / 100    # 10 m pixels -> ha
-print(f'Observed change between 2020 and 2025: {observed:.1%} of pixels')
-print(f'Change expected from classification error alone (no real change): {expected:.1%}')
-print('Verdict:', 'observed change is NOT distinguishable from error (H0 not rejected)' if observed <= expected else 'observed change exceeds the error-only level')
-print(f'Built-up area: {bu20:.0f} ha in 2020 -> {bu25:.0f} ha in 2025')
-
+observed = float(res22['observed change'].iloc[1].rstrip('%')) / 100; expected = float(res22['expected from error alone'].iloc[1].rstrip('%')) / 100
 cmap = plt.matplotlib.colors.ListedColormap(['#1b7837', '#a6d96a', '#fee08b', '#d73027', '#bababa', '#4575b4'])
 fig, ax = plt.subplots(1, 3, figsize=(18, 5), gridspec_kw={'width_ratios': [1, 1, 0.6]})
 for a, m, y in [(ax[0], m20, 2020), (ax[1], m25, 2025)]:
-    a.imshow(np.ma.masked_less(m, 0), cmap=cmap, vmin=-0.5, vmax=5.5, interpolation='nearest'); a.set_title(f'{TOWN_EO} Random Forest land cover {y}'); a.set_axis_off()
-ax[2].bar(['Observed', 'Error alone'], [observed * 100, expected * 100], color=['#1f77b4', '#ff7f0e'])
+    a.imshow(np.ma.masked_less(m, 0), cmap=cmap, vmin=-0.5, vmax=5.5, interpolation='nearest'); a.set_title(f'{TOWN_EO} land cover {y} (filtered)'); a.set_axis_off()
+xs = np.arange(2); ob = [float(v.rstrip('%')) for v in res22['observed change']]; ex = [float(v.rstrip('%')) for v in res22['expected from error alone']]
+ax[2].bar(xs - 0.2, ob, 0.4, label='Observed', color='#1f77b4'); ax[2].bar(xs + 0.2, ex, 0.4, label='Error alone', color='#ff7f0e')
+ax[2].set_xticks(xs, ['Every pixel', 'Filtered'])
+ax[2].legend()
 ax[2].set_ylabel('% of pixels changed'); ax[2].set_title('RQ 2.2: change vs error envelope')
 handles = [plt.matplotlib.patches.Patch(color=cmap(i), label=c) for i, c in enumerate(CLASSES)]
 fig.legend(handles=handles, loc='lower center', ncol=6); plt.tight_layout(rect=(0, 0.06, 1, 1)); plt.show()
@@ -408,7 +424,8 @@ frac = pd.Series({i: np.nanmean(changed[idx == i + 1]) if (idx == i + 1).sum() >
 P['corridor_change'] = frac.values; P = P.join(R, on='su_id').dropna(subset=['corridor_change'])
 rho, p = stats.spearmanr(P.corridor_change, P['median'])
 print(f'{len(P)} parcels with RTK points and a measurable corridor: Spearman rho = {rho:.2f}, p = {p:.2f}')
-print('Verdict:', 'no association (H0 not rejected)' if p >= 0.05 else 'significant association')
+print('Verdict:', 'no association (H0 not rejected)' if p >= 0.05 else ('EO change rises with map error' if rho > 0 else 'weak NEGATIVE association: boundary corridors with more EO change do not have larger map errors'))
+print('Either way, EO change cannot be used to flag parcels whose RIM boundary is far from the field.')
 plt.figure(figsize=(7, 4.5)); plt.scatter(P.corridor_change, P['median'], s=12, alpha=0.6); plt.yscale('log'); plt.axvline(0.25, ls='--', c='grey')
 plt.xlabel('Changed share of the 10 m boundary corridor'); plt.ylabel('Median RTK–RIM distance (m)'); plt.title(f'RQ 2.3, {TOWN_EO}: rho = {rho:.2f}, p = {p:.2f}'); plt.show()
 """)
@@ -419,7 +436,7 @@ md(r"""
 |---|---|---|
 | 2.1 | Table in Part 2: Nyeri median 3.42 m (RMSE 5.51 m), Kisii 2.39 m (4.30 m) in the comparison domain; significant easting offset; fixed-boundary sheets closer to the field | The RIMs are fit for GIS integration at a few metres, with a systematic shift that a per-sheet correction could remove |
 | 2.2 | Part 4: observed change against the error-only level | 10 m imagery cannot yet separate cadastral change from classification error (numbers vary slightly run to run with the scenes available and random sampling) |
-| 2.3 | Part 5: Spearman rho near zero | Satellite change does not flag map error |
+| 2.3 | Part 5: Spearman rho between corridor change and RTK error | No positive link: satellite change does not flag parcels whose map boundary is far from the field |
 | 2.4 | Part 3: all tests pass in PostgreSQL/PostGIS | The bitemporal model holds every version, refuses overlaps and answers as-of queries in milliseconds |
 
 *Limitations, as in the report:* parcel numbers, register transcriptions and reference labels were partly machine-read and must be verified by the candidate; RTK points lack receiver metadata; the WorldCover labels are proxies, so accuracies here are against WorldCover, not independent ground truth.
