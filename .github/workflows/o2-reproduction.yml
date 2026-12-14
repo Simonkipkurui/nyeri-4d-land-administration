@@ -1,0 +1,38 @@
+name: Objective Two reproduction
+# Runs the five O2v13 reproduction notebooks on a clean Ubuntu machine (as Colab would),
+# then commits executed copies and HTML so the results can be read without running anything.
+on:
+  push:
+    branches: ['o2-workbench-*']
+    paths: ['Objective2_Reproduction/*.ipynb', 'Objective2_Reproduction/o2lib.py', 'Objective2_Reproduction/data/**', '.github/workflows/o2-reproduction.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet jupyter nbconvert ipykernel
+      - name: Execute the notebooks
+        working-directory: Objective2_Reproduction
+        run: |
+          mkdir -p executed html
+          for nb in 01_Records_and_Preprocessing 02_GNSS_Validation 03_EO_ML_Change 04_4D_Model 05_Kitale; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3600 $nb.ipynb --output executed/${nb}_executed.ipynb || echo "$nb did not finish"
+            jupyter nbconvert --to html executed/${nb}_executed.ipynb --output-dir html || true
+            echo "::endgroup::"
+          done
+      - name: Commit the executed copies
+        run: |
+          git config user.name "o2-workbench-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Objective2_Reproduction/executed Objective2_Reproduction/html
+          git commit -m "Objective Two reproduction: executed copies ($(date -u +%F))" || exit 0
+          git pull --rebase
+          git push
