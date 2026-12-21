@@ -10,11 +10,13 @@ import { createXYZ } from 'ol/tilegrid.js';
 import GeoJSON from 'ol/format/GeoJSON.js';
 import Draw from 'ol/interaction/Draw.js';
 import ScaleLine from 'ol/control/ScaleLine.js';
+import Graticule from 'ol/layer/Graticule.js';
 import VectorTileLayer from 'ol/layer/VectorTile.js';
 import VectorTileSource from 'ol/source/VectorTile.js';
 import MVT from 'ol/format/MVT.js';
 import { fromLonLat, toLonLat } from 'ol/proj.js';
 import { Style, Stroke, Fill } from 'ol/style.js';
+import Text from 'ol/style/Text.js';
 import * as additions from './additions.js';
 import * as landops from './landops.js';
 
@@ -51,7 +53,9 @@ const T = {
     create: 'Create an account', dname: 'Full name', email: 'E-mail', newpw: 'Password (10+ characters, letters and digits)', consent: 'I have read and accept the privacy notice',
     public: 'Public visitor', cls: 'Class', status: 'Status', validr: 'Valid', source: 'Source', ward: 'Ward', names: 'Names', mentions: 'Register mentions', upi: 'UPI',
     versions: 'Versions (valid time × recorded time)', kind: 'Kind', recorded: 'Recorded', events: 'Register events', noevents: 'No amendment recorded', watch: 'Watch this',
-    watching: 'Watching', lpf: 'Linked Places record (JSON-LD)', sms: 'SMS alerts: send WATCH {upi}', pc: 'Parents → children', pwhead: 'Change password', pwold: 'Current password', pwnew: 'New password', pwdone: 'Password changed', present: 'present', notrec: 'start not recorded', base: 'Base', layers: 'Layers' },
+    watching: 'Watching', lpf: 'Linked Places record (JSON-LD)', sms: 'SMS alerts: send WATCH {upi}', pc: 'Parents → children', pwhead: 'Change password', pwold: 'Current password', pwnew: 'New password', pwdone: 'Password changed', present: 'present', notrec: 'start not recorded', base: 'Base', layers: 'Layers',
+    grid: 'Lat/lon graticule (EPSG:4326)', analysis: 'Analysis', coordhint: 'Move over the map for coordinates', coordfmt: 'Lat {lat}°, Lon {lon}°',
+    crstip: 'Map display (graticule and pointer coordinates): WGS 84 latitude/longitude, EPSG:4326. Map viewport projection: Web Mercator, EPSG:3857. Analysis CRS: the UTM zone of the selected town (EPSG:32737 Nyeri, EPSG:32736 Kisii, EPSG:32636 Kitale).' },
   sw: { skip: 'Ruka hadi utafutaji', title: 'Usimamizi wa Ardhi wa 4D', town: 'Mji', timebtn: 'Tarehe',
     validtip: 'Tarehe ambayo vipande vilikuwa halali kisheria (muda halali)', knowntip: 'Kile ambacho rejista ilikuwa imerekodi kufikia tarehe hii (muda wa kurekodi)',
     notinforce: 'Hakikuwa halali tarehe {date}. Kilikuwa halali {from} – {to}.', showon: 'Onyesha ramani ya tarehe {date}',
@@ -70,7 +74,9 @@ const T = {
     create: 'Fungua akaunti', dname: 'Jina kamili', email: 'Barua pepe', newpw: 'Nenosiri (herufi 10+, herufi na tarakimu)', consent: 'Nimesoma na ninakubali ilani ya faragha',
     public: 'Mgeni wa umma', cls: 'Aina', status: 'Hali', validr: 'Halali', source: 'Chanzo', ward: 'Wadi', names: 'Majina', mentions: 'Kutajwa kwenye rejista', upi: 'UPI',
     versions: 'Matoleo (muda halali × muda wa kurekodi)', kind: 'Aina', recorded: 'Ilirekodiwa', events: 'Matukio ya rejista', noevents: 'Hakuna marekebisho yaliyorekodiwa', watch: 'Fuatilia',
-    watching: 'Unafuatilia', lpf: 'Rekodi ya Linked Places (JSON-LD)', sms: 'Arifa za SMS: tuma FUATILIA {upi}', pc: 'Vya awali → vipya', pwhead: 'Badilisha nenosiri', pwold: 'Nenosiri la sasa', pwnew: 'Nenosiri jipya', pwdone: 'Nenosiri limebadilishwa', present: 'sasa', notrec: 'mwanzo haujarekodiwa', base: 'Msingi', layers: 'Tabaka' },
+    watching: 'Unafuatilia', lpf: 'Rekodi ya Linked Places (JSON-LD)', sms: 'Arifa za SMS: tuma FUATILIA {upi}', pc: 'Vya awali → vipya', pwhead: 'Badilisha nenosiri', pwold: 'Nenosiri la sasa', pwnew: 'Nenosiri jipya', pwdone: 'Nenosiri limebadilishwa', present: 'sasa', notrec: 'mwanzo haujarekodiwa', base: 'Msingi', layers: 'Tabaka',
+    grid: 'Gridi ya latitudo/longitudo (EPSG:4326)', analysis: 'Uchanganuzi', coordhint: 'Sogeza kipanya juu ya ramani kupata viwianishi', coordfmt: 'Latitudo {lat}°, Longitudo {lon}°',
+    crstip: 'Onyesho la ramani (gridi na viwianishi vya kipanya): latitudo/longitudo WGS 84, EPSG:4326. Makadirio ya mandhari: Web Mercator, EPSG:3857. Kipimo cha uchanganuzi: eneo la UTM la mji uliochaguliwa (EPSG:32737 Nyeri, EPSG:32736 Kisii, EPSG:32636 Kitale).' },
 };
 let LANG = 'en';
 try { LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'en'; } catch { /* storage may be unavailable */ }
@@ -127,6 +133,28 @@ const draft = new VectorSource();
 const draftLayer = new VectorLayer({ source: draft, style: new Style({ stroke: new Stroke({ color: '#d7191c', width: 2, lineDash: [6, 4] }), fill: new Fill({ color: 'rgba(215,25,28,0.1)' }) }) });
 const map = new Map({ target: 'map', layers: [...Object.values(L), mvt, hlLayer, draftLayer], view: new View({ center: fromLonLat([36.965, -0.415]), zoom: 14 }) });
 map.addControl(new ScaleLine());
+// ---------------- geodetic reference on the map: EPSG captions, WGS 84 graticule, pointer coordinates ----------------
+const ANALYSIS_EPSG = { Nyeri: 'EPSG:32737', Kisii: 'EPSG:32736', Kitale: 'EPSG:32636' };   // UTM zone used by api/*.py for each town
+const DISPLAY_EPSG = 'EPSG:4326';
+const degLabel = (v) => `${v.toFixed(4).endsWith('0') ? v.toFixed(3) : v.toFixed(4)}°`;
+const degText = (dx, dy) => new Text({ font: '11px "Segoe UI", Roboto, sans-serif', textAlign: 'left', textBaseline: 'bottom', offsetX: dx, offsetY: dy, fill: new Fill({ color: '#2b4d63' }), stroke: new Stroke({ color: 'rgba(255,255,255,.92)', width: 3 }) });
+const graticule = new Graticule({
+  strokeStyle: new Stroke({ color: 'rgba(40,90,125,.38)', width: .7 }), showLabels: true, wrapX: false, maxLines: 30, targetSize: 110,
+  lonLabelFormatter: degLabel, latLabelFormatter: degLabel, lonLabelPosition: 0, latLabelPosition: 0,
+  lonLabelStyle: degText(4, -32), latLabelStyle: degText(5, -3),
+  properties: { title: t('grid'), tkey: 'grid', group: 'over' },
+});
+L.grid = graticule;
+map.getLayers().insertAt(map.getLayers().getArray().indexOf(hlLayer), graticule);
+function renderCrs() {
+  $('#mapCrs').textContent = `${DISPLAY_EPSG} display`;
+  $('#analysisCrs').textContent = `${t('analysis')} ${ANALYSIS_EPSG[$('#town').value] || ''}`;
+  $('#mapcrs').title = t('crstip');
+}
+function resetCoords() { $('#coordbar').textContent = t('coordhint'); }
+map.on('pointermove', (e) => { if (e.dragging) return; const [lon, lat] = toLonLat(e.coordinate); $('#coordbar').textContent = t('coordfmt', { lat: lat.toFixed(6), lon: lon.toFixed(6) }); });
+map.getViewport().addEventListener('pointerleave', resetCoords);
+renderCrs(); resetCoords();
 $('#layersbtn').onclick = () => { const o = $('#layers').classList.toggle('open'); $('#layersbtn').setAttribute('aria-expanded', o); };
 // the layer list starts open on wide screens and closed on phones; the Layers button hides or shows it on both
 if (matchMedia('(min-width: 761px)').matches) { $('#layers').classList.add('open'); $('#layersbtn').setAttribute('aria-expanded', 'true'); }
@@ -137,7 +165,7 @@ const gj = new GeoJSON({ featureProjection: 'EPSG:3857' });
 function layerPanel() {
   const base = Object.entries(L).filter(([, l]) => l.get('group') === 'base' && !l.get('hidden')), over = Object.entries(L).filter(([, l]) => l.get('group') === 'over');
   $('#layers').innerHTML = `<b>${t('base')}</b>` + base.map(([k, l]) => `<label><input type="radio" name="base" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${esc(l.get('tkey') ? t(l.get('tkey')) : l.get('title'))}</label>`).join('') +
-    `<b>${t('layers')}</b>` + over.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${l.get('title')}</label>`).join('');
+    `<b>${t('layers')}</b>` + over.map(([k, l]) => `<label><input type="checkbox" value="${k}" ${l.getVisible() ? 'checked' : ''}> ${esc(l.get('tkey') ? t(l.get('tkey')) : l.get('title'))}</label>`).join('');
   $('#layers').querySelectorAll('input[name=base]').forEach((i) => i.onchange = () => { base.forEach(([k, l]) => l.setVisible(k === i.value)); legend(); });
   $('#layers').querySelectorAll('input[type=checkbox]').forEach((i) => i.onchange = () => { L[i.value].setVisible(i.checked); legend(); });
 }
@@ -167,6 +195,7 @@ function refreshTime() {
 }
 let shownTown = null;
 async function zoomTown() {
+  renderCrs();
   const f = await api(`/api/gazetteer/feature/${TOWN[$('#town').value]}`);
   const feat = gj.readFeature({ type: 'Feature', geometry: f.geometry });
   map.getView().fit(feat.getGeometry().getExtent(), { padding: [30, 30, 30, 30], duration: 300 });
@@ -397,7 +426,7 @@ async function loadAdmin() {
 }
 
 $('#saver').onchange = () => { const on = $('#saver').checked; mvt.setVisible(on); L.parcels.setVisible(!on); if (on) { L.s2early.setVisible(false); L.s2late.setVisible(false); L.osm.setVisible(false); mvt.getSource().setUrl(mvtUrl()); } else L.s2early.setVisible(true); layerPanel(); legend(); };
-$('#langbtn').onclick = () => { LANG = LANG === 'en' ? 'sw' : 'en'; try { localStorage.setItem('lang', LANG); } catch { /* ignore */ } applyLang(); landops.onLang(); layerPanel(); who(); if (state.selected) select(state.selected.feature_id, false); };
+$('#langbtn').onclick = () => { LANG = LANG === 'en' ? 'sw' : 'en'; try { localStorage.setItem('lang', LANG); } catch { /* ignore */ } applyLang(); landops.onLang(); renderCrs(); resetCoords(); layerPanel(); who(); if (state.selected) select(state.selected.feature_id, false); };
 
 // ---------------- account: registration with consent, phone for SMS, access to one's data (Data Protection Act 2019) ----------------
 $('#doreg').onclick = async () => {
