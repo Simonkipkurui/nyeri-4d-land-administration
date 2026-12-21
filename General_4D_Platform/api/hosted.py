@@ -45,7 +45,10 @@ def install(app, pool, Tx, current_user, need, audit, User, SECRET, TOKEN_MIN):
                 if p.startswith(API_PREFIXES): return harden(JSONResponse({'detail': 'sign in required'}, status_code=401))
                 nxt = p + ('?' + request.url.query if request.url.query else '')
                 return harden(RedirectResponse('/signin?next=' + re.sub(r'[^\w/?=&.%-]', '', nxt), status_code=303))
-        return harden(await call_next(request))
+        resp = await call_next(request)
+        if HOSTED and resp.status_code == 200 and (p in ('/app', '/app/') or (p.startswith('/app/') and p.endswith(('.html', '.js', '.css')))):
+            resp.headers['Cache-Control'] = 'no-cache'
+        return harden(resp)
 
     def harden(resp):
         if HOSTED:

@@ -417,6 +417,9 @@ def _warm_tiles():
     layers_for = {'MUN-NY': ('Nyeri', 'ny_s2_2020'), 'MUN-KS': ('Kisii', 'ks_s2_2020'), 'MUN-KT': ('Kitale', 'kt_ortho')}
     html = open(os.path.join(ROOT, 'web', 'dist', 'index.html'), encoding='utf-8').read()
     d = dict(re.findall(r'id="(valid|known)" type="date" value="([0-9-]+)"', html))
+    eat_day = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date().isoformat()
+    utc_day = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    days = [d['valid']] if d.get('valid') else (list(dict.fromkeys([eat_day, utc_day])))
     try:
         with pool.connection() as c:
             for fid, (town, base) in layers_for.items():
@@ -424,9 +427,8 @@ def _warm_tiles():
                 if r and r[0] is not None:
                     w, h = r[2] - r[0], r[3] - r[1]          # the opening view reaches beyond the town boundary
                     box = (r[0] - w, r[1] - h, r[2] + w, r[3] + h)
-                    lay = [(base, 'image/jpeg', ()), ('blocks', 'image/png', ()), ('places', 'image/png', ()), ('proposed', 'image/png', ())]
-                    if d.get('valid'):
-                        lay.append(('parcels', 'image/png', (('town', town), ('valid', d['valid']), ('known', d.get('known', d['valid'])))))
+                    lay = [('parcels', 'image/png', (('town', town), ('valid', day), ('known', d.get('known', day)))) for day in days]
+                    lay += [(base, 'image/jpeg', ()), ('blocks', 'image/png', ()), ('places', 'image/png', ()), ('proposed', 'image/png', ())]
                     towns[fid] = (box, (r[0], r[1], r[2], r[3]), lay)
     except Exception as e:
         print('[tiles] warm-up skipped:', e, flush=True); return
