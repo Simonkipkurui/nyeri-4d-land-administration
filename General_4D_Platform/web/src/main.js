@@ -108,7 +108,11 @@ $('#year').max = YMAX; $('#year').value = YMAX; $('#yearlabel').textContent = YM
 // ---------------- map ----------------
 // fixed 512 px tiles: the same tile is asked for again and again, so the server and the browser can keep it
 const GRID = createXYZ({ tileSize: 512 });
-const wms = (layers, params = {}, format = 'image/png') => new TileWMS({ url: '/ogc/ms', params: Object.assign({ LAYERS: layers, VERSION: '1.3.0', FORMAT: format, TRANSPARENT: format === 'image/png' }, params), serverType: 'mapserver', tileGrid: GRID, hidpi: false, transition: 150 });
+const wms = (layers, params = {}, format = 'image/png') => {
+  const src = new TileWMS({ url: '/ogc/ms', params: Object.assign({ LAYERS: layers, VERSION: '1.3.0', FORMAT: format, TRANSPARENT: format === 'image/png' }, params), serverType: 'mapserver', tileGrid: GRID, hidpi: false, transition: 150 });
+  src.on('tileloaderror', ({ tile }) => { tile._r = (tile._r || 0) + 1; if (tile._r <= 3) setTimeout(() => tile.load(), tile._r * 1500); });
+  return src;
+};
 const T_ = (source, opts) => new TileLayer(Object.assign({ source }, opts));
 const L = {
   osm: new TileLayer({ source: new OSM(), visible: false, properties: { title: 'OpenStreetMap (online)', tkey: 'b_osm', group: 'base' } }),
@@ -131,7 +135,7 @@ const hl = new VectorSource();
 const hlLayer = new VectorLayer({ source: hl, style: new Style({ stroke: new Stroke({ color: '#00bcd4', width: 3 }), fill: new Fill({ color: 'rgba(0,188,212,0.12)' }) }) });
 const draft = new VectorSource();
 const draftLayer = new VectorLayer({ source: draft, style: new Style({ stroke: new Stroke({ color: '#d7191c', width: 2, lineDash: [6, 4] }), fill: new Fill({ color: 'rgba(215,25,28,0.1)' }) }) });
-const map = new Map({ target: 'map', layers: [...Object.values(L), mvt, hlLayer, draftLayer], view: new View({ center: fromLonLat([36.965, -0.415]), zoom: 14 }) });
+const map = new Map({ target: 'map', layers: [...Object.values(L), mvt, hlLayer, draftLayer], view: new View({ center: fromLonLat([36.960, -0.418]), zoom: 13 }) });
 map.addControl(new ScaleLine());
 // ---------------- geodetic reference on the map: EPSG captions, WGS 84 graticule, pointer coordinates ----------------
 const ANALYSIS_EPSG = { Nyeri: 'EPSG:32737', Kisii: 'EPSG:32736', Kitale: 'EPSG:32636' };   // UTM zone used by api/*.py for each town
@@ -146,13 +150,35 @@ const graticule = new Graticule({
 });
 L.grid = graticule;
 map.getLayers().insertAt(map.getLayers().getArray().indexOf(hlLayer), graticule);
+// The strip is new in index.html: a browser still holding an older cached index.html must not break the map.
+(function ensureCrsBars() {
+  const m = $('#map');
+  if (m && !$('#mapcrs') && m.parentNode) {
+    const stTag = document.createElement('style');
+    stTag.textContent = '#mapcol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}#map{flex:1;position:relative;min-height:0}@media(max-width:760px){#mapcol{flex:none}#map{height:55vh;flex:none}}';
+    document.head.appendChild(stTag);
+    const col = document.createElement('div');
+    col.id = 'mapcol';
+    m.parentNode.insertBefore(col, m);
+    const top = document.createElement('div');
+    top.id = 'mapcrs'; top.setAttribute('role', 'note'); top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 12px;background:#f3f7fb;border-bottom:1px solid #d8dde1;font-size:12px;color:#1f3864';
+    top.innerHTML = '<span id="mapCrs" style="font-weight:600">EPSG:4326 display</span><span id="analysisCrs" style="color:#5b6770">Analysis EPSG:32737</span>';
+    const foot = document.createElement('div');
+    foot.id = 'mapfoot'; foot.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px;background:#fff;border-top:1px solid #d8dde1;font-size:11px;color:#5b6770';
+    const cb = document.createElement('span'); cb.id = 'coordbar'; foot.appendChild(cb);
+    const st = $('#status'); if (st) { st.style.cssText = 'position:static;flex:1;min-width:0;background:none;padding:0;text-align:right;font-size:11px'; foot.appendChild(st); }
+    col.append(top, m, foot);
+    setTimeout(() => map.updateSize(), 0);
+  }
+})();
 function renderCrs() {
-  $('#mapCrs').textContent = `${DISPLAY_EPSG} display`;
-  $('#analysisCrs').textContent = `${t('analysis')} ${ANALYSIS_EPSG[$('#town').value] || ''}`;
-  $('#mapcrs').title = t('crstip');
+  const c = $('#mapCrs'), a = $('#analysisCrs'), b = $('#mapcrs');
+  if (c) c.textContent = `${DISPLAY_EPSG} display`;
+  if (a) a.textContent = `${t('analysis')} ${ANALYSIS_EPSG[$('#town').value] || ''}`;
+  if (b) b.title = t('crstip');
 }
-function resetCoords() { $('#coordbar').textContent = t('coordhint'); }
-map.on('pointermove', (e) => { if (e.dragging) return; const [lon, lat] = toLonLat(e.coordinate); $('#coordbar').textContent = t('coordfmt', { lat: lat.toFixed(6), lon: lon.toFixed(6) }); });
+function resetCoords() { const el = $('#coordbar'); if (el) el.textContent = t('coordhint'); }
+map.on('pointermove', (e) => { if (e.dragging) return; const el = $('#coordbar'); if (!el) return; const [lon, lat] = toLonLat(e.coordinate); el.textContent = t('coordfmt', { lat: lat.toFixed(6), lon: lon.toFixed(6) }); });
 map.getViewport().addEventListener('pointerleave', resetCoords);
 renderCrs(); resetCoords();
 $('#layersbtn').onclick = () => { const o = $('#layers').classList.toggle('open'); $('#layersbtn').setAttribute('aria-expanded', o); };
@@ -196,9 +222,10 @@ function refreshTime() {
 let shownTown = null;
 async function zoomTown() {
   renderCrs();
+  const first = shownTown === null;
   const f = await api(`/api/gazetteer/feature/${TOWN[$('#town').value]}`);
   const feat = gj.readFeature({ type: 'Feature', geometry: f.geometry });
-  map.getView().fit(feat.getGeometry().getExtent(), { padding: [30, 30, 30, 30], duration: 300 });
+  map.getView().fit(feat.getGeometry().getExtent(), { padding: [30, 30, 30, 30], duration: first ? 0 : 300 });
   refreshTime();
 }
 $('#town').onchange = zoomTown;
@@ -263,7 +290,8 @@ $('#dologin').onclick = async (e) => {
     const r = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: $('#lu').value, password: $('#lp').value }) });
     Object.assign(state, { token: r.access_token, role: r.role, name: r.display_name });
     sessionStorage.setItem('tok', r.access_token); sessionStorage.setItem('role', r.role); sessionStorage.setItem('name', r.display_name);
-    fetch('/api/auth/cookie', { method: 'POST', headers: { Authorization: 'Bearer ' + r.access_token } }).catch(() => {});
+    await fetch('/api/auth/cookie', { method: 'POST', headers: { Authorization: 'Bearer ' + r.access_token } }).catch(() => {});
+    Object.values(L).forEach((l) => l.getSource && l.getSource().refresh && l.getSource().refresh());
     $('#logindlg').close(); who(); if ($('#tab-requests').classList.contains('on')) { loadRequests(); loadNotes(); }
   } catch (err) { $('#loginerr').textContent = err.message; }
 };
@@ -453,9 +481,13 @@ if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.j
 
 let CFG = { hosted: false };
 function toSignin() { sessionStorage.clear(); location.replace('/signin?next=' + encodeURIComponent(location.pathname + location.search)); }
-fetch('/api/config').then((r) => r.json()).then((c) => {
+fetch('/api/config').then((r) => r.json()).then(async (c) => {
   CFG = c;
   if (c.require_login && !state.token) { toSignin(); return; }
+  if (c.hosted && state.token) {
+    const ck = await fetch('/api/auth/cookie', { method: 'POST', headers: { Authorization: 'Bearer ' + state.token } }).catch(() => null);
+    if (ck && ck.status === 401 && c.require_login) { toSignin(); return; }
+  }
   if (c.hosted) { document.querySelectorAll('[data-i18n="testacc"]').forEach((e) => e.remove()); const rb = $('#regbox'); if (rb) rb.remove(); }
 }).catch(() => {});
 $('#pwsave').onclick = async () => {

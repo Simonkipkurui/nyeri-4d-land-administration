@@ -104,7 +104,7 @@ def tiles_for(bbox3857, z, size=512):
             yield (-ORIGIN + tx * res, ORIGIN - (ty + 1) * res, -ORIGIN + (tx + 1) * res, ORIGIN - ty * res)
 
 
-def warm(towns, render_qs, zooms=(12, 13, 14, 15), delay=20):
+def warm(towns, render_qs, zooms=(13, 12, 14, 15), delay=3):
     """towns: {name: (wide_box, core_box, [(layers, format, extra_params)])} in EPSG:3857; the wide box is used up to zoom 13."""
     os.makedirs(CACHE, exist_ok=True)
     try: os.close(os.open(os.path.join(CACHE, '.warm.lock'), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
@@ -120,7 +120,7 @@ def warm(towns, render_qs, zooms=(12, 13, 14, 15), delay=20):
                         q = [('SERVICE', 'WMS'), ('VERSION', '1.3.0'), ('REQUEST', 'GetMap'), ('FORMAT', fmt),
                              ('TRANSPARENT', 'true' if fmt == 'image/png' else 'false'), ('LAYERS', lay), ('STYLES', ''),
                              ('WIDTH', '512'), ('HEIGHT', '512'), ('CRS', 'EPSG:3857'), ('BBOX', ','.join('%.6f' % v for v in tb))] + list(extra)
-                        try: render_qs(q); done += 1
+                        try: render_qs(q); done += 1; time.sleep(0.08)
                         except Exception: pass
         print('[tiles] warm-up finished:', done, 'tiles', flush=True)
     threading.Thread(target=job, daemon=True, name='tile-warmup').start()
